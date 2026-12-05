@@ -1,0 +1,24 @@
+"""``vnelab-diagnose`` prints one line per check."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from vertexnova.lab.diagnostics import diagnose, failed
+from vertexnova.lab.hardware import load_hardware
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check VertexNova Lab hardware before record or rollout.")
+    parser.add_argument("hardware", help="path to a hardware yaml")
+    args = parser.parse_args(argv)
+    checks = diagnose(load_hardware(args.hardware))
+    for check in checks:
+        mark = "ok" if check.ok else "FAIL"
+        print(f"{mark:4} {check.name}: {check.detail}")
+    return 1 if failed(checks) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

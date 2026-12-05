@@ -1,0 +1,8 @@
+name: bench
+kind: sim
+port: sim
+angle_unit: deg
+supply_nominal_v: 5.0
+supply_measured_v: 4.9
+joints: {}
+cameras: {}

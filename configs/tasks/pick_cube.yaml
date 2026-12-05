@@ -1,0 +1,15 @@
+name: pick_cube
+sentence: Grab the black cube and drop it in the bin
+episode_s: 30
+reset_s: 10
+cameras:
+  - top
+  - wrist
+success: The cube is in the bin and the gripper is open
+positions:
+  - A
+  - B
+  - C
+  - D
+held_out_positions:
+  - D

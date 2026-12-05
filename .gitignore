@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Example output
+examples/**/out/
+
+# IDE and local tools
+.vscode/*
+!.vscode/settings.json
+.idea/
+*.swp
+.cursor/
+.grok/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log

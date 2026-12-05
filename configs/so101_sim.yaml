@@ -1,0 +1,49 @@
+name: so101-sim
+kind: sim
+port: sim
+angle_unit: deg
+follower_port: sim
+leader_port: sim
+follower_id: sim_follower
+leader_id: sim_leader
+supply_nominal_v: 12.0
+supply_measured_v: 11.8
+joints:
+  shoulder_pan:
+    min: -90
+    max: 90
+    servo_id: 1
+  shoulder_lift:
+    min: -90
+    max: 90
+    servo_id: 2
+  elbow_flex:
+    min: -90
+    max: 90
+    servo_id: 3
+  wrist_flex:
+    min: -90
+    max: 90
+    servo_id: 4
+  wrist_roll:
+    min: -90
+    max: 90
+    servo_id: 5
+  gripper:
+    min: 0
+    max: 100
+    servo_id: 6
+cameras:
+  top:
+    index: 1
+    width: 640
+    height: 480
+    fps: 30
+  wrist:
+    index: 0
+    width: 640
+    height: 480
+    fps: 30
+link_lengths_m:
+  - 0.12
+  - 0.12
