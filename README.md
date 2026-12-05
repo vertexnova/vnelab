@@ -17,7 +17,7 @@ Start with [ROADMAP.md](ROADMAP.md). The current task is [`samples/01_arduino/00
 | [`hardware/`](hardware/README.md) | Parts list, wiring, CAD, operator note |
 | [`robots/`](robots/README.md) | URDF, MJCF, and USD robot descriptions |
 | `configs/` | Hardware and task files the code reads |
-| [`docs/`](docs/README.md) | Architecture |
+| [`docs/`](docs/README.md) | [Architecture](docs/architecture.md): layers, loops, firmware growth, invariants |
 | `tests/` | Pytest, including every sample that runs without hardware |
 
 ## Setup

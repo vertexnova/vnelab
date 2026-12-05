@@ -11,12 +11,13 @@ Write the prediction before the measurement.
 | Quantity | Predicted | Measured | Why they differ |
 |---|---|---|---|
 | Rail voltage (V) | | | |
-| Resistor, 220 ohm (ohm) | | | |
+| Resistor colour bands -> value (ohm) | | | |
+| Resistor on the meter (ohm) | | | |
 | LED forward voltage (V) | | | |
-| Current, 220 ohm, computed (mA) | | | |
-| Current, 220 ohm, series meter (mA) | | | |
-| Current, 330 ohm (mA) | | | |
-| Current, 1k ohm (mA) | | | |
+| Current, first resistor, computed (mA) | | | |
+| Current, first resistor, series meter (mA) | | | |
+| Current, second resistor (mA) | | | |
+| Current, third resistor (mA) | | | |
 
 ## Learned
 

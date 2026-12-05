@@ -13,6 +13,8 @@ Current task: [`samples/01_arduino/00_blink`](samples/01_arduino/00_blink/README
 
 ## Choices
 
+The long-term picture (layers, loops, firmware growth, invariants) is in [docs/architecture.md](docs/architecture.md).
+
 - Python first: LeRobot, MuJoCo, Isaac Lab, and every VLA are Python. C++ for firmware, and later a VertexNova digital-twin viewer.
 - Simulation: MuJoCo first, on the Mac and the Spark. Isaac Sim 6.2 / Isaac Lab 3 on the DGX Spark from `09_rl`. mjlab (Isaac Lab API on MuJoCo Warp) sits between them.
 - Every robot implements `Robot` (`read() -> Observation`, `write(Action)`), so the recorder, eval, and policies run on the car, the SO-101, and whatever comes next.
