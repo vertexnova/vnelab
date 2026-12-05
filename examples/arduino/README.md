@@ -1,6 +1,6 @@
 # Arduino tasks
 
-Write one sketch at a time. Start at `00_uno_breadboard`. Each folder is one task, and the next folder waits until that task's done line is true. The sketches are not in the repo yet.
+Tool install for Windows, macOS, and Linux is in [setup.md](setup.md). Write one sketch at a time. Start at `00_uno_breadboard`. Each folder is one task, and the next folder waits until that task's done line is true. The sketches are not in the repo yet.
 
 Put each sketch in `examples/arduino/<folder>/<folder>.ino` so the Arduino IDE accepts it. The Pi scripts, written at tasks 5 and 10, go in `examples/pi/`. The Uno owns the pins. The Pi only sends lines and reads the camera.
 
@@ -63,7 +63,7 @@ Each row is one folder. Open that folder's README and finish it before the next 
 
 | Folder | One task |
 |---|---|
-| `00_uno_breadboard` | Breadboard LED blinks. Toolchain is already installed. |
+| `00_uno_breadboard` | Install the CLI, then blink a breadboard LED. |
 | `01_estop_lcd` | Latch `STOP` on the LCD. |
 | `02_motor_supply` | One motor on the kit pack. |
 | `03_joint_sensor` | Potentiometer reads degrees. |

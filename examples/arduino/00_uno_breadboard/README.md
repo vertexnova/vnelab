@@ -8,23 +8,9 @@ The Spark can compile a sketch, the USB cable can upload it, and a breadboard ci
 
 ## Tools on this machine
 
-This DGX Spark is ARM64. Arduino IDE 2 is published for Linux x86-64 only, so the windowed IDE does not install here. `arduino-cli` 1.6.0 is installed in `~/.local/bin`, and the AVR core `arduino:avr` 1.8.8 is installed. That is the compiler and the uploader.
+Install steps for the IDE and the CLI on Windows, macOS, and Linux are in [setup.md](../setup.md).
 
-The Uno is already visible:
-
-```text
-/dev/ttyACM0    Arduino UNO    arduino:avr:uno
-```
-
-The port is owned by group `dialout`. This user is not in that group yet, so upload will say permission denied until you run:
-
-```bash
-sudo usermod -aG dialout $USER
-```
-
-Log out and back in after that. Unplug and plug the USB cable once.
-
-Use a data USB cable. A charge-only cable powers the board and never shows a port.
+On this DGX Spark, follow **CLI on the DGX Spark** in [setup.md](../setup.md). That installs `arduino-cli`, the Uno core, and the `dialout` permission. The port after that step is `/dev/ttyACM0`.
 
 ## Parts for this task
 
