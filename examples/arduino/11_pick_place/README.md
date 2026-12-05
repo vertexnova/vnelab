@@ -1,4 +1,4 @@
-# 10 Pick and place
+# 11 Pick and place
 
 One task. The arm runs one pick, and a phase changes only when the measurement says that phase is done.
 
@@ -8,7 +8,7 @@ The homed arm, the gripper, the ultrasonic, and the Pi camera.
 
 ## Behavior to write
 
-Folder `10_pick_place`. Boot holds. The lamp stays off until the serial line `enable` arrives and estop is not pressed. Then:
+Folder `11_pick_place`. Boot holds. The lamp stays off until the serial line `enable` arrives and estop is not pressed. Then:
 
 1. Home
 2. Ready pose `(60, 140)` mm
@@ -36,4 +36,4 @@ This sketch ignores `shoulder` and `elbow` lines.
 
 The LCD reads `DONE` for a real pick, or a missing object fails with `NO SEE` or `NO GRASP` instead of closing on empty air.
 
-This is the last bench task before the SO-101.
+The poses you stored in task 09 are the backup if a calculated point is wrong. This is the last bench task before the SO-101.

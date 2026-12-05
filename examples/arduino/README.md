@@ -46,6 +46,8 @@ Any sketch that does not mean to move a motor still sets the H-bridge pins low i
 These are servo arms. Yours is two DC motors plus one gripper servo. Take the habit, and leave the extra joints.
 
 - [Arduino Robotic Arm](https://projecthub.arduino.cc/milespeterson101/arduino-robotic-arm-8b8601). Set the pots to a safe angle before the arm is allowed to move. Save a few poses and play them back slowly. A light block is enough for a grasp.
+- [Recordable Cardboard Robot Arm](https://projecthub.arduino.cc/ryan6534/recordable-cardboard-robot-arm-4b6783). The computer sends one saved pose at a time. The board moves the joints.
+- [Robot Arm Automation](https://projecthub.arduino.cc/danielgass/robot-arm-automation-c4e0cb). Stored poses survive power-off. A target past a mechanical stop heats the motor.
 - [6 DOF arm with LCD](https://projecthub.arduino.cc/lenfromtoronto/6-degrees-of-freedom-robot-arm-system-24faad). Show the joint angles on the LCD. Step one degree at a time so the arm does not slam. A home command returns to a known pose. Pick-and-place is a stored sequence.
 - [Simple servo arm](https://projecthub.arduino.cc/funbotix/simple-servo-robotic-arm-b9ee9e). A pot or joystick leads a joint. An ultrasonic can start or stop a motion.
 - [DFRobot 6 DOF build](https://projecthub.arduino.cc/lee_curiosity/how-to-build-6-dof-robot-arm-from-dfrobot-kit-f14fca). Servo power is a separate supply. Logic ground and motor ground are tied. Do not power the motors from the Uno 5 V pin.
@@ -55,7 +57,7 @@ Leave these out of this pass: a 6 DOF kit, a PCA9685, an IR remote, Lissajous dr
 
 ## Lab contract
 
-[`serial_joint.py`](../../src/vertexnova/lab/robots/serial_joint.py) sends `shoulder 90.00` at 115200 and reads one number back. Task 5 speaks that line. [`planar_fingertip`](../../src/vertexnova/lab/kinematics.py) is the two-link model tasks 9 and 10 invert. Link lengths start at 100 mm. Measure the real links and change those two numbers before trusting a point.
+[`serial_joint.py`](../../src/vertexnova/lab/robots/serial_joint.py) sends `shoulder 90.00` at 115200 and reads one number back. Task 5 speaks that line. [`planar_fingertip`](../../src/vertexnova/lab/kinematics.py) is the two-link model tasks 10 and 11 invert. Link lengths start at 100 mm. Measure the real links and change those two numbers before trusting a point.
 
 ## Tasks
 
@@ -72,5 +74,6 @@ Each row is one folder. Open that folder's README and finish it before the next 
 | `06_home_limits` | Switch click is zero. |
 | `07_two_joints` | Elbow joins the shoulder. |
 | `08_gripper` | Servo closes only when the ultrasonic is close. |
-| `09_reach` | Fingertip stops near one point. |
-| `10_pick_place` | One pick, phase by phase. |
+| `09_teach_replay` | Store up to five poses and play them back. |
+| `10_reach` | Fingertip stops near one point. |
+| `11_pick_place` | One pick, phase by phase. |

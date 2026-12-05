@@ -1,4 +1,4 @@
-# 09 Reach
+# 10 Reach
 
 One task. Both joints move until the fingertip is close to one point in the plane.
 
@@ -8,7 +8,7 @@ The two-joint arm from task 07, homed. Measure both links in millimetres and put
 
 ## Behavior to write
 
-Folder `09_reach`.
+Folder `10_reach`.
 
 - Home both joints first.
 - Goal point: x = 50 mm, y = 130 mm, shoulder at the origin, zero at the home switch.
