@@ -1,0 +1,12 @@
+# Hardware
+
+What is on the bench and how it is wired.
+
+| Path | Holds |
+|---|---|
+| [`bom.md`](bom.md) | Parts on hand and parts to buy, per task |
+| `wiring/` | Wiring diagrams and photos, one per robot |
+| `cad/` | Onshape links, STEP and STL files for printed parts |
+| [`so101_operator.md`](so101_operator.md) | One-page operator note for the SO-101 |
+
+Hardware files the code reads (ports, joint limits, cameras) are in `configs/`.

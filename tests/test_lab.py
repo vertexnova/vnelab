@@ -11,9 +11,9 @@ from vertexnova.lab.circuit import led_circuit
 from vertexnova.lab.cli import main
 from vertexnova.lab.diagnostics import diagnose, failed
 from vertexnova.lab.eval.run import evaluate
+from vertexnova.lab.hardware import Hardware, JointLimit, load_hardware
 from vertexnova.lab.observation import Action, Image
 from vertexnova.lab.policies.act import GoalPolicy, train_argv
-from vertexnova.lab.hardware import Hardware, JointLimit, load_hardware
 from vertexnova.lab.robots.serial_joint import format_joint_command
 from vertexnova.lab.robots.sim import SimRobot
 from vertexnova.lab.safety.limits import clamp_action
@@ -82,7 +82,8 @@ def test_eval_tags() -> None:
     ok = evaluate(robot, GoalPolicy(goal), task, trials=1, steps=16)
     assert ok[0].tag == "ok"
 
-    miss = evaluate(robot, GoalPolicy(goal), task, trials=1, steps=1, start={name: joint.min for name, joint in hardware.joints.items()})
+    start = {name: joint.min for name, joint in hardware.joints.items()}
+    miss = evaluate(robot, GoalPolicy(goal), task, trials=1, steps=1, start=start)
     assert miss[0].tag == "policy_miss"
 
     limited = evaluate(robot, GoalPolicy({name: 1000.0 for name in hardware.joints}), task, trials=1, steps=1)
@@ -121,29 +122,32 @@ def test_image_rejects_a_short_buffer() -> None:
         Image(width=2, height=2, pixels=((0, 0, 0),))
 
 
-def test_examples() -> None:
-    names = [
-        "01_bench_circuit",
-        "02_joint_servo",
-        "03_so101_hardware",
-        "04_calibrate_teleop",
-        "05_camera_task",
-        "06_record_dataset",
-        "07_train_act",
-        "08_eval_rollout",
-        "09_held_out_positions",
-        "10_kinematics_ros",
-        "11_cube_detector",
-        "12_second_task",
-    ]
-    for name in names:
-        module = _load_example(name)
-        assert module.run() == 0, name
+# Samples whose main.py runs without hardware. Add a sample here when its main.py can run in CI.
+SAMPLES = [
+    "01_arduino/00_blink",
+    "01_arduino/07_servo",
+    "04_perception/02_color_segmentation",
+    "05_follower/03_diagnostics",
+    "05_follower/04_calibrate",
+    "05_follower/06_forward_kinematics",
+    "06_teleop/03_cameras",
+    "07_imitation/00_record_dataset",
+    "07_imitation/02_train_act",
+    "07_imitation/03_eval_rollouts",
+    "07_imitation/04_held_out",
+    "07_imitation/06_second_task",
+]
 
 
-def _load_example(name: str):
-    path = ROOT / "examples" / name / "main.py"
-    spec = importlib.util.spec_from_file_location(name, path)
+@pytest.mark.parametrize("sample", SAMPLES)
+def test_sample(sample: str) -> None:
+    module = _load_sample(sample)
+    assert module.run() == 0, sample
+
+
+def _load_sample(sample: str):
+    path = ROOT / "samples" / sample / "main.py"
+    spec = importlib.util.spec_from_file_location(sample.replace("/", "_"), path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

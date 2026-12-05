@@ -105,7 +105,7 @@ def load_hardware(path: str | Path) -> Hardware:
     )
 
 
-def _optional_float(value: object) -> float | None:
+def _optional_float(value: float | int | str | None) -> float | None:
     if value is None:
         return None
     return float(value)

@@ -1,0 +1,6 @@
+# 05 Line follow, PID
+
+Not started. The full README (parts, wiring, steps, Try, Done when) is written when this task starts.
+
+- Concept: error from the sensor row, PID tuning, logs compared with 04.
+- Physical AI: tune from data, not by feel.

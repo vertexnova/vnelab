@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from vertexnova.lab.observation import Action, Image, Observation
 from vertexnova.lab.hardware import Hardware
+from vertexnova.lab.observation import Action, Image, Observation
 from vertexnova.lab.safety.limits import Estop
 
 
@@ -25,10 +25,7 @@ class SimRobot:
         self.positions = dict(start or self._start)
 
     def read(self) -> Observation:
-        images = {
-            name: Image(width=1, height=1, pixels=((0, 0, 0),))
-            for name in self.hardware.cameras
-        }
+        images = {name: Image(width=1, height=1, pixels=((0, 0, 0),)) for name in self.hardware.cameras}
         return Observation(images=images, joints=dict(self.positions))
 
     def write(self, action: Action) -> None:

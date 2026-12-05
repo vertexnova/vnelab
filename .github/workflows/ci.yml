@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Python lint + types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Sync
+        run: uv sync --locked
+      - name: Ruff check
+        run: uv run ruff check .
+      - name: Ruff format
+        run: uv run ruff format --check .
+      - name: Mypy
+        run: uv run mypy
+
+  test:
+    name: Pytest (Python ${{ matrix.python }}, ${{ matrix.os }}, no hardware)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.10 is the floor in pyproject.toml; 3.12 is .python-version. Linux for the Spark and Pi, macOS for the Mac.
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.10", "3.12"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Sync
+        run: uv sync --locked
+      - name: Pytest
+        run: uv run pytest
+
+  arduino:
+    name: Arduino sketches compile (Uno)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find sketches
+        id: find
+        run: |
+          sketches=$( (find samples firmware -name '*.ino' -exec dirname {} \; 2>/dev/null || true) | sort -u | tr '\n' ' ')
+          echo "sketches=$sketches" >> "$GITHUB_OUTPUT"
+          echo "Sketches: ${sketches:-none}"
+      - name: Install arduino-cli
+        if: steps.find.outputs.sketches != ''
+        uses: arduino/setup-arduino-cli@v2
+      - name: Install Uno core and libraries
+        if: steps.find.outputs.sketches != ''
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+          arduino-cli lib install "LiquidCrystal I2C" Servo
+      - name: Compile
+        if: steps.find.outputs.sketches != ''
+        run: |
+          for dir in ${{ steps.find.outputs.sketches }}; do
+            echo "::group::$dir"
+            arduino-cli compile --fqbn arduino:avr:uno "$dir"
+            echo "::endgroup::"
+          done
+
+  clang-format:
+    name: Sketch format (clang-format 17)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Check
+        run: |
+          files=$(find samples firmware \( -name '*.ino' -o -name '*.cpp' -o -name '*.h' \) 2>/dev/null || true)
+          if [ -z "$files" ]; then echo "No sketches yet."; exit 0; fi
+          uvx --from clang-format==17.0.6 clang-format --dry-run --Werror $files

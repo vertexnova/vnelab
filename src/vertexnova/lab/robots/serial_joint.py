@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import serial
+
 
 def format_joint_command(name: str, value: float) -> bytes:
     return f"{name} {value:.2f}\n".encode("ascii")
@@ -14,7 +19,7 @@ class SerialJoint:
         self.port = port
         self.joint = joint
         self.baud = baud
-        self._serial = None
+        self._serial: serial.Serial | None = None
 
     def connect(self) -> None:
         try:

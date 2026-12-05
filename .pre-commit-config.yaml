@@ -1,0 +1,26 @@
+# Pre-commit hooks for vnelab
+# Install once: uvx pre-commit install
+# Run on everything: uvx pre-commit run --all-files
+
+repos:
+  # Ruff comes from uv.lock, so the hook and CI use the same version.
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]
+
+  # Arduino sketches and firmware: vne C++ style (.clang-format), clang-format 17.
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v17.0.6
+    hooks:
+      - id: clang-format
+        files: \.(ino|c|cc|cpp|h|hpp)$
+        types_or: []

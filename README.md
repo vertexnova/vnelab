@@ -1,46 +1,48 @@
 # VertexNova Lab
 
-VertexNova Lab (`vnelab`) is the hardware lab for tasks, policies, and evaluation. The first hardware file is the SO-101.
+VertexNova Lab (`vnelab`) is a task-by-task path from a blinking LED to a robot that learns: Arduino, a smart car, a Raspberry Pi, cameras, the SO-101 arm, imitation learning, simulation, reinforcement learning, and vision-language-action models. Each task is one folder with a README, your notes, and your code. The robot library that grows out of those tasks is `vertexnova.lab`.
 
-VertexNova Engine remains the graphics project. This library sits beside `vnemath` and `vnescene` and is written in Python, because the arm, the cameras, and LeRobot are Python.
+VertexNova Engine remains the graphics project. vnelab is Python first, because LeRobot, MuJoCo, Isaac Lab, and the robot-learning models are Python. Firmware is C++.
 
-LeRobot stays the motor driver and the trainer. `vnelab` is the layer that knows which hardware, which task, what was recorded, and whether the run succeeded.
+Start with [ROADMAP.md](ROADMAP.md). The current task is [`samples/01_arduino/00_blink`](samples/01_arduino/00_blink/README.md).
 
 ## Layout
 
 | Path | Role |
 |---|---|
-| `src/vertexnova/lab/` | Package |
-| `configs/` | Hardware and task files |
-| `examples/` | Lab tasks, plus the Arduino arm plan in `examples/arduino/` |
-| `docs/vertexnova/lab/` | Architecture |
-| `tests/` | Pytest |
-| `notes/hardware.md` | Operator note for the real arm |
+| [`ROADMAP.md`](ROADMAP.md) | Tracks, task checkboxes, current task, parts, reading |
+| [`samples/`](samples/README.md) | The curriculum: `NN_track/NN_task/`, numbered from `00` |
+| `src/vertexnova/lab/` | The library: code that graduated from samples |
+| [`firmware/`](firmware/README.md) | Microcontroller C++ reused across samples |
+| [`hardware/`](hardware/README.md) | Parts list, wiring, CAD, operator note |
+| [`robots/`](robots/README.md) | URDF, MJCF, and USD robot descriptions |
+| `configs/` | Hardware and task files the code reads |
+| [`docs/`](docs/README.md) | Architecture |
+| `tests/` | Pytest, including every sample that runs without hardware |
 
-## Run
+## Setup
+
+Install [uv](https://docs.astral.sh/uv/) (`brew install uv` on the Mac), then from the repo root:
 
 ```bash
-python3 -m pytest
-python3 examples/01_bench_circuit/main.py
-PYTHONPATH=src python3 -m vertexnova.lab configs/so101_sim.yaml
+uv sync                      # Python 3.12, the package, and the dev tools
+scripts/test.sh              # ruff, mypy, pytest
+uv run python samples/01_arduino/00_blink/main.py
+uv run python -m vertexnova.lab configs/so101_sim.yaml
 ```
 
-`configs/so101.yaml` is the real arm. Diagnostics fails there until the serial ports and the calibration directory exist. `configs/so101_sim.yaml` is the hardware the examples run against.
+Add `--extra hardware` to `uv sync` when a task talks to a real serial port. Arduino tools are in [`samples/01_arduino/setup.md`](samples/01_arduino/setup.md).
 
-## Tasks
+Optional, once: `uvx pre-commit install` runs ruff and clang-format on every commit.
 
-1. Bench circuit
-2. One joint
-3. SO-101 hardware diagnostics
-4. Calibration and teleop commands
-5. Camera task check
-6. Dataset manifest
-7. ACT train command
-8. Tagged rollout
-9. Held-out table position
-10. Fingertip kinematics and joint state
-11. Cube box on the camera image
-12. A second task through the same recorder
+## CI
+
+GitHub Actions in [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+
+- Lint and types: `ruff check`, `ruff format --check`, `mypy`.
+- Tests: `pytest` on Linux and macOS, Python 3.10 and 3.12. No hardware needed.
+- Arduino: every sketch under `samples/` and `firmware/` compiles for the Uno.
+- Sketch format: `clang-format` 17 with the VertexNova style.
 
 ## License
 
