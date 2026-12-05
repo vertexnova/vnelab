@@ -12,7 +12,7 @@ LeRobot stays the motor driver and the trainer. `vnelab` is the layer that knows
 |---|---|
 | `src/vertexnova/lab/` | Package |
 | `configs/` | Hardware and task files |
-| `examples/` | One directory per lab task |
+| `examples/` | Lab tasks, plus the Arduino arm plan in `examples/arduino/` |
 | `docs/vertexnova/lab/` | Architecture |
 | `tests/` | Pytest |
 | `notes/hardware.md` | Operator note for the real arm |

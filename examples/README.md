@@ -1,6 +1,6 @@
 # Examples
 
-Each directory is one lab task. `main.py` is the code that stays. `README.md` is the bench check.
+The numbered directories are the Python lab tasks. `main.py` is the code that stays. `README.md` is the bench check. `arduino/README.md` is the two-joint arm plan. Write those sketches one at a time.
 
 | Example | Task |
 |---|---|
@@ -16,6 +16,8 @@ Each directory is one lab task. `main.py` is the code that stays. `README.md` is
 | `10_kinematics_ros` | Fingertip position and a joint-state message |
 | `11_cube_detector` | Red-cube box on one image |
 | `12_second_task` | A new task file through the same recorder |
+| `arduino/` | Uno tasks `00` through `11`, one folder at a time |
+| `pi/` | Serial host and camera gate, written with arm tasks 5 and 10 |
 
 Run one from the repo root:
 
