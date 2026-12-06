@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from vertexnova.lab.observation import Action
 from vertexnova.lab.hardware import Hardware
+from vertexnova.lab.observation import Action
 
 
 class Estop:

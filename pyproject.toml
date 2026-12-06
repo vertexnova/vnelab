@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vnelab"
 version = "0.1.0"
-description = "VertexNova Lab: hardware, tasks, policies, and evaluation for real robots."
+description = "VertexNova Lab: a task-by-task path from electronics to physical AI, and the robot library that grows from it."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -13,8 +13,12 @@ authors = [{ name = "Ajeet Singh Yadav" }]
 dependencies = ["PyYAML>=6"]
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+# Real boards on a serial port: uv sync --extra hardware
 hardware = ["pyserial>=3.5"]
+
+[dependency-groups]
+# Installed by default with uv sync
+dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13", "types-PyYAML", "types-pyserial"]
 
 [project.scripts]
 vnelab-diagnose = "vertexnova.lab.cli:main"
@@ -25,3 +29,19 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["samples/**/out"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["vertexnova"]
+
+[tool.mypy]
+files = ["src", "tests"]
+python_version = "3.10"
+warn_unused_ignores = true

@@ -1,0 +1,60 @@
+# Samples
+
+The curriculum, in order. Eleven tracks, one folder per task, numbered from `00` with no gaps. [ROADMAP.md](../ROADMAP.md) has the checkboxes and the current task.
+
+| Track | What you build |
+|---|---|
+| [`01_arduino`](01_arduino/README.md) | Electronics and embedded control on the Uno |
+| [`02_smart_car`](02_smart_car/README.md) | A mobile robot: drive, safety, state machines, estimation |
+| [`03_raspberry_pi`](03_raspberry_pi/README.md) | The robot computer, the camera, and a behavior-cloned car |
+| [`04_perception`](04_perception/README.md) | Cameras as measuring instruments |
+| [`05_follower`](05_follower/README.md) | The SO-101 follower arm, programmed directly |
+| [`06_teleop`](06_teleop/README.md) | The leader arm and demonstrations |
+| [`07_imitation`](07_imitation/README.md) | Learned policies from your own data |
+| [`08_sim`](08_sim/README.md) | A MuJoCo twin and the sim-to-real gap |
+| [`09_rl`](09_rl/README.md) | Reinforcement learning, then Isaac Lab on the Spark |
+| [`10_vla`](10_vla/README.md) | Vision-language-action models |
+| [`11_capstone`](11_capstone/README.md) | A meaningful robot of your own |
+
+## A task folder
+
+```
+NN_task/
+  README.md     the sample: what it shows, how to build and run it
+  NN_task.ino   Arduino sketch, when the sample has one (name matches the folder)
+  main.py       Python, when the sample has one
+  images/       photos and schematics the README uses
+```
+
+Each README follows the VertexNova sample format, as in `vneevents/examples/` and `vnetestbed/samples/`:
+
+- **What This Sample Shows**: the one idea, as a short numbered list, and how it links to physical AI.
+- **Circuit and Output**: the schematic, then a photo of the result, each with a caption, when there is hardware.
+- **Hardware** and **Wiring**: what is on the bench and where it connects.
+- **Building**, **Uploading**, **Running**, **Expected Output**: the commands and what you should see.
+- **Try It**: a checklist of predict, change one thing, measure, explain the gap.
+- **Key Concepts**, **Code Structure**, **Troubleshooting**, **Where This Goes**.
+
+A README that says "Not started" is a placeholder. The full one is written when that task begins. Notes are optional: add a `notes.md` to a task folder if you want one.
+
+## Running
+
+From the repo root:
+
+```bash
+uv sync                                    # once, and after pyproject changes
+uv run python samples/<track>/<task>/main.py
+arduino-cli compile --fqbn arduino:avr:uno samples/<track>/<task>
+scripts/test.sh                            # lint, types, tests
+```
+
+A `main.py` that runs without hardware goes into `SAMPLES` in [`tests/test_lab.py`](../tests/test_lab.py) so CI runs it.
+
+## When code graduates
+
+Code that works and is needed again moves out of `samples/`:
+
+- Python into `src/vertexnova/lab/`, with a test in `tests/`.
+- Arduino C++ into `firmware/`.
+
+The sample then imports it, so the lesson stays readable and the library stays tested.
