@@ -7,7 +7,7 @@ A MuJoCo twin of the SO-101 that implements the same Robot protocol as the real 
 
 ## Tasks
 
-One folder per task, in order. Finish a task's Done when line before the next folder.
+One folder per task, in order. Run and understand a sample before the next folder.
 
 | Task | Concept | Physical AI |
 |---|---|---|

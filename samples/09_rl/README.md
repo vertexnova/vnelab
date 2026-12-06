@@ -7,7 +7,7 @@ Write PPO once by hand, then train in parallel on the DGX Spark with Isaac Lab o
 
 ## Tasks
 
-One folder per task, in order. Finish a task's Done when line before the next folder.
+One folder per task, in order. Run and understand a sample before the next folder.
 
 | Task | Concept | Physical AI |
 |---|---|---|

@@ -7,7 +7,7 @@ Cameras as measuring instruments. The pinhole model is familiar from graphics; c
 
 ## Tasks
 
-One folder per task, in order. Finish a task's Done when line before the next folder.
+One folder per task, in order. Run and understand a sample before the next folder.
 
 | Task | Concept | Physical AI |
 |---|---|---|

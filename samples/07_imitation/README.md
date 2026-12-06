@@ -7,7 +7,7 @@ Record demonstrations with LeRobot, train policies on the DGX Spark, and evaluat
 
 ## Tasks
 
-One folder per task, in order. Finish a task's Done when line before the next folder.
+One folder per task, in order. Run and understand a sample before the next folder.
 
 | Task | Concept | Physical AI |
 |---|---|---|

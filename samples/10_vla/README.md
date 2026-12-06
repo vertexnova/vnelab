@@ -7,7 +7,7 @@ Foundation models for robots: one policy, many tasks, chosen by a sentence. Fine
 
 ## Tasks
 
-One folder per task, in order. Finish a task's Done when line before the next folder.
+One folder per task, in order. Run and understand a sample before the next folder.
 
 | Task | Concept | Physical AI |
 |---|---|---|

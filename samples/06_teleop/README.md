@@ -7,7 +7,7 @@ Build the leader arm and drive the follower with it. Good demonstrations are the
 
 ## Tasks
 
-One folder per task, in order. Finish a task's Done when line before the next folder.
+One folder per task, in order. Run and understand a sample before the next folder.
 
 | Task | Concept | Physical AI |
 |---|---|---|

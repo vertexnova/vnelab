@@ -7,7 +7,7 @@ The kit car on the Uno. A mobile robot teaches drive control, safety, state mach
 
 ## Tasks
 
-One folder per task, in order. Finish a task's Done when line before the next folder.
+One folder per task, in order. Run and understand a sample before the next folder.
 
 | Task | Concept | Physical AI |
 |---|---|---|

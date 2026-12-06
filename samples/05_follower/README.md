@@ -7,7 +7,7 @@ Print, build, and program the SO-101 follower arm directly: servo bus, calibrati
 
 ## Tasks
 
-One folder per task, in order. Finish a task's Done when line before the next folder.
+One folder per task, in order. Run and understand a sample before the next folder.
 
 | Task | Concept | Physical AI |
 |---|---|---|

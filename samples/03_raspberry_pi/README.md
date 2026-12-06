@@ -7,7 +7,7 @@ The Pi is the robot computer: Linux, a camera, and Python. The track ends with t
 
 ## Tasks
 
-One folder per task, in order. Finish a task's Done when line before the next folder.
+One folder per task, in order. Run and understand a sample before the next folder.
 
 | Task | Concept | Physical AI |
 |---|---|---|

@@ -7,7 +7,7 @@ A meaningful robot of your own choice, for example a mobile manipulator (car bas
 
 ## Tasks
 
-One folder per task, in order. Finish a task's Done when line before the next folder.
+One folder per task, in order. Run and understand a sample before the next folder.
 
 | Task | Concept | Physical AI |
 |---|---|---|
