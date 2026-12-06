@@ -24,8 +24,8 @@ If the display stays blank, the backpack address is the other common one. Try `0
 
 Folder `06_estop_lcd`. The sketch name matches the folder.
 
-- Boot shows `ARMED` and the `A2` lamp is on.
-- Estop pressed latches `STOP` and the lamp goes off. Releasing estop does not clear it.
+- Boot shows `ARMED` and the `A2` lamp blinks at 1 Hz.
+- Estop pressed latches `STOP` and the lamp blinks at 5 Hz. Releasing estop does not clear it.
 - `STOP` clears only when estop is released and reset is held.
 - Drive every H-bridge pin you already know (`D5` through `D8`, `D10`, `D11`) low in `setup`, so a driver plugged in early cannot spin.
 

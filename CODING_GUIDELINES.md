@@ -122,7 +122,8 @@ These hold in every sample, and the README of any sample that touches them repea
 - Scan before committing:
 
 ```bash
-grep -rnP "[^\x00-\x7F]" --include="*.md" --include="*.py" --include="*.ino" --include="*.svg" .
+LC_ALL=C grep -rn '[^[:print:][:space:]]' --exclude-dir=.git --exclude-dir=.venv \
+  --include="*.md" --include="*.py" --include="*.ino" --include="*.svg" .
 ```
 
 ## 7. Git

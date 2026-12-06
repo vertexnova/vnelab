@@ -7,7 +7,7 @@ Current task: [`samples/01_arduino/00_blink`](samples/01_arduino/00_blink/README
 ## How we work
 
 - You do the hardware setup and write the code. Notes are optional: add a `notes.md` to any task folder if you want one.
-- Claude writes the task README before you start, answers questions during it, reviews the code after, then ticks the box here.
+- Claude writes the task README before you start, answers questions during it, reviews the code after, then ticks the box here and moves "Current task" to the next folder.
 - A task is done when you have run it, seen the expected output, and understood the Key Concepts. Then the next folder.
 - Code that works and gets reused moves from `samples/` into `src/vertexnova/lab/` (Python) or `firmware/` (C++), with a test.
 

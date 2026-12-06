@@ -37,6 +37,6 @@ A sample README describes a sample. It is not an assignment: no "you write", no 
 ## Check
 
 ```bash
-grep -nP "[^\x00-\x7F]" samples/NN_track/NN_task/README.md      # prints nothing
-for f in samples/NN_track/NN_task/images/*.svg; do xmllint --noout "$f"; done
+LC_ALL=C grep -n '[^[:print:][:space:]]' samples/NN_track/NN_task/README.md   # prints nothing
+find samples/NN_track/NN_task/images -name '*.svg' -exec xmllint --noout {} +   # silent if there are no SVGs
 ```

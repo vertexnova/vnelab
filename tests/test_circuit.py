@@ -91,11 +91,24 @@ def test_supply_equal_to_the_led_drop_is_dim() -> None:
         {"supply_v": 5.0, "resistor_ohms": math.nan},
         {"supply_v": 5.0, "resistor_ohms": 1000, "forward_v": 0},
         {"supply_v": 5.0, "resistor_ohms": 1000, "forward_v": -2.0},
+        {"supply_v": -5.0, "resistor_ohms": 1000},
+        {"supply_v": -5.0, "resistor_ohms": None},
     ],
 )
 def test_bad_numbers_raise_value_error(kwargs: dict[str, float]) -> None:
     with pytest.raises(ValueError):
         led_circuit(short=False, **kwargs)
+
+
+def test_zero_supply_is_a_supply_fault_not_an_error() -> None:
+    assert led_circuit(0.0, 1000, short=False).fault == "supply"
+
+
+def test_current_rejects_a_negative_supply_or_forward_voltage() -> None:
+    with pytest.raises(ValueError):
+        led_current_ma(-5.0, 1000)
+    with pytest.raises(ValueError):
+        led_current_ma(5.0, 1000, forward_v=-2.0)
 
 
 def test_current_rejects_a_non_positive_resistor() -> None:

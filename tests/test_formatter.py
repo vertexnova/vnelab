@@ -53,6 +53,15 @@ def test_python_targets_keeps_folders_and_py_files(tmp_path: Path) -> None:
     assert formatter.python_targets([tmp_path, script, sketch]) == [tmp_path, script]
 
 
+def test_run_reports_a_signal_killed_tool_as_a_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Killed:
+        returncode = -9
+
+    monkeypatch.setattr(formatter.subprocess, "run", lambda *a, **k: Killed())
+    assert formatter.run(["tool"]) == 1
+    assert max(formatter.run(["tool"]), 0) != 0
+
+
 def test_a_missing_path_is_a_usage_error(tmp_path: Path) -> None:
     assert formatter.main([str(tmp_path / "nope.py")]) == 2
 

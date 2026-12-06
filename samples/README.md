@@ -29,7 +29,7 @@ NN_task/
 Each README follows the VertexNova sample format, as in `vneevents/examples/` and `vnetestbed/samples/`:
 
 - **What This Sample Shows**: the one idea, as a short numbered list, and how it links to physical AI.
-- **Photo and Schematic**: figures with captions, when there is hardware.
+- **Circuit and Output**: the schematic, then a photo of the result, each with a caption, when there is hardware.
 - **Hardware** and **Wiring**: what is on the bench and where it connects.
 - **Building**, **Uploading**, **Running**, **Expected Output**: the commands and what you should see.
 - **Try It**: a checklist of predict, change one thing, measure, explain the gap.

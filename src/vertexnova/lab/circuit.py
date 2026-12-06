@@ -33,6 +33,10 @@ def led_current_ma(supply_v: float, resistor_ohms: float, forward_v: float = DEF
     """Current through an LED and a series resistor, in milliamps. Zero if the supply is under the LED drop."""
 
     _require_finite(supply_v=supply_v, resistor_ohms=resistor_ohms, forward_v=forward_v)
+    if supply_v < 0:
+        raise ValueError(f"supply_v must not be negative, got {supply_v}")
+    if forward_v < 0:
+        raise ValueError(f"forward_v must not be negative, got {forward_v}")
     if resistor_ohms <= 0:
         raise ValueError(f"resistor_ohms must be positive, got {resistor_ohms}")
     return max(0.0, 1000.0 * (supply_v - forward_v) / resistor_ohms)
@@ -53,6 +57,8 @@ def led_circuit(
     """
 
     _require_finite(supply_v=supply_v, forward_v=forward_v)
+    if supply_v < 0:
+        raise ValueError(f"supply_v must not be negative, got {supply_v}")
     if forward_v <= 0:
         raise ValueError(f"forward_v must be positive, got {forward_v}")
     if resistor_ohms is not None:

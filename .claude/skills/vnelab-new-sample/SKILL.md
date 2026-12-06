@@ -18,7 +18,7 @@ Roadmap: `ROADMAP.md`. Layout: `samples/NN_track/NN_task/`, numbered from `00` w
 3. **Plan with the user** when the circuit or approach has choices. Say the parts, the wiring, and what they should see, before they build.
 4. **Write the README** in sample format (skill `vnelab-sample-readme`). Replace the placeholder. Do not paste an assignment.
 5. **Write the code.** By default the user types the code and Claude guides; when the user asks Claude to write it, write it with comments that explain why. Sketch rules: skill `vnelab-arduino-sketch`. Python rules: skill `vnelab-python-style`. Before any wiring or power: skill `vnelab-bench-safety`.
-6. **Build and verify on the hardware.** Compile with `--warnings all`, upload, and confirm the behavior with the user. Look up the port first.
+6. **Verify it for real.** Hardware sample: compile with `--warnings all`, upload, and confirm the behavior with the user; look up the port first. Software-only sample (for example `09_rl/00_rl_basics`): run `main.py` for real and read its output.
 7. **Add the checks.** A `main.py` that runs without hardware goes in `SAMPLES` in `tests/test_lab.py`. Sketches are compiled and format-checked by CI automatically.
 8. **Run the gate:** `scripts/test.sh`, the ASCII scan, and the link check.
 9. **Update the roadmap.** Tick the box and move "Current task" in `ROADMAP.md`. Add new parts to `hardware/bom.md`.
@@ -26,4 +26,4 @@ Roadmap: `ROADMAP.md`. Layout: `samples/NN_track/NN_task/`, numbered from `00` w
 
 ## Done means
 
-The behavior was seen on the hardware, the README's Expected Output was copied from a real run, and the gate passes. A compile alone is not done.
+The README's Expected Output was copied from a real run, and the gate passes. A hardware sample also needs the behavior seen on the hardware; a software-only sample needs a real run of `main.py`. A compile alone is not done.

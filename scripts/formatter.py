@@ -80,7 +80,9 @@ def clang_format_command() -> list[str] | None:
 
 def run(command: Sequence[str]) -> int:
     print("$", " ".join(command), flush=True)
-    return subprocess.run(command, cwd=ROOT, check=False).returncode
+    code = subprocess.run(command, cwd=ROOT, check=False).returncode
+    # A tool killed by a signal returns a negative code. max(-9, 0) would hide it, so report it as a failure.
+    return code if code >= 0 else 1
 
 
 def format_python(targets: Sequence[Path], check: bool) -> int:
