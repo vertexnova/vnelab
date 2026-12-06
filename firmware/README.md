@@ -10,7 +10,7 @@ One Arduino library, `VneLab`, grown one module at a time.
 |---|---|---|
 | `StatusLamp` (heartbeat, patterns) | 00, 05 | 06 |
 | `Button` (debounce, edges) | 01 | 06 |
-| `Telemetry` (`label:value,label:value` lines) | 02 | 03 |
+| `Telemetry` (`label:value,label:value` lines) | 02 | 03 (done: `TelemetryLine`) |
 | `RateLoop` (fixed rate, jitter stats) | 05 | 06 |
 | `Estop` (latched, interrupt) | 06 | 08 |
 | `ServoJoint` | 07 | `02_smart_car/03` |
@@ -21,7 +21,7 @@ One Arduino library, `VneLab`, grown one module at a time.
 
 Numbers without a track are `samples/01_arduino` tasks. `LineProtocol` is the device side of [`serial_joint.py`](../src/vertexnova/lab/robots/serial_joint.py): `shoulder 90.00` in, one number back.
 
-## Layout, when the first module lands
+## Layout
 
 ```
 firmware/
@@ -32,6 +32,8 @@ firmware/
     examples/<module>/<module>.ino
   <board_app>/<board_app>.ino    a sketch a robot runs
 ```
+
+Today the library holds `telemetry.h` and `telemetry.cpp` (`vne::lab::TelemetryLine`) and one example. The rest of the layout fills in as modules graduate.
 
 Sketches find the library with `arduino-cli compile --library firmware/libraries/VneLab ...`. CI passes the same flag.
 

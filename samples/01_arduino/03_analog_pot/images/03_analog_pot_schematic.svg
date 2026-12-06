@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>03_analog_pot schematic: a potentiometer as a voltage divider between 5V and GND, its wiper read by the ADC on A0</title>
+  <rect width="640" height="340" fill="#ffffff"/>
+
+  <!-- the Uno chip -->
+  <rect x="300" y="30" width="320" height="200" rx="8" fill="#f2f8fb" stroke="#7fa7b5" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="312" y="50" fill="#555555" font-size="12">inside the chip</text>
+
+  <g fill="none" stroke="#222222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 5V to the top of the track, bottom of the track to GND -->
+    <line x1="140" y1="40" x2="140" y2="70"/>
+    <rect x="128" y="70" width="24" height="130" fill="#ffffff"/>
+    <line x1="140" y1="200" x2="140" y2="246"/>
+    <line x1="124" y1="246" x2="156" y2="246"/>
+    <line x1="130" y1="254" x2="150" y2="254"/>
+    <line x1="136" y1="262" x2="144" y2="262"/>
+    <!-- the wiper: an arrow into the track, then out to the pin -->
+    <polyline points="226,135 156,135" stroke="#e67e22" stroke-width="4"/>
+    <polyline points="164,127 156,135 164,143" stroke="#e67e22" stroke-width="4"/>
+    <line x1="226" y1="135" x2="300" y2="135" stroke="#e67e22" stroke-width="4"/>
+    <!-- pin to the ADC, result to the serial line -->
+    <line x1="300" y1="135" x2="380" y2="135"/>
+    <rect x="380" y="105" width="90" height="60" fill="#fff6d6"/>
+    <line x1="470" y1="135" x2="520" y2="135"/>
+    <polyline points="512,128 520,135 512,142"/>
+    <!-- reference: the supply feeds the ADC from above -->
+    <line x1="425" y1="70" x2="425" y2="105"/>
+    <polyline points="418,97 425,105 432,97"/>
+  </g>
+
+  <!-- terminal dots -->
+  <circle cx="140" cy="40" r="5" fill="#222222"/>
+  <circle cx="300" cy="135" r="5.5" fill="#e67e22"/>
+
+  <!-- labels on the pot -->
+  <text x="104" y="32" font-weight="bold" text-anchor="end">5V</text>
+  <text x="104" y="48" fill="#555555" text-anchor="end">5.0 V</text>
+  <text x="108" y="258" font-weight="bold" text-anchor="end">GND</text>
+  <text x="108" y="274" fill="#555555" text-anchor="end">0 V</text>
+  <text x="118" y="106" fill="#555555" font-size="12" text-anchor="end">upper part</text>
+  <text x="118" y="172" fill="#555555" font-size="12" text-anchor="end">lower part</text>
+  <text x="170" y="222" fill="#555555" font-size="12">track: one resistor</text>
+  <text x="170" y="238" fill="#555555" font-size="12">between the outer legs</text>
+  <text x="170" y="122" fill="#e67e22" font-weight="bold" font-size="13">wiper</text>
+  <text x="232" y="126" font-weight="bold">Uno A0</text>
+
+  <text x="396" y="130" font-weight="bold">ADC</text>
+  <text x="388" y="150" fill="#555555" font-size="12">10 bit</text>
+  <text x="438" y="62" font-weight="bold">Vcc</text>
+  <text x="438" y="80" fill="#555555" font-size="12">the supply is</text>
+  <text x="438" y="94" fill="#555555" font-size="12">the reference</text>
+  <text x="524" y="130" font-weight="bold">raw, avg</text>
+  <text x="524" y="148" fill="#555555" font-size="12">counts 0 to 1023,</text>
+  <text x="524" y="162" fill="#555555" font-size="12">then volts, deg</text>
+  <text x="524" y="176" fill="#555555" font-size="12">and shown</text>
+
+  <!-- the maths -->
+  <text x="300" y="266" fill="#222222">Vwiper = 5 V x lower / (upper + lower)</text>
+  <text x="300" y="288" fill="#222222">counts = Vwiper / Vcc x 1023</text>
+  <text x="300" y="310" fill="#222222">deg = (counts - zero) / (full - zero) x 270</text>
+  <text x="300" y="330" fill="#555555" font-size="12">The knob sets the split, so the angle holds at any Vcc.</text>
+</svg>

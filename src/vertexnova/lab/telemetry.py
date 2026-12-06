@@ -154,6 +154,22 @@ def channel_stats(rows: Sequence[Mapping[str, float]]) -> dict[str, ChannelStats
     return stats
 
 
+def format_csv(times_s: Sequence[float], rows: Sequence[Mapping[str, float]]) -> str:
+    """A logged CSV: `host_s` plus one column per label, in the order of the first row. `load_csv` reads it back."""
+
+    if len(times_s) != len(rows):
+        raise ValueError(f"{len(times_s)} timestamps for {len(rows)} rows")
+    if not rows:
+        raise ValueError("no rows")
+    labels = list(rows[0])
+    lines = [",".join([TIME_COLUMN, *labels])]
+    for time_s, row in zip(times_s, rows, strict=True):
+        if set(row) != set(labels):
+            raise ValueError("rows carry different labels")
+        lines.append(f"{time_s:.4f}," + ",".join(f"{row[label]:g}" for label in labels))
+    return "\n".join(lines) + "\n"
+
+
 def load_csv(text: str) -> tuple[list[float], list[dict[str, float]]]:
     """Read a logged CSV (`host_s` plus one column per label) into timestamps and rows."""
 

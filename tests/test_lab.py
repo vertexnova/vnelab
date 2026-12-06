@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from vertexnova.lab import serial_log
 from vertexnova.lab.cli import main
 from vertexnova.lab.diagnostics import diagnose, failed
 from vertexnova.lab.eval.run import evaluate
@@ -20,6 +21,7 @@ from vertexnova.lab.robots.sim import SimRobot
 from vertexnova.lab.safety.limits import clamp_action
 from vertexnova.lab.sensors.cube_detector import detect_red
 from vertexnova.lab.tasks.spec import Task, load_task
+from vertexnova.lab.telemetry import format_csv
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -120,6 +122,7 @@ SAMPLES = [
     "01_arduino/00_blink",
     "01_arduino/01_button",
     "01_arduino/02_serial_plot",
+    "01_arduino/03_analog_pot",
     "01_arduino/07_servo",
     "04_perception/02_color_segmentation",
     "05_follower/03_diagnostics",
@@ -157,7 +160,50 @@ def test_serial_plot_replay_rejects_bad_csv_files(tmp_path: Path) -> None:
     assert module.run(tmp_path / "missing.csv") == 2
 
 
-def test_serial_plot_logger_exits_2_and_closes_the_port_when_it_vanishes(
+POT_LABELS = ("raw", "avg", "volts", "deg", "shown")
+
+
+def _pot_run(seconds: float, low: float, high: float, labels: tuple[str, ...] = POT_LABELS):
+    """A 50 Hz run: the knob rises from `low` to `high` counts and falls back over the first 80 percent of the
+    time, then holds still at the middle."""
+
+    count = round(seconds * 50)
+    times_s = [i / 50 for i in range(count)]
+    rows = []
+    for i in range(count):
+        fraction = i / (count - 1)
+        triangle = 1 - abs(2 * fraction / 0.8 - 1)
+        base = low + (high - low) * triangle if fraction < 0.8 else (low + high) / 2
+        counts = round(base) + (i % 3 - 1)  # A small deterministic wobble.
+        values = {
+            "raw": float(counts),
+            "avg": float(counts),
+            "volts": counts * 5 / 1023,
+            "deg": counts * 270 / 1023,
+            "shown": counts * 270 / 1023,
+        }
+        rows.append({label: values[label] for label in labels})
+    return times_s, rows
+
+
+def test_analog_pot_replay_accepts_a_full_sweep_and_rejects_bad_runs(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/03_analog_pot")
+    good = tmp_path / "good.csv"
+    good.write_text(format_csv(*_pot_run(10.0, 5.0, 1015.0)))
+    assert module.run(good) == 0
+    short_sweep = tmp_path / "short_sweep.csv"
+    short_sweep.write_text(format_csv(*_pot_run(10.0, 100.0, 600.0)))
+    assert module.run(short_sweep) == 1
+    too_short = tmp_path / "too_short.csv"
+    too_short.write_text(format_csv(*_pot_run(0.5, 5.0, 1015.0)))
+    assert module.run(too_short) == 1
+    no_shown = tmp_path / "no_shown.csv"
+    no_shown.write_text(format_csv(*_pot_run(10.0, 5.0, 1015.0, ("raw", "avg", "volts", "deg"))))
+    assert module.run(no_shown) == 1
+    assert module.run(tmp_path / "missing.csv") == 2
+
+
+def test_serial_logger_exits_2_and_closes_the_port_when_it_vanishes(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     termios = pytest.importorskip("termios")  # POSIX only: pyserial leaves termios.error unwrapped there.
@@ -179,10 +225,9 @@ def test_serial_plot_logger_exits_2_and_closes_the_port_when_it_vanishes(
     fake = types.ModuleType("serial")
     fake.__dict__.update(Serial=FakeSerial, SerialException=type("SerialException", (OSError,), {}))
     monkeypatch.setitem(sys.modules, "serial", fake)
-    module = _load_sample("01_arduino/02_serial_plot", "log_serial.py")
-    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(serial_log.time, "sleep", lambda seconds: None)
 
     out = tmp_path / "run.csv"
-    assert module.log("/dev/fake", 1.0, out) == 2
+    assert serial_log.log("/dev/fake", 1.0, out) == 2
     assert closed == [True]
     assert not out.exists()
