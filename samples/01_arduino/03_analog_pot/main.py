@@ -74,13 +74,17 @@ def run(csv_path: Path | None = None, plot: bool = False, save: Path | None = No
             f"sweep it slowly from one end to the other (need {MIN_SWEEP_FRACTION * ADC_MAX_COUNTS:.0f})"
         )
         return 1
-    calibration = PotCalibration(low, high, FULL_DEG)
+    try:
+        calibration = PotCalibration(low, high, FULL_DEG)
+    except ValueError as exc:
+        print(f"{path.name} is not a good run: {exc}", file=sys.stderr)
+        return 1
     print(f"ends seen: {low:.1f} and {high:.1f} counts (ideal 0 and {ADC_MAX_COUNTS})")
     print(f"suggested calibration: counts at the two ends {low:.1f} and {high:.1f}, over {FULL_DEG:g} degrees")
     print(f"  {calibration.deg_per_count:.3f} degrees per count (one step of the ADC)")
 
     size = round(rate * STILL_WINDOW_S)
-    if size < 2 or size > len(rows):
+    if times_s[-1] - times_s[0] < STILL_WINDOW_S or size < 2 or size > len(rows):
         print(f"the run is shorter than {STILL_WINDOW_S:g} s: record at least 5 s")
         return 1
     try:

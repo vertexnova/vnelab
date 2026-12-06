@@ -162,6 +162,8 @@ def format_csv(times_s: Sequence[float], rows: Sequence[Mapping[str, float]]) ->
     if not rows:
         raise ValueError("no rows")
     labels = list(rows[0])
+    if TIME_COLUMN in labels:
+        raise ValueError(f"label {TIME_COLUMN!r} is reserved for the time column")
     lines = [",".join([TIME_COLUMN, *labels])]
     for time_s, row in zip(times_s, rows, strict=True):
         if set(row) != set(labels):

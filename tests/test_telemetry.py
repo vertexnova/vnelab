@@ -219,3 +219,8 @@ def test_format_csv_rejects_mismatched_input() -> None:
         format_csv([], [])
     with pytest.raises(ValueError):
         format_csv([0.0, 1.0], [{"a": 1.0}, {"b": 1.0}])
+
+
+def test_format_csv_rejects_the_reserved_time_label() -> None:
+    with pytest.raises(ValueError, match="reserved"):
+        format_csv([0.0], [{"host_s": 1.0, "a": 2.0}])

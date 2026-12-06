@@ -197,10 +197,51 @@ def test_analog_pot_replay_accepts_a_full_sweep_and_rejects_bad_runs(tmp_path: P
     too_short = tmp_path / "too_short.csv"
     too_short.write_text(format_csv(*_pot_run(0.5, 5.0, 1015.0)))
     assert module.run(too_short) == 1
+    just_under = tmp_path / "just_under.csv"  # 50 rows at 50 Hz span 0.98 s: the row count alone would pass.
+    just_under.write_text(format_csv(*_pot_run(1.0, 5.0, 1015.0)))
+    assert module.run(just_under) == 1
+    exactly_one_second = tmp_path / "exactly_one_second.csv"
+    exactly_one_second.write_text(format_csv(*_pot_run(1.02, 5.0, 1015.0)))
+    assert module.run(exactly_one_second) == 0
+    times_s, rows = _pot_run(10.0, 5.0, 1015.0)
+    rows[10]["avg"] = 1100.0  # A count the ADC cannot produce: the calibration must refuse it.
+    out_of_range = tmp_path / "out_of_range.csv"
+    out_of_range.write_text(format_csv(times_s, rows))
+    assert module.run(out_of_range) == 1
     no_shown = tmp_path / "no_shown.csv"
     no_shown.write_text(format_csv(*_pot_run(10.0, 5.0, 1015.0, ("raw", "avg", "volts", "deg"))))
     assert module.run(no_shown) == 1
     assert module.run(tmp_path / "missing.csv") == 2
+
+
+def test_serial_logger_exits_1_when_a_label_cannot_be_written(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    class FakeSerial:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def __enter__(self) -> FakeSerial:
+            return self
+
+        def __exit__(self, *exc: object) -> None:
+            pass
+
+        def reset_input_buffer(self) -> None:
+            pass
+
+        def readline(self) -> bytes:
+            return b"host_s:1,a:2\n"  # Parses as telemetry, but host_s is the CSV's own time column.
+
+    fake = types.ModuleType("serial")
+    fake.__dict__.update(Serial=FakeSerial, SerialException=type("SerialException", (OSError,), {}))
+    monkeypatch.setitem(sys.modules, "serial", fake)
+    monkeypatch.setattr(serial_log.time, "sleep", lambda seconds: None)
+
+    out = tmp_path / "run.csv"
+    assert serial_log.log("/dev/fake", 0.05, out) == 1
+    assert "reserved" in capsys.readouterr().err
+    assert not out.exists()
 
 
 def test_serial_logger_exits_2_and_closes_the_port_when_it_vanishes(

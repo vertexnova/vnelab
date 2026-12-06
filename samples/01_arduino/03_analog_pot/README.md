@@ -9,7 +9,7 @@ An Arduino Uno reads a potentiometer on `A0` and prints one line 50 times a seco
 3. **Noise and averaging**: the last bit or two of a reading flicker. The mean of 8 reads is quieter than a single read: for independent noise, by about the square root of 8, so near 2.8 times.
 4. **Calibration**: `deg` comes from two measured points, the counts at each end of the travel, not from a datasheet. A pot that never reaches 0 or 1023 still maps its real ends to 0 and the full angle.
 5. **Hysteresis**: `shown` holds its value until the angle moves 2 degrees, so a still knob prints one number. The price is a staircase of 2-degree steps on a slow turn.
-6. **Ratiometric reading**: the ADC compares the wiper with the supply, so `raw` does not change if the supply sags. Only `volts`, which assumes 5 V, does.
+6. **Ratiometric reading**: the ADC compares the wiper with the supply. With the knob still, a change in the supply moves the wiper voltage in proportion, so the counts stay put. `volts` is computed as `avg * 5 / 1023` with a fixed 5 V, so it does not follow the supply and becomes inaccurate when the supply is not 5 V.
 7. **A first firmware library**: the line comes from `TelemetryLine` in [`firmware/libraries/VneLab`](../../../firmware/libraries/VneLab/src/telemetry.h), the module that graduated out of 02 now that two sketches print telemetry.
 8. **A replay in Python**: [`main.py`](main.py) reads a logged run and reports the end counts, the stillest second, and what averaging and hysteresis bought. It checks a recording, not your pot.
 9. **Link to physical AI**: a robot joint reports its angle through a sensor like this one. Turning counts into degrees with two measured points is the calibration the SO-101 needs in [`05_follower/04_calibrate`](../../05_follower/04_calibrate/README.md).
@@ -132,7 +132,7 @@ uv run python samples/01_arduino/03_analog_pot/main.py
 uv run --extra plot python samples/01_arduino/03_analog_pot/main.py --save samples/01_arduino/03_analog_pot/images/03_analog_pot_run.png
 ```
 
-`main.py` exits 0 for a good run. It exits 1 if a channel is missing, the run is shorter than a second, or the knob covered less than 80 percent of 0 to 1023 counts. It exits 2 if the file is missing or matplotlib is missing for `--save`.
+`main.py` exits 0 for a good run. It exits 1 if a channel is missing, the run spans less than a second, `avg` leaves the range 0 to 1023, or the knob covered less than 80 percent of that range. It exits 2 if the file is missing or matplotlib is missing for `--save`.
 
 ## Expected Output
 

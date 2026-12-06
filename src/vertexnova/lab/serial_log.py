@@ -7,7 +7,8 @@ so the logger waits two seconds for it to boot and throws away anything received
 lines left over from an earlier session. Timestamps are host time when each line arrived, so they carry USB
 and operating system jitter.
 
-Exit codes: 0 logged, 1 no good lines, 2 bad arguments, or the port or a library is unusable.
+Exit codes: 0 logged, 1 no good lines (or lines that cannot be written as a CSV), 2 bad arguments, or the
+port or a library is unusable.
 """
 
 from __future__ import annotations
@@ -68,8 +69,13 @@ def log(port: str, seconds: float, out: Path, baud: int = BAUD) -> int:
         print(f"no good lines, {capture.bad_lines} bad. Check the port, the baud rate, and the sketch on the board.")
         return 1
 
+    try:
+        text = format_csv(capture.times_s, capture.rows)
+    except ValueError as exc:
+        print(f"cannot write the CSV: {exc}", file=sys.stderr)
+        return 1
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(format_csv(capture.times_s, capture.rows), encoding="ascii")
+    out.write_text(text, encoding="ascii")
 
     print(f"lines: {len(capture.rows)}, bad: {capture.bad_lines}")
     if len(capture.rows) >= 2:
