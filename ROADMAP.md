@@ -2,7 +2,7 @@
 
 From a blinking LED to a robot that learns. One task at a time, in order. Each task is a folder under `samples/`.
 
-Current task: [`samples/01_arduino/03_analog_pot`](samples/01_arduino/03_analog_pot/README.md)
+Current task: [`samples/01_arduino/04_pwm`](samples/01_arduino/04_pwm/README.md)
 
 ## How we work
 
@@ -26,7 +26,7 @@ The long-term picture (layers, loops, firmware growth, invariants) is in [docs/a
 - [ ] [`01_arduino/00_blink`](samples/01_arduino/00_blink/README.md) Blink and the toolchain: compile, upload, Ohm's law, LED current on the meter
 - [x] [`01_arduino/01_button`](samples/01_arduino/01_button/README.md) Button: digital input, pull-up, debounce, edge detection
 - [x] [`01_arduino/02_serial_plot`](samples/01_arduino/02_serial_plot/README.md) Serial print and plotter: telemetry, baud rate, Serial Plotter
-- [ ] [`01_arduino/03_analog_pot`](samples/01_arduino/03_analog_pot/README.md) Analog pot: ADC, voltage divider, quantization, counts to degrees
+- [x] [`01_arduino/03_analog_pot`](samples/01_arduino/03_analog_pot/README.md) Analog pot: ADC, voltage divider, quantization, counts to degrees
 - [ ] [`01_arduino/04_pwm`](samples/01_arduino/04_pwm/README.md) PWM: duty cycle, frequency, average volts on the meter
 - [ ] [`01_arduino/05_fixed_rate_loop`](samples/01_arduino/05_fixed_rate_loop/README.md) Fixed-rate loop: millis() scheduling without delay(), loop jitter
 - [ ] [`01_arduino/06_estop_lcd`](samples/01_arduino/06_estop_lcd/README.md) Estop and LCD: interrupt, latch, I2C bus, LCD

@@ -21,6 +21,7 @@ Fill in the kit list at `samples/01_arduino/00_blink`. A task asks you to buy a 
 
 - [x] Breadboard, jumper wires, LED (blue), resistors 1k, 10k, 220k
 - [x] Tactile push button, 4-pin (`01_arduino/01_button`)
+- [x] One capacitor, 1 to 100 uF, for the optional RC filter in `01_arduino/04_pwm`. Value: ___
 - [x] Potentiometers, 3 legs, several (`01_arduino/03_analog_pot`). In use: B50K, 50 kohm linear. To identify others, see that README. One part with two knobs on one body is for later.
 
 ## Smart car kit

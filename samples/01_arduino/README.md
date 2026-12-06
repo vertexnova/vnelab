@@ -43,10 +43,10 @@ One map for the whole track, so a later sketch never fights an earlier wire. Mot
 | D6 | Motor B enable, PWM | 08 |
 | D7, D8 | Motor A direction | 08 |
 | D9 | Servo signal | 07 |
-| D10, D11 | Motor B direction | 08 |
+| D10, D11 | Motor B direction. D11 is also the PWM test output of 04, on Timer2 | 08 (04) |
 | D12, D13 | Ultrasonic trigger, echo | 09 |
 | A0 | Potentiometer wiper | 03 |
-| A1 | Telemetry analog probe: open, or a jumper to GND, 3V3, or 5V | 02 |
+| A1 | Telemetry analog probe: open, or a jumper to GND, 3V3, or 5V. In 04 it is the PWM loopback input from D11 | 02 (04) |
 | A2 | Status lamp: heartbeat and status patterns ([contract](../../firmware/README.md#status-lamp-contract)), through 220 ohm to 1 kohm; compute the current first | 00 |
 | A3 | Reset button to ground | 06 |
 | A4, A5 | I2C SDA, SCL: LCD and IMU share the bus | 06, 10 |

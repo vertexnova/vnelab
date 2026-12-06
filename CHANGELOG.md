@@ -11,6 +11,7 @@
 - `01_arduino/02_serial_plot`: a sketch that prints `label:value,label:value` telemetry at 50 Hz, `vertexnova.lab.telemetry` to parse and summarise it, and a host logger and plot. Telemetry lines use a colon (the Serial Plotter format) instead of `key=value`.
 - `01_arduino/03_analog_pot`: a potentiometer on `A0` printing `raw`, `avg`, `volts`, `deg` and `shown`, with a guide to identifying a pot with the meter, and `hardware/multimeter.md`.
 - Graduations: the `VneLab` Arduino library (`TelemetryLine`) in `firmware/libraries/VneLab`; the host logger as `vertexnova.lab.serial_log` with a `vnelab-log` command; `vertexnova.lab.plot.plot_channels`; `telemetry.format_csv`; and `vertexnova.lab.analog` (counts to volts, two-point calibration, hysteresis, noise).
+- `01_arduino/04_pwm`: a Timer2 PWM staircase on `D11` that the Uno times through a loopback wire to `A1`, the average voltage on the meter, and `vertexnova.lab.pwm` (duty, Timer2 frequency, average volts, RC ripple).
 - `scripts/formatter.py`: one command that formats Python with ruff and sketches and C++ with clang-format 17, with a `--check` mode.
 - Tooling: uv with a lock file, ruff, mypy, pre-commit, `.clang-format` for sketches, and GitHub Actions CI (lint, types, tests on Linux and macOS with Python 3.10 and 3.12, Arduino compile, sketch format).
 

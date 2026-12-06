@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>04_pwm schematic: Timer2 drives D11 with a square wave; the LED and the meter see its average, and a wire to A1 lets the Uno time its own pulses</title>
+  <rect width="640" height="360" fill="#ffffff"/>
+
+  <!-- the Uno chip -->
+  <rect x="20" y="30" width="230" height="220" rx="8" fill="#f2f8fb" stroke="#7fa7b5" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="32" y="50" fill="#555555" font-size="12">inside the chip</text>
+
+  <!-- Timer2 block with a square wave -->
+  <rect x="40" y="90" width="120" height="60" fill="#fff6d6" stroke="#222222" stroke-width="2.5"/>
+  <text x="50" y="112" font-weight="bold">Timer2</text>
+  <text x="50" y="130" fill="#555555" font-size="12">analogWrite(11, v)</text>
+  <polyline points="52,146 52,138 68,138 68,146 84,146 84,138 100,138 100,146 116,146 116,138 132,138 132,146" fill="none" stroke="#222222" stroke-width="1.5"/>
+
+  <!-- pulseIn block -->
+  <rect x="40" y="190" width="120" height="50" fill="#fff6d6" stroke="#222222" stroke-width="2.5"/>
+  <text x="50" y="212" font-weight="bold">pulseIn</text>
+  <text x="50" y="230" fill="#555555" font-size="12">times high and low</text>
+
+  <g fill="none" stroke="#222222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Timer2 to the D11 pin, out to the node -->
+    <line x1="160" y1="120" x2="250" y2="120"/>
+    <line x1="250" y1="120" x2="330" y2="120"/>
+    <!-- node down, loopback back into A1 and pulseIn -->
+    <line x1="330" y1="120" x2="330" y2="215"/>
+    <line x1="330" y1="215" x2="250" y2="215"/>
+    <line x1="250" y1="215" x2="160" y2="215"/>
+    <polyline points="168,208 160,215 168,222"/>
+    <!-- LED branch: node to the LED, the 1k resistor, GND -->
+    <line x1="330" y1="150" x2="420" y2="150"/>
+    <line x1="420" y1="150" x2="420" y2="170"/>
+    <polygon points="408,170 432,170 420,192" fill="#ffffff"/>
+    <line x1="408" y1="194" x2="432" y2="194"/>
+    <line x1="420" y1="194" x2="420" y2="206"/>
+    <rect x="410" y="206" width="20" height="40" fill="#ffffff"/>
+    <line x1="420" y1="246" x2="420" y2="262"/>
+    <!-- meter branch -->
+    <line x1="420" y1="150" x2="540" y2="150"/>
+    <line x1="540" y1="150" x2="540" y2="172"/>
+    <circle cx="540" cy="190" r="18" fill="#ffffff"/>
+    <line x1="540" y1="208" x2="540" y2="262"/>
+    <!-- ground bus and symbol -->
+    <line x1="420" y1="262" x2="540" y2="262"/>
+    <line x1="480" y1="262" x2="480" y2="272"/>
+    <line x1="464" y1="272" x2="496" y2="272"/>
+    <line x1="470" y1="280" x2="490" y2="280"/>
+    <line x1="476" y1="288" x2="484" y2="288"/>
+  </g>
+
+  <!-- pins and the node -->
+  <circle cx="250" cy="120" r="5.5" fill="#8e44ad"/>
+  <circle cx="250" cy="215" r="5.5" fill="#e67e22"/>
+  <circle cx="330" cy="150" r="5" fill="#222222"/>
+  <circle cx="420" cy="150" r="5" fill="#222222"/>
+  <path d="M330 120 V215" fill="none" stroke="#8e44ad" stroke-width="4"/>
+  <path d="M330 215 H250" fill="none" stroke="#e67e22" stroke-width="4"/>
+  <text x="252" y="104" font-weight="bold">Uno D11</text>
+  <text x="252" y="238" font-weight="bold">Uno A1</text>
+  <text x="338" y="136" fill="#8e44ad" font-weight="bold" font-size="12">PWM node</text>
+  <text x="338" y="234" fill="#e67e22" font-weight="bold" font-size="12">loopback</text>
+  <text x="338" y="248" fill="#e67e22" font-weight="bold" font-size="12">wire</text>
+
+  <!-- part labels -->
+  <text x="444" y="188" font-weight="bold">LED</text>
+  <text x="444" y="230" font-weight="bold">1k</text>
+  <text x="540" y="195" font-weight="bold" text-anchor="middle">V</text>
+  <text x="540" y="224" font-size="12" text-anchor="middle">meter</text>
+  <text x="540" y="238" fill="#555555" font-size="12" text-anchor="middle">DC volts</text>
+  <text x="420" y="132" fill="#555555" font-size="12">sees the average</text>
+
+  <!-- the maths -->
+  <text x="40" y="288" fill="#222222">duty = value / 255</text>
+  <text x="40" y="308" fill="#222222">average volts = duty x supply</text>
+  <text x="40" y="328" fill="#222222">frequency = 16 MHz / (prescaler x 510)</text>
+  <text x="330" y="318" fill="#555555" font-size="12">Held at 0 or 255 the pin has no edges: nothing to time.</text>
+  <text x="330" y="336" fill="#555555" font-size="12">Optional: 10k then a capacitor to GND smooths the node.</text>
+</svg>
