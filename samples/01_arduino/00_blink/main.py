@@ -1,4 +1,8 @@
-"""01_arduino/00_blink: an LED circuit with a resistor, and diagnostics for the bench supply."""
+"""01_arduino/00_blink: bench check with no hardware.
+
+Runs the LED rules on fixed example values (5 V, 220 ohm) and checks configs/bench.yaml, including the
+supply voltage you measured. It verifies the rules and the config, not the circuit you built.
+"""
 
 from __future__ import annotations
 

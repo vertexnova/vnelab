@@ -8,7 +8,7 @@ The first vnelab sample. An Arduino Uno blinks its onboard LED and a breadboard 
 2. **Digital output**: `pinMode` and `digitalWrite` drive a pin to 0 V or 5 V.
 3. **An LED circuit**: pin `A2` to an LED to a resistor to `GND`. The resistor sets the current.
 4. **Ohm's law on the bench**: predict a voltage or current, measure it with a multimeter, explain the gap.
-5. **Bench diagnostics in Python**: `main.py` checks the same circuit rules and the measured supply voltage, with no hardware.
+5. **A bench check in Python**: `main.py` runs the circuit rules on fixed example values (5 V, 220 ohm) and checks the supply voltage you measured. It verifies the rules and the config, not your circuit. The Uno blinking is the hardware proof.
 
 ## Circuit and Output
 
@@ -105,7 +105,7 @@ no resistor fault=resistor
 short fault=short
 ```
 
-The `supply` line shows the value of `supply_measured_v` in [`configs/bench.yaml`](../../../configs/bench.yaml). A value under 85 percent of 5 V prints `FAIL`.
+The `supply` line shows the value of `supply_measured_v` in [`configs/bench.yaml`](../../../configs/bench.yaml). A value under 85 percent of the nominal 5 V prints `FAIL`. That is the only line that depends on your bench. The three `led`, `no resistor` and `short` lines use fixed example values, so they print the same whatever you built.
 
 ## Try It (quick checklist)
 
@@ -132,7 +132,7 @@ Write each prediction down before you measure it, then compare.
 ## Code Structure
 
 - [`00_blink.ino`](00_blink.ino): the sketch. The folder and the file name must match for the Arduino tools.
-- [`main.py`](main.py): runs [`diagnose`](../../../src/vertexnova/lab/diagnostics.py) on `configs/bench.yaml` and [`led_circuit`](../../../src/vertexnova/lab/circuit.py) for three cases: a good circuit, no resistor, and a short. CI runs it through [`tests/test_lab.py`](../../../tests/test_lab.py).
+- [`main.py`](main.py): runs [`diagnose`](../../../src/vertexnova/lab/diagnostics.py) on `configs/bench.yaml` and [`led_circuit`](../../../src/vertexnova/lab/circuit.py) for three fixed cases (a good circuit, no resistor, a short) to show the rules. CI runs it through [`tests/test_lab.py`](../../../tests/test_lab.py).
 - [`images/`](images/): the photo, the schematic, and the wiring diagram.
 
 Format the sketch with `uvx --from clang-format==17.0.6 clang-format -i samples/01_arduino/00_blink/00_blink.ino`. CI compiles and format-checks every sketch under `samples/`.
