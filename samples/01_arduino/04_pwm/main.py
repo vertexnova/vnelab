@@ -25,6 +25,7 @@ MIN_LEVELS = 5  # Fewer distinct analogWrite values say nothing about linearity.
 DUTY_TOLERANCE = 0.02  # Measured duty may differ from value / 255 by this much. The bench run is within 0.002.
 FREQ_TOLERANCE = 0.02  # Measured frequency may differ from the model by this fraction. The bench run is +0.6 percent.
 METER_TOLERANCE_V = 0.10  # A meter reading may differ from duty x supply by this many volts.
+FLOAT_SLACK_V = 1e-9  # So a reading exactly METER_TOLERANCE_V off is accepted despite float round-off.
 
 
 def _plot(times_s: list[float], rows: list[dict[str, float]], save: Path | None, show: bool) -> int:
@@ -46,7 +47,7 @@ def _check_meter(readings: list[tuple[float, float]], supply_v: float) -> bool:
     for value, measured_v in readings:
         predicted_v = average_volts(duty_from_value(value), supply_v)
         error_v = measured_v - predicted_v
-        close = abs(error_v) <= METER_TOLERANCE_V
+        close = abs(error_v) <= METER_TOLERANCE_V + FLOAT_SLACK_V
         ok = ok and close
         print(
             f"  pwm {value:3.0f}: predicted {predicted_v:5.2f} V, meter {measured_v:5.2f} V, "

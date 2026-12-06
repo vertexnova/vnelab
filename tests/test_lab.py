@@ -248,6 +248,11 @@ def test_pwm_replay_accepts_a_good_run_and_checks_meter_readings(tmp_path: Path)
     assert module.run(good, supply_v=4.9, meter=[(128.0, 2.46), (255.0, 4.9), (0.0, 0.0)]) == 0
     assert module.run(good, supply_v=4.9, meter=[(128.0, 1.5)]) == 1  # Far below duty x supply.
     assert module.run(good, supply_v=4.9, meter=[(128.0, 2.46), (64.0, 3.0)]) == 1  # One bad reading is enough.
+    # Exactly 0.10 V off is inside the tolerance, though 0.8 - 0.7 is 0.10000000000000009 in floats.
+    assert module.run(good, supply_v=0.7, meter=[(255.0, 0.8)]) == 0
+    assert module.run(good, supply_v=0.7, meter=[(255.0, 0.6)]) == 0
+    assert module.run(good, supply_v=0.7, meter=[(255.0, 0.8001)]) == 1  # Just beyond it.
+    assert module.run(good, supply_v=0.7, meter=[(255.0, 0.5999)]) == 1
 
 
 def test_pwm_replay_rejects_bad_runs(tmp_path: Path) -> None:
