@@ -123,7 +123,8 @@ These hold in every sample, and the README of any sample that touches them repea
 
 ```bash
 LC_ALL=C grep -rn '[^[:print:][:space:]]' --exclude-dir=.git --exclude-dir=.venv \
-  --include="*.md" --include="*.py" --include="*.ino" --include="*.svg" .
+  --include="*.md" --include="*.py" --include="*.ino" --include="*.svg" --include="*.sh" \
+  --include="*.h" --include="*.hpp" --include="*.c" --include="*.cc" --include="*.cpp" .
 ```
 
 ## 7. Git

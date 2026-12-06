@@ -7,6 +7,7 @@
 - The DIY two-joint Arduino arm tasks are retired. Homing, IK reach, and the pick phases move to the SO-101 follower track.
 - New top-level folders: `firmware/`, `hardware/` (BOM, operator note), `robots/`.
 - `circuit.led_circuit` now computes the LED current with Ohm's law (overcurrent above 20 mA, dim below 0.5 mA), supports other LED colours through `forward_v`, and rejects bad numbers with `ValueError`. The 00_blink `main.py` checks your measured voltage and `--resistor`.
+- `01_arduino/01_button`: a button on `D4` with `INPUT_PULLUP`, a debounced breadboard LED next to a raw-edge onboard LED, and `vertexnova.lab.debounce.Debouncer` with tests.
 - `scripts/formatter.py`: one command that formats Python with ruff and sketches and C++ with clang-format 17, with a `--check` mode.
 - Tooling: uv with a lock file, ruff, mypy, pre-commit, `.clang-format` for sketches, and GitHub Actions CI (lint, types, tests on Linux and macOS with Python 3.10 and 3.12, Arduino compile, sketch format).
 

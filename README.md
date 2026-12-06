@@ -4,7 +4,7 @@ VertexNova Lab (`vnelab`) is a task-by-task path from a blinking LED to a robot 
 
 VertexNova Engine remains the graphics project. vnelab is Python first, because LeRobot, MuJoCo, Isaac Lab, and the robot-learning models are Python. Firmware is C++.
 
-Start with [ROADMAP.md](ROADMAP.md). The current task is [`samples/01_arduino/00_blink`](samples/01_arduino/00_blink/README.md).
+Start with [ROADMAP.md](ROADMAP.md). The current task is named at the top of the roadmap.
 
 ## Layout
 

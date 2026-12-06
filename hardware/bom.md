@@ -17,6 +17,11 @@ Fill in the kit list at `samples/01_arduino/00_blink`. A task asks you to buy a 
 - [x] DGX Spark
 - [x] Mac
 
+## Breadboard parts
+
+- [x] Breadboard, jumper wires, LED (blue), resistors 1k, 10k, 220k
+- [x] Tactile push button, 4-pin (`01_arduino/01_button`)
+
 ## Smart car kit
 
 Model: ___

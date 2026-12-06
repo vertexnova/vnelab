@@ -116,6 +116,7 @@ def test_image_rejects_a_short_buffer() -> None:
 # Samples whose main.py runs without hardware. Add a sample here when its main.py can run in CI.
 SAMPLES = [
     "01_arduino/00_blink",
+    "01_arduino/01_button",
     "01_arduino/07_servo",
     "04_perception/02_color_segmentation",
     "05_follower/03_diagnostics",

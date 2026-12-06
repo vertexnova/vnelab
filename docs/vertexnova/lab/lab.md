@@ -8,6 +8,7 @@ The package `vertexnova.lab` is the layer around the robots. LeRobot drives the 
 |---|---|
 | `hardware` | Ports, joint limits, cameras, supply voltage, and a fingerprint of all of it |
 | `circuit` | LED rules: current from Ohm's law, short, missing resistor, supply range, overcurrent, dim |
+| `debounce` | Button rule: a level must hold for a stable time before it counts, one press per push |
 | `diagnostics` | Names the missing wire, port, or file before a run |
 | `robots` | The `Robot` protocol (`connect`, `read`, `write`, `close`), the simulator stub, the serial joint, and the SO-101 command lines |
 | `observation` | `Observation` (images, joints) and `Action` (joint targets), shared by every robot |
