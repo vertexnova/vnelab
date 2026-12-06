@@ -118,3 +118,17 @@ def test_plot_channels_shows_a_window_only_when_asked(
     assert matplotlib.backends == []  # The default backend is kept.
     assert plt.closed == [plt.figure]
     assert list(tmp_path.iterdir()) == []
+
+
+def test_plot_channels_gives_explicit_limits_only_to_spans_below_the_minimum(
+    fake_matplotlib: tuple[types.ModuleType, FakePlt],
+) -> None:
+    _, plt = fake_matplotlib
+    below, equal, above = MIN_SPAN - 0.01, MIN_SPAN, MIN_SPAN + 0.01
+    rows = [{"below": 0.0, "equal": 0.0, "above": 0.0}, {"below": below, "equal": equal, "above": above}]
+    plot_channels([0.0, 0.02], rows, "boundary")
+    below_axis, equal_axis, above_axis = plt.axes
+    middle = below / 2
+    assert below_axis.ylim == (middle - MIN_SPAN / 2, middle + MIN_SPAN / 2)
+    assert equal_axis.ylim is None  # A span of exactly MIN_SPAN is already wide enough.
+    assert above_axis.ylim is None
