@@ -110,7 +110,7 @@ These hold in every sample, and the README of any sample that touches them repea
 ## 5. Samples
 
 - One folder per sample under `samples/NN_track/NN_task/`, numbered from `00` with no gaps. `README.md` follows the sample format in [samples/README.md](samples/README.md).
-- A `main.py` exposes `run() -> int` (0 means pass), finds the repo with `ROOT = Path(__file__).resolve().parents[3]`, prints one line per check, and ends with `raise SystemExit(run())`.
+- A `main.py` exposes `run() -> int` (0 means pass, with defaults so a test can call `run()`), finds the repo with `ROOT = Path(__file__).resolve().parents[3]`, prints one line per check, and ends with `raise SystemExit(run(...))`. Values that describe the user's build (a resistor, a measured voltage) come from `configs/*.yaml` or a command-line argument, never from a literal.
 - A `main.py` and its README state what it verifies. If the check uses hard-coded values or a model, say so. Do not claim hardware proof from a simulation.
 - Figures are SVG when drawn (they diff and render on GitHub), JPEG or PNG for photos. Render a diagram and look at it before committing it.
 

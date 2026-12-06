@@ -7,7 +7,6 @@ from pathlib import Path
 
 import pytest
 
-from vertexnova.lab.circuit import led_circuit
 from vertexnova.lab.cli import main
 from vertexnova.lab.diagnostics import diagnose, failed
 from vertexnova.lab.eval.run import evaluate
@@ -21,14 +20,6 @@ from vertexnova.lab.sensors.cube_detector import detect_red
 from vertexnova.lab.tasks.spec import Task, load_task
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def test_led_rules() -> None:
-    assert led_circuit(5.0, 330, short=False).lit
-    assert led_circuit(5.0, None, short=False).fault == "resistor"
-    assert led_circuit(5.0, 100, short=False).fault == "resistor"
-    assert led_circuit(5.0, 220, short=True).fault == "short"
-    assert led_circuit(12.0, 220, short=False).fault == "supply"
 
 
 def test_sim_hardware_passes_and_real_ports_are_reported() -> None:

@@ -6,6 +6,7 @@
 - The twelve Python examples move into their tracks (`01_arduino`, `04_perception`, `05_follower`, `06_teleop`, `07_imitation`) and import the installed package; `examples/_boot.py` is gone.
 - The DIY two-joint Arduino arm tasks are retired. Homing, IK reach, and the pick phases move to the SO-101 follower track.
 - New top-level folders: `firmware/`, `hardware/` (BOM, operator note), `robots/`.
+- `circuit.led_circuit` now computes the LED current with Ohm's law (overcurrent above 20 mA, dim below 0.5 mA), supports other LED colours through `forward_v`, and rejects bad numbers with `ValueError`. The 00_blink `main.py` checks your measured voltage and `--resistor`.
 - Tooling: uv with a lock file, ruff, mypy, pre-commit, `.clang-format` for sketches, and GitHub Actions CI (lint, types, tests on Linux and macOS with Python 3.10 and 3.12, Arduino compile, sketch format).
 
 ## 0.1.0

@@ -8,7 +8,7 @@ The first vnelab sample. An Arduino Uno blinks its onboard LED and a breadboard 
 2. **Digital output**: `pinMode` and `digitalWrite` drive a pin to 0 V or 5 V.
 3. **An LED circuit**: pin `A2` to an LED to a resistor to `GND`. The resistor sets the current.
 4. **Ohm's law on the bench**: predict a voltage or current, measure it with a multimeter, explain the gap.
-5. **A bench check in Python**: `main.py` runs the circuit rules on fixed example values (5 V, 220 ohm) and checks the supply voltage you measured. It verifies the rules and the config, not your circuit. The Uno blinking is the hardware proof.
+5. **A bench check in Python**: `main.py` takes the supply voltage you measured and the resistor you used, and applies Ohm's law to them. It checks your numbers against the rules (current between 0.5 and 20 mA), not the circuit itself. The Uno blinking is the hardware proof.
 
 ## Circuit and Output
 
@@ -26,7 +26,7 @@ The first vnelab sample. An Arduino Uno blinks its onboard LED and a breadboard 
 - Resistors: 1k ohm for the circuit, plus a 10k ohm (and a 220k ohm if you have one) for the Try it step
 - Multimeter
 
-Resistor colour bands, with the gold band on the right: red-red-brown is 220 ohm, brown-black-red is 1k ohm, brown-black-orange is 10k ohm, red-red-yellow is 220k ohm. Confirm with the meter. Under 150 ohm is too small for this LED on 5 V; [`circuit.py`](../../../src/vertexnova/lab/circuit.py) calls that a fault.
+Resistor colour bands, with the gold band on the right: red-red-brown is 220 ohm, brown-black-red is 1k ohm, brown-black-orange is 10k ohm, red-red-yellow is 220k ohm. Confirm with the meter. Under about 150 ohm lets more than 20 mA through on 5 V, and [`circuit.py`](../../../src/vertexnova/lab/circuit.py) reports `overcurrent`.
 
 ### Wiring
 
@@ -79,12 +79,14 @@ arduino-cli upload -p <port> --fqbn arduino:avr:uno samples/01_arduino/00_blink
 
 ## Running
 
-The Uno runs the sketch as soon as the upload finishes, and again at every power-up. To run the Python check of the same circuit rules:
+The Uno runs the sketch as soon as the upload finishes, and again at every power-up. To run the Python bench check on your numbers (your measured rail voltage is in `configs/bench.yaml`; pass the resistor you used in ohms):
 
 ```bash
 uv sync
-uv run python samples/01_arduino/00_blink/main.py
+uv run python samples/01_arduino/00_blink/main.py --resistor 1000
 ```
+
+The exit code is 0 when your circuit is safe and visible, and 1 otherwise.
 
 ## Expected Output
 
@@ -100,12 +102,12 @@ ok   port: sim port is sim
 ok   supply: measured 4.9 V
 ok   calibration: calibration dir not set
 ok   arm_ids: not so101 hardware
-led lit=True fault=None
-no resistor fault=resistor
-short fault=short
+your circuit: 4.9 V, 1000 ohm -> 2.90 mA, lit=True fault=None
+demo, no resistor: fault=resistor
+demo, short: fault=short
 ```
 
-The `supply` line shows the value of `supply_measured_v` in [`configs/bench.yaml`](../../../configs/bench.yaml). A value under 85 percent of the nominal 5 V prints `FAIL`. That is the only line that depends on your bench. The three `led`, `no resistor` and `short` lines use fixed example values, so they print the same whatever you built.
+The `supply` line shows the value of `supply_measured_v` in [`configs/bench.yaml`](../../../configs/bench.yaml). A value under 85 percent of the nominal 5 V prints `FAIL`. The `your circuit` line uses that voltage and the `--resistor` value. The two `demo` lines are fixed cases that show the other faults. Try `--resistor 10000` (`dim`, 0.29 mA) and `--resistor 100` (`overcurrent`, 29 mA).
 
 ## Try It (quick checklist)
 
@@ -116,7 +118,7 @@ Write each prediction down before you measure it, then compare.
 3. **Voltages.** Make the lamp stay on (comment out the `LOW` line, upload). Measure across the LED (about 2 V for red) and across the resistor. The two add up to the rail.
 4. **Current, computed.** I = V across the resistor / R: about 3 mA with 1k.
 5. **Current, measured.** Red probe to the mA jack, meter on mA, in series between `A2` and the LED. Compare with step 4. Move the probe back to the V jack afterwards: a meter left on mA shorts the next thing you touch.
-6. **Other resistors.** Swap in 10k (predict 0.3 mA, dim) and 220k (predict 14 microamps, a faint glow at best in a dark room).
+6. **Other resistors.** Swap in 10k (predict 0.3 mA, dim) and 220k (predict 14 microamps, a faint glow at best in a dark room). Run `main.py --resistor 10000` and `--resistor 220000` and compare its current with your meter.
 7. **No resistor.** Pull the resistor out and the breadboard LED goes dark. Put it back. Do not power the LED without a resistor.
 8. **Fast blink.** Change both delays to 5 ms. Predict what your eye sees, then look. Task 04 turns this into PWM.
 
@@ -132,7 +134,7 @@ Write each prediction down before you measure it, then compare.
 ## Code Structure
 
 - [`00_blink.ino`](00_blink.ino): the sketch. The folder and the file name must match for the Arduino tools.
-- [`main.py`](main.py): runs [`diagnose`](../../../src/vertexnova/lab/diagnostics.py) on `configs/bench.yaml` and [`led_circuit`](../../../src/vertexnova/lab/circuit.py) for three fixed cases (a good circuit, no resistor, a short) to show the rules. CI runs it through [`tests/test_lab.py`](../../../tests/test_lab.py).
+- [`main.py`](main.py): runs [`diagnose`](../../../src/vertexnova/lab/diagnostics.py) on `configs/bench.yaml`, then [`led_circuit`](../../../src/vertexnova/lab/circuit.py) on your measured voltage and resistor, plus two fixed demo cases. The rules are tested in [`tests/test_circuit.py`](../../../tests/test_circuit.py), and CI runs `main.py` through [`tests/test_lab.py`](../../../tests/test_lab.py).
 - [`images/`](images/): the photo, the schematic, and the wiring diagram.
 
 Format the sketch with `uvx --from clang-format==17.0.6 clang-format -i samples/01_arduino/00_blink/00_blink.ino`. CI compiles and format-checks every sketch under `samples/`.
