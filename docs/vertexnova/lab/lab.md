@@ -11,6 +11,7 @@ The package `vertexnova.lab` is the layer around the robots. LeRobot drives the 
 | `debounce` | Button rule: a level must hold for a stable time before it counts, one press per push |
 | `telemetry` | Telemetry lines (`label:value,label:value`): parse a line, rate from timestamps, per-channel stats, read a logged CSV |
 | `analog` | ADC rules: counts to volts, two-point calibration from counts to degrees, a hysteresis band, and noise helpers |
+| `pwm` | PWM rules: duty from an `analogWrite` value, the Timer2 frequency, average volts, and the ripple of an RC filter |
 | `serial_log` | The host logger behind `vnelab-log`: `log` takes a port name, opens it with pyserial itself, and writes a CSV. Tests replace the `serial` module with a fake. The reading loop, `telemetry.collect`, takes a read function instead |
 | `plot` | `plot_channels`: one stacked plot of a logged run, with matplotlib loaded only when called |
 | `diagnostics` | Names the missing wire, port, or file before a run |

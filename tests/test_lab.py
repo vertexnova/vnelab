@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import sys
 import types
@@ -16,6 +17,7 @@ from vertexnova.lab.eval.run import evaluate
 from vertexnova.lab.hardware import Hardware, JointLimit, load_hardware
 from vertexnova.lab.observation import Action, Image
 from vertexnova.lab.policies.act import GoalPolicy, train_argv
+from vertexnova.lab.pwm import duty_from_value, pwm_frequency_hz
 from vertexnova.lab.robots.serial_joint import format_joint_command
 from vertexnova.lab.robots.sim import SimRobot
 from vertexnova.lab.safety.limits import clamp_action
@@ -123,6 +125,7 @@ SAMPLES = [
     "01_arduino/01_button",
     "01_arduino/02_serial_plot",
     "01_arduino/03_analog_pot",
+    "01_arduino/04_pwm",
     "01_arduino/07_servo",
     "04_perception/02_color_segmentation",
     "05_follower/03_diagnostics",
@@ -212,6 +215,82 @@ def test_analog_pot_replay_accepts_a_full_sweep_and_rejects_bad_runs(tmp_path: P
     no_shown.write_text(format_csv(*_pot_run(10.0, 5.0, 1015.0, ("raw", "avg", "volts", "deg"))))
     assert module.run(no_shown) == 1
     assert module.run(tmp_path / "missing.csv") == 2
+
+
+def _pwm_run(prescaler: int = 64, levels: int = 34, duty_shift: float = 0.0, measured: bool = True):
+    """A 4 lines a second run of the 04_pwm sketch: a staircase 1 s per level, up and back down."""
+
+    period_us = 1e6 / pwm_frequency_hz(prescaler)
+    times_s: list[float] = []
+    rows: list[dict[str, float]] = []
+    for tick in range(levels * 4):
+        level = (tick // 4) % 34
+        value = level * 15 if level <= 17 else (34 - level) * 15
+        duty = duty_from_value(value)
+        row = {"pwm": float(value), "duty": duty, "freq_hz": 0.0, "high_us": 0.0, "low_us": 0.0}
+        if 0 < value < 255 and measured:
+            row.update(
+                duty=duty + duty_shift,
+                freq_hz=1e6 / period_us,
+                high_us=round(duty * period_us),
+                low_us=round((1 - duty) * period_us),
+            )
+        times_s.append(tick * 0.25)
+        rows.append(row)
+    return times_s, rows
+
+
+def test_pwm_replay_accepts_a_good_run_and_checks_meter_readings(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/04_pwm")
+    good = tmp_path / "good.csv"
+    good.write_text(format_csv(*_pwm_run()))
+    assert module.run(good) == 0
+    assert module.run(good, supply_v=4.9, meter=[(128.0, 2.46), (255.0, 4.9), (0.0, 0.0)]) == 0
+    assert module.run(good, supply_v=4.9, meter=[(128.0, 1.5)]) == 1  # Far below duty x supply.
+    assert module.run(good, supply_v=4.9, meter=[(128.0, 2.46), (64.0, 3.0)]) == 1  # One bad reading is enough.
+
+
+def test_pwm_replay_rejects_bad_runs(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/04_pwm")
+
+    def write(name: str, times_s: list[float], rows: list[dict[str, float]]) -> Path:
+        path = tmp_path / name
+        path.write_text(format_csv(times_s, rows))
+        return path
+
+    good = write("good.csv", *_pwm_run())
+    assert module.run(good, prescaler=1024) == 1  # The frequency is far from the 30.6 Hz model.
+    assert module.run(write("shifted.csv", *_pwm_run(duty_shift=0.1))) == 1  # Duty 0.1 above value / 255.
+    assert module.run(write("just_over.csv", *_pwm_run(duty_shift=0.03))) == 1  # Over the 0.02 tolerance.
+    assert module.run(write("just_under.csv", *_pwm_run(duty_shift=0.015))) == 0  # Inside it.
+    assert module.run(write("no_loopback.csv", *_pwm_run(measured=False))) == 1  # No edges seen anywhere.
+    times_s, rows = _pwm_run()
+    assert module.run(write("few_levels.csv", times_s[:16], rows[:16])) == 1  # Only 4 distinct levels.
+    assert module.run(write("no_pwm.csv", times_s, [{k: v for k, v in row.items() if k != "pwm"} for row in rows])) == 1
+    rows[3]["pwm"] = 300.0
+    assert module.run(write("pwm_out_of_range.csv", times_s, rows)) == 1
+    non_ascii = tmp_path / "non_ascii.csv"
+    non_ascii.write_bytes(b"host_s,pwm\n0,\xff\n1,2\n")
+    assert module.run(non_ascii) == 1
+
+
+def test_pwm_replay_reports_usage_errors_with_exit_2(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/04_pwm")
+    good = tmp_path / "good.csv"
+    good.write_text(format_csv(*_pwm_run()))
+    assert module.run(tmp_path / "missing.csv") == 2
+    assert module.run(good, prescaler=100) == 2
+    assert module.run(good, supply_v=0.0) == 2
+    assert module.run(good, supply_v=float("nan")) == 2
+
+
+def test_pwm_meter_argument_parser() -> None:
+    module = _load_sample("01_arduino/04_pwm")
+    assert module._meter_reading("128=2.41") == (128.0, 2.41)
+    assert module._meter_reading("0=0") == (0.0, 0.0)
+    for bad in ("128", "300=1", "x=1", "128=y", "128=-1", "-1=1", "128=nan"):
+        with pytest.raises(argparse.ArgumentTypeError):
+            module._meter_reading(bad)
 
 
 def test_serial_logger_exits_1_when_a_label_cannot_be_written(
