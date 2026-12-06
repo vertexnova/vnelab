@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" width="640" height="310" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>01_button schematic: internal pull-up from 5 V to D4, button from D4 to GND</title>
+  <rect width="640" height="310" fill="#ffffff"/>
+
+  <!-- inside the Uno chip -->
+  <rect x="30" y="30" width="200" height="190" rx="8" fill="#f2f8fb" stroke="#7fa7b5" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="40" y="50" fill="#555555" font-size="12">inside the chip</text>
+
+  <g fill="none" stroke="#222222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 5 V rail -->
+    <line x1="100" y1="72" x2="160" y2="72"/>
+    <line x1="130" y1="72" x2="130" y2="95"/>
+    <!-- internal pull-up resistor -->
+    <rect x="117" y="95" width="26" height="52" fill="#fff6d6"/>
+    <line x1="130" y1="147" x2="130" y2="180"/>
+    <!-- node to the D4 pin -->
+    <line x1="130" y1="180" x2="230" y2="180"/>
+    <!-- wire to the button -->
+    <line x1="230" y1="180" x2="360" y2="180"/>
+    <!-- button: two contacts and an open lever -->
+    <line x1="360" y1="180" x2="385" y2="180"/>
+    <line x1="385" y1="180" x2="436" y2="152"/>
+    <line x1="445" y1="180" x2="530" y2="180"/>
+    <!-- push arrow -->
+    <line x1="425" y1="116" x2="425" y2="138"/>
+    <polyline points="418,131 425,139 432,131"/>
+    <!-- to ground -->
+    <line x1="530" y1="180" x2="530" y2="222"/>
+    <line x1="506" y1="222" x2="554" y2="222"/>
+    <line x1="516" y1="233" x2="544" y2="233"/>
+    <line x1="526" y1="244" x2="534" y2="244"/>
+  </g>
+  <!-- contact dots, node dot, pin dot -->
+  <circle cx="385" cy="180" r="4.5" fill="#222222"/>
+  <circle cx="445" cy="180" r="4.5" fill="#222222"/>
+  <circle cx="130" cy="180" r="4" fill="#222222"/>
+  <circle cx="230" cy="180" r="5.5" fill="#222222"/>
+
+  <!-- labels -->
+  <text x="78" y="66" font-weight="bold">5 V</text>
+  <text x="152" y="118" font-weight="bold">pull-up</text>
+  <text x="152" y="136" fill="#555555">20 to 50k</text>
+  <text x="150" y="200" fill="#555555">D4 reads here</text>
+  <text x="240" y="170" font-weight="bold" font-size="16">Uno D4</text>
+  <text x="394" y="106" font-weight="bold">button</text>
+  <text x="446" y="132" fill="#555555">press</text>
+  <text x="560" y="238" font-weight="bold">GND</text>
+
+  <!-- states -->
+  <text x="40" y="262" fill="#222222"><tspan font-weight="bold">idle:</tspan> no path to GND, so the pull-up holds D4 at 5 V. digitalRead gives HIGH.</text>
+  <text x="40" y="284" fill="#222222"><tspan font-weight="bold">pressed:</tspan> D4 joins GND and reads 0 V. digitalRead gives LOW. About 0.2 mA flows.</text>
+</svg>
