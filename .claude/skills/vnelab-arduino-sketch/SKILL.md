@@ -18,7 +18,7 @@ Full text: `CODING_GUIDELINES.md` section 3. Pin map: `samples/01_arduino/README
 3. `setup()` puts every output in a safe state first (H-bridge pins low), then configures the rest.
 4. Once an actuator is wired, no long `delay()`. Use `millis()` so an estop acts at once. A plain blink may use `delay()`.
 5. The Uno is `gnu++11`, 2 KB RAM: no STL, no heap, no `String`. Use fixed arrays and `F("...")`.
-6. Serial at 115200. Replies are `key=value` or one number per line, not prose.
+6. Serial at 115200. Telemetry is `label:value,label:value` per line (the Serial Plotter format, parsed by `vertexnova.lab.telemetry`); a reply is one number per line. Not prose.
 7. Anything that drives an actuator has a command timeout and an estop path.
 8. Naming: `PascalCase` classes, `camelCase` functions, `kPascalCase` constants, `snake_case_` private members. Four spaces, 120 columns.
 9. Comments say why. State the circuit in a header comment.

@@ -15,6 +15,8 @@ dependencies = ["PyYAML>=6"]
 [project.optional-dependencies]
 # Real boards on a serial port: uv sync --extra hardware
 hardware = ["pyserial>=3.5"]
+# Plot a logged run: uv sync --extra plot
+plot = ["matplotlib>=3.8"]
 
 [dependency-groups]
 # Installed by default with uv sync
@@ -45,3 +47,7 @@ known-first-party = ["vertexnova"]
 files = ["src", "tests"]
 python_version = "3.10"
 warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["matplotlib", "matplotlib.*"]
+ignore_missing_imports = true

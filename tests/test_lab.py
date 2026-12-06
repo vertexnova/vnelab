@@ -117,6 +117,7 @@ def test_image_rejects_a_short_buffer() -> None:
 SAMPLES = [
     "01_arduino/00_blink",
     "01_arduino/01_button",
+    "01_arduino/02_serial_plot",
     "01_arduino/07_servo",
     "04_perception/02_color_segmentation",
     "05_follower/03_diagnostics",
