@@ -60,6 +60,9 @@ def run(csv_path: Path | None = None, plot: bool = False, save: Path | None = No
     except FileNotFoundError:
         print(f"{path} not found. Record a run first with log_serial.py (see the README).", file=sys.stderr)
         return 2
+    except UnicodeDecodeError as exc:
+        print(f"{path.name} is not a good run: not ASCII text ({exc.reason})", file=sys.stderr)
+        return 1
     try:
         times_s, rows = load_csv(text)
         stats = channel_stats(rows)

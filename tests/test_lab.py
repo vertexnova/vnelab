@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -138,10 +140,49 @@ def test_sample(sample: str) -> None:
     assert module.run() == 0, sample
 
 
-def _load_sample(sample: str):
-    path = ROOT / "samples" / sample / "main.py"
-    spec = importlib.util.spec_from_file_location(sample.replace("/", "_"), path)
+def _load_sample(sample: str, filename: str = "main.py"):
+    path = ROOT / "samples" / sample / filename
+    spec = importlib.util.spec_from_file_location(f"{sample}/{filename}".replace("/", "_"), path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def test_serial_plot_replay_rejects_bad_csv_files(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/02_serial_plot")
+    non_ascii = tmp_path / "non_ascii.csv"
+    non_ascii.write_bytes(b"host_s,sine\n0,\xff\n1,2\n")
+    assert module.run(non_ascii) == 1
+    assert module.run(tmp_path / "missing.csv") == 2
+
+
+def test_serial_plot_logger_exits_2_and_closes_the_port_when_it_vanishes(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    termios = pytest.importorskip("termios")  # POSIX only: pyserial leaves termios.error unwrapped there.
+    closed: list[bool] = []
+
+    class FakeSerial:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def __enter__(self) -> FakeSerial:
+            return self
+
+        def __exit__(self, *exc: object) -> None:
+            closed.append(True)
+
+        def reset_input_buffer(self) -> None:
+            raise termios.error(5, "Input/output error")  # The Uno was unplugged during the reset wait.
+
+    fake = types.ModuleType("serial")
+    fake.__dict__.update(Serial=FakeSerial, SerialException=type("SerialException", (OSError,), {}))
+    monkeypatch.setitem(sys.modules, "serial", fake)
+    module = _load_sample("01_arduino/02_serial_plot", "log_serial.py")
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+
+    out = tmp_path / "run.csv"
+    assert module.log("/dev/fake", 1.0, out) == 2
+    assert closed == [True]
+    assert not out.exists()

@@ -13,14 +13,29 @@ Exit codes: 0 logged, 1 no good lines, 2 the port or a library is unusable.
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 import time
 from pathlib import Path
+from types import ModuleType
 
 from vertexnova.lab.telemetry import TIME_COLUMN, channel_stats, collect, rate_hz
 
 BAUD = 115200
 RESET_WAIT_S = 2.0  # Opening the port toggles DTR, which resets the Uno and runs its bootloader.
+
+
+def _port_errors(serial_module: ModuleType) -> tuple[type[BaseException], ...]:
+    """What a port that vanished can raise. pyserial does not wrap every POSIX `termios.error`."""
+
+    errors: list[type[BaseException]] = [serial_module.SerialException, OSError]
+    try:
+        import termios
+    except ImportError:  # Windows has no termios.
+        pass
+    else:
+        errors.append(termios.error)
+    return tuple(errors)
 
 
 def log(port: str, seconds: float, out: Path, baud: int = BAUD) -> int:
@@ -36,15 +51,15 @@ def log(port: str, seconds: float, out: Path, baud: int = BAUD) -> int:
         print(f"cannot open {port}: {exc}", file=sys.stderr)
         return 2
 
-    with link:
-        print(f"opened {port}; waiting {RESET_WAIT_S:g} s for the Uno to reset")
-        time.sleep(RESET_WAIT_S)
-        link.reset_input_buffer()  # Drop lines that arrived before or during the reset.
-        print(f"logging at {baud} baud for {seconds:g} s (the first line is dropped)")
+    with link:  # Closes the port on every path out of this block.
         try:
+            print(f"opened {port}; waiting {RESET_WAIT_S:g} s for the Uno to reset")
+            time.sleep(RESET_WAIT_S)
+            link.reset_input_buffer()  # Drop lines that arrived before or during the reset.
+            print(f"logging at {baud} baud for {seconds:g} s (the first line is dropped)")
             capture = collect(lambda: link.readline().decode("ascii", errors="replace"), time.monotonic, seconds)
-        except serial.SerialException as exc:
-            print(f"lost the port while logging: {exc}", file=sys.stderr)
+        except _port_errors(serial) as exc:
+            print(f"lost the port: {exc}", file=sys.stderr)
             return 2
 
     if not capture.rows:
@@ -74,6 +89,6 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, default=Path("run.csv"), help="CSV to write (default run.csv)")
     parser.add_argument("--baud", type=int, default=BAUD, help="baud rate (default 115200, what the sketch uses)")
     args = parser.parse_args()
-    if args.seconds <= 0:
-        parser.error("--seconds must be positive")
+    if not (math.isfinite(args.seconds) and args.seconds > 0):
+        parser.error("--seconds must be a finite number above 0")
     raise SystemExit(log(args.port, args.seconds, args.out, args.baud))

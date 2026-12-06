@@ -66,17 +66,21 @@ def collect(readline: Callable[[], str], clock: Callable[[], float], seconds: fl
 
     `readline` returns one line, or an empty string on a read timeout. The first non-empty line is dropped,
     because a port opened mid-line starts with a cut-off one. A line that does not parse, or whose labels differ
-    from the first good line, counts as bad. A line without its newline is cut off by a read timeout and counts
-    as bad too: it could end in the middle of a number. Gives up after `give_up_s` with no good line, so a silent board
-    ends the run instead of hanging it.
+    from the first good line, counts as bad. A line without its newline was cut off by a read timeout: it counts
+    as bad (it could end in the middle of a number), and so is everything up to the next newline, because the
+    tail of a cut-off line can look like a valid one and must not set the labels. The same applies when the
+    dropped first line is itself cut off. Gives up after `give_up_s` with no good line, so a silent board ends
+    the run instead of hanging it.
     """
 
-    if seconds <= 0 or give_up_s <= 0:
-        raise ValueError("seconds and give_up_s must be positive")
+    for name, value in (("seconds", seconds), ("give_up_s", give_up_s)):
+        if not (math.isfinite(value) and value > 0):
+            raise ValueError(f"{name} must be a finite number > 0, got {value}")
     started_s = clock()
     first_s: float | None = None
     labels: set[str] | None = None
     dropped = False
+    skip_tail = False  # The next piece is the tail of a cut-off line.
     times_s: list[float] = []
     rows: list[dict[str, float]] = []
     bad_lines = 0
@@ -87,13 +91,22 @@ def collect(readline: Callable[[], str], clock: Callable[[], float], seconds: fl
         if first_s is not None and now_s - first_s >= seconds:
             break
         line = readline()
-        if not line.strip():
+        if not line:
+            continue  # A read timeout with no bytes.
+        complete = line.endswith("\n")
+        if skip_tail:
+            skip_tail = not complete  # The tail can be cut off again.
+            continue
+        if complete and not line.strip():
+            continue  # A blank line.
+        if not complete:
+            skip_tail = True
+            if dropped:
+                bad_lines += 1
+            dropped = True
             continue
         if not dropped:
             dropped = True
-            continue
-        if not line.endswith("\n"):
-            bad_lines += 1
             continue
         try:
             row = parse_line(line)
@@ -118,6 +131,8 @@ def rate_hz(times_s: Sequence[float]) -> float:
 
     if len(times_s) < 2:
         raise ValueError("need at least two timestamps")
+    if any(later < earlier for earlier, later in zip(times_s, times_s[1:], strict=False)):
+        raise ValueError("timestamps went backwards")
     span_s = times_s[-1] - times_s[0]
     if span_s <= 0:
         raise ValueError("timestamps must increase")
@@ -148,6 +163,8 @@ def load_csv(text: str) -> tuple[list[float], list[dict[str, float]]]:
     header = lines[0].split(",")
     if header[0] != TIME_COLUMN or len(header) < 2:
         raise ValueError(f"first column must be {TIME_COLUMN!r} followed by at least one label")
+    if len(set(header)) != len(header):
+        raise ValueError("duplicate column name in the header")
     times_s: list[float] = []
     rows: list[dict[str, float]] = []
     for number, line in enumerate(lines[1:], start=2):

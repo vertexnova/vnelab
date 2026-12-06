@@ -13,8 +13,11 @@ An Arduino Uno prints four numbers 50 times a second as `label:value,label:value
 
 ## Circuit and Output
 
+![Schematic](images/02_serial_plot_schematic.svg)
+*Figure 1: The circuit. A probe wire on `A1` touches 5V, 3V3, GND, or nothing. The ADC reads the pin against the supply, and the sketch prints the result as `a1_v`. The LED and button from 00 and 01 are unchanged and not drawn.*
+
 ![A logged run](images/02_serial_plot_run.png)
-*Figure 1: One logged run, `data/run.csv`, 28.4 s. `sine` is the sketch's own signal, period 2 s. `button` is pressed once, near the start. `a1_v`: the open wire floats near 1.2 V and wanders as it is handled, then reads 0.00 V on a GND socket, 5.00 V on the 5V socket and 3.38 V on the 3V3 socket; the slopes between are the wire moving. `vcc_v` is the chip's reading of its own supply.*
+*Figure 2: The output, one logged run, `data/run.csv`, 28.4 s. `sine` is the sketch's own signal, period 2 s. `button` is pressed once, near the start. `a1_v`: the open wire floats near 1.2 V and wanders as it is handled, then reads 0.00 V on a GND socket, 5.00 V on the 5V socket and 3.38 V on the 3V3 socket; the slopes between are the wire moving. `vcc_v` is the chip's reading of its own supply.*
 
 ## Hardware
 
@@ -35,7 +38,7 @@ No new parts. What each signal needs:
 ### Wiring
 
 ![Wiring diagram](images/02_serial_plot_wiring.svg)
-*Figure 2: Wiring. The circuit is the one from 01_button, plus an orange probe wire in `A1` whose other end is loose.*
+*Figure 3: Wiring. The circuit is the one from 01_button, plus an orange probe wire in `A1` whose other end is loose.*
 
 | # | From | To |
 |---|---|---|
@@ -150,7 +153,7 @@ Write each prediction down before you measure it, then compare.
 - **Ratiometric ADC**: `analogRead` returns `Vin / Vref * 1023`, and the reference is the supply. So `a1_v` is only right if the supply is 5 V, and a sagging supply shifts every reading. That is why `vcc_v` is in the line.
 - **Floating input**: a pin with nothing connected has no defined level. `A1` open reads whatever it picks up. Every input needs a driver or a pull.
 - **Host timestamps**: the host stamps a line when it receives it, after the USB link and the operating system. The stamp is close to the send time, not equal to it. Later tasks put a timestamp in the line itself.
-- **Port reset**: opening the port toggles DTR, which resets the Uno. Data from before the reset is stale, and the first line after opening can be cut off.
+- **Port reset**: opening the port toggles DTR, which resets the Uno. Data from before the reset is stale, and the first line after opening can be cut off. The logger also counts a line cut off by a read timeout as bad and skips its tail, because the tail of a cut-off line can look like a valid one.
 
 ## Code Structure
 
@@ -158,7 +161,7 @@ Write each prediction down before you measure it, then compare.
 - [`log_serial.py`](log_serial.py): the logger. It opens the port, waits for the reset, and hands lines to [`collect`](../../../src/vertexnova/lab/telemetry.py).
 - [`main.py`](main.py): reads a CSV with [`load_csv`](../../../src/vertexnova/lab/telemetry.py), prints [`channel_stats`](../../../src/vertexnova/lab/telemetry.py) and the rate, and plots.
 - [`telemetry.py`](../../../src/vertexnova/lab/telemetry.py): `parse_line`, `collect`, `rate_hz`, `channel_stats`, `load_csv`, with no serial port, tested in [`test_telemetry.py`](../../../tests/test_telemetry.py). CI runs `main.py` through [`tests/test_lab.py`](../../../tests/test_lab.py).
-- [`data/run.csv`](data/run.csv): the recorded run. [`images/`](images/): the plot and the wiring diagram.
+- [`data/run.csv`](data/run.csv): the recorded run. [`images/`](images/): the schematic, the plot, and the wiring diagram.
 
 Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/02_serial_plot/02_serial_plot.ino`.
 

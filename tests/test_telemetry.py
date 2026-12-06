@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from vertexnova.lab.telemetry import TIME_COLUMN, channel_stats, collect, load_csv, parse_line, rate_hz
@@ -57,10 +59,16 @@ def test_rate_from_timestamps() -> None:
     assert rate_hz([0.0, 0.02, 0.04, 0.06, 0.08, 0.10]) == pytest.approx(50.0)
 
 
-@pytest.mark.parametrize("times", [[], [1.0], [1.0, 1.0], [2.0, 1.0]])
+@pytest.mark.parametrize("times", [[], [1.0], [1.0, 1.0], [2.0, 1.0], [0.0, 2.0, 1.0, 3.0]])
 def test_rate_needs_increasing_timestamps(times: list[float]) -> None:
+    # The last case runs forward from first to last but goes backwards in the middle.
     with pytest.raises(ValueError):
         rate_hz(times)
+
+
+def test_rate_allows_equal_neighbours() -> None:
+    # Two lines can share a clock tick. Only going backwards is wrong.
+    assert rate_hz([0.0, 0.0, 1.0]) == pytest.approx(2.0)
 
 
 def test_channel_stats() -> None:
@@ -95,6 +103,8 @@ def test_load_csv() -> None:
         f"{TIME_COLUMN},a\n0,abc\n",
         f"{TIME_COLUMN},a\n0,nan\n",
         f"{TIME_COLUMN},a\ninf,1\n",
+        f"{TIME_COLUMN},a,a\n0,1,2\n",  # duplicate channel
+        f"{TIME_COLUMN},{TIME_COLUMN}\n0,1\n",  # the time column named twice
     ],
 )
 def test_load_csv_rejects_bad_files(text: str) -> None:
@@ -127,12 +137,43 @@ def test_collect_drops_the_first_line_and_counts_bad_ones() -> None:
     assert capture.times_s == sorted(capture.times_s)
 
 
-def test_collect_counts_a_line_cut_off_by_a_timeout_as_bad() -> None:
-    # No trailing newline: the read timed out mid-line, and "4.8" may be the start of "4.88".
-    port = _FakePort(["a:1\n", "a:1,b:4.8", "a:1,b:2\n", "a:2,b:3\n"])
+def test_collect_counts_a_line_cut_off_by_a_timeout_as_bad_and_skips_its_tail() -> None:
+    # "a:1,b:4.8" has no newline: the read timed out mid-line, and "4.8" may be the start of "4.88".
+    # Its tail "8\n" is not a line of its own either.
+    port = _FakePort(["a:1\n", "a:1,b:4.8", "8\n", "a:1,b:2\n", "a:2,b:3\n"])
     capture = collect(port.readline, port.clock, seconds=0.1)
     assert [row["b"] for row in capture.rows] == [2.0, 3.0]
     assert capture.bad_lines == 1
+
+
+def test_collect_tail_that_looks_valid_cannot_set_the_labels() -> None:
+    # The tail "z:3,w:4\n" parses on its own. It must not become the schema for the run.
+    port = _FakePort(["a:1\n", "x:1,y:2", "z:3,w:4\n", "a:1,b:2\n", "a:2,b:3\n"])
+    capture = collect(port.readline, port.clock, seconds=0.1)
+    assert [set(row) for row in capture.rows] == [{"a", "b"}, {"a", "b"}]
+    assert capture.bad_lines == 1
+
+
+def test_collect_cut_off_first_line_skips_its_tail_too() -> None:
+    # The first read is a fragment. It is dropped without counting as bad, and so is its valid-looking tail.
+    port = _FakePort(["sine:0.5,butt", "on:0,a1_v:1\n", "sine:0.6,button:1,a1_v:2\n", "sine:0.7,button:0,a1_v:3\n"])
+    capture = collect(port.readline, port.clock, seconds=0.1)
+    assert [row["a1_v"] for row in capture.rows] == [2.0, 3.0]
+    assert capture.bad_lines == 0
+
+
+def test_collect_tail_can_be_cut_off_again() -> None:
+    port = _FakePort(["a:1\n", "a:1,b", "b:", "2\n", "a:1,b:3\n", "a:1,b:4\n"])
+    capture = collect(port.readline, port.clock, seconds=0.1)
+    assert [row["b"] for row in capture.rows] == [3.0, 4.0]
+    assert capture.bad_lines == 1
+
+
+def test_collect_blank_line_after_a_cut_off_one_ends_the_skip() -> None:
+    # The line was cut just before its newline: the tail is only "\n", and the next line is good.
+    port = _FakePort(["a:1\n", "a:1,b:2", "\n", "a:1,b:3\n", "a:1,b:4\n"])
+    capture = collect(port.readline, port.clock, seconds=0.1)
+    assert [row["b"] for row in capture.rows] == [3.0, 4.0]
 
 
 def test_collect_stops_after_the_requested_time() -> None:
@@ -149,12 +190,13 @@ def test_collect_gives_up_on_a_silent_board() -> None:
     assert capture.bad_lines == 0
 
 
-def test_collect_rejects_bad_durations() -> None:
+@pytest.mark.parametrize("bad", [0.0, -1.0, math.nan, math.inf, -math.inf])
+def test_collect_rejects_bad_durations(bad: float) -> None:
     port = _FakePort([])
     with pytest.raises(ValueError):
-        collect(port.readline, port.clock, seconds=0)
+        collect(port.readline, port.clock, seconds=bad)
     with pytest.raises(ValueError):
-        collect(port.readline, port.clock, seconds=1, give_up_s=0)
+        collect(port.readline, port.clock, seconds=1, give_up_s=bad)
 
 
 def test_load_csv_error_names_the_line() -> None:
