@@ -10,13 +10,13 @@ The first vnelab sample. An Arduino Uno blinks its onboard LED and a breadboard 
 4. **Ohm's law on the bench**: predict a voltage or current, measure it with a multimeter, explain the gap.
 5. **Bench diagnostics in Python**: `main.py` checks the same circuit rules and the measured supply voltage, with no hardware.
 
-## Photo and Schematic
-
-![The circuit running](images/00_blink_led.jpeg)
-*Figure 1: The circuit running. The breadboard LED is lit, driven by pin A2.*
+## Circuit and Output
 
 ![Schematic](images/00_blink_schematic.svg)
-*Figure 2: Schematic. With A2 HIGH, I = (5 V - 2 V) / 1k ohm = 3 mA through the LED.*
+*Figure 1: The circuit. With A2 HIGH, I = (5 V - 2 V) / 1k ohm = 3 mA through the LED.*
+
+![The circuit running](images/00_blink_led.jpeg)
+*Figure 2: The output. The breadboard LED lit, driven by pin A2. A still photo catches one half of the blink; the LED is dark for the other 500 ms.*
 
 ## Hardware
 
@@ -88,7 +88,7 @@ uv run python samples/01_arduino/00_blink/main.py
 
 ## Expected Output
 
-On the Uno: the onboard `L` LED and the breadboard LED turn on together for 500 ms, then off together for 500 ms, forever.
+On the Uno: the onboard `L` LED and the breadboard LED (Figure 2) turn on together for 500 ms, then off together for 500 ms, forever.
 
 From `main.py`:
 
