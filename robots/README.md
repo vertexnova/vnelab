@@ -17,4 +17,4 @@ robots/<robot>/
   urdf/          <robot>.urdf and its meshes
 ```
 
-The first model is the SO-101 in `samples/08_sim/01_so101_model`, taken from the official SO-ARM100 repository (Apache-2.0) and pinned here so runs are reproducible offline. Joint names must match `configs/so101.yaml`. Parts you design in Onshape reach this folder through `onshape-to-robot`.
+Planned: the first model is the SO-101 in `samples/08_sim/01_so101_model`, taken from the official SO-ARM100 repository (Apache-2.0) and pinned here once that task runs, so runs are reproducible offline. No model is checked in yet. Joint names must match `configs/so101.yaml`. Parts you design in Onshape reach this folder through `onshape-to-robot`.

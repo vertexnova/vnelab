@@ -21,8 +21,8 @@ The package `vertexnova.lab` is the layer around the robots. LeRobot drives the 
 
 ## One contract for every robot
 
-Every robot implements `Robot`: `read()` returns an `Observation`, `write(Action)` sends joint targets that the caller has already clamped. The recorder, the evaluator, and the policies only see that interface. A new robot (the smart car, the SO-101, a MuJoCo twin) is a hardware file in `configs/` plus an adapter in `robots/`. A new object is a new file in `configs/tasks/`.
+Every robot implements `Robot` ([`robots/base.py`](../../../src/vertexnova/lab/robots/base.py)): `connect()`, `read()` returns an `Observation`, `write(Action)` sends joint targets that the caller has already clamped, and `close()`. `record_dataset` and `evaluate` also use `reset()`, `hardware`, and `estop` on the robot (`SimRobot` has them), so an adapter needs those too; `base.py` does not declare them yet. A new robot (the smart car, the SO-101, a MuJoCo twin) is a hardware file in `configs/` plus an adapter in `robots/`. A new object is a new file in `configs/tasks/`.
 
 ## Where code comes from
 
-Lessons live in `samples/<NN_track>/<NN_task>/`. When a sample's code is needed again, it moves into this package with a test, and the sample imports it. Samples that run without hardware are listed in `SAMPLES` in `tests/test_lab.py` and run in CI against `configs/so101_sim.yaml` and the other sim hardware files.
+Lessons live in `samples/<NN_track>/<NN_task>/`. When a sample's code is needed again, it moves into this package with a test, and the sample imports it. Samples that run without hardware are listed in `SAMPLES` in `tests/test_lab.py`, and the test suite runs each one in CI. A listed sample loads the configuration it names (`configs/bench.yaml`, `configs/so101_sim.yaml`) or none.

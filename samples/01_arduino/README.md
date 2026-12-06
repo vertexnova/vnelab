@@ -24,7 +24,7 @@ One folder per task, in order. Run and understand a sample before the next folde
 | [`10_imu`](10_imu/README.md) IMU | I2C sensor, accelerometer and gyro, complementary filter for tilt | state estimation: fuse two imperfect sensors into one good estimate |
 | [`11_encoder`](11_encoder/README.md) Encoder | interrupts, counts per revolution, RPM | velocity feedback and the start of odometry |
 | [`12_closed_loop_joint`](12_closed_loop_joint/README.md) Closed-loop joint | P then PID on a motor + pot, step response plotted in Python, printed coupler | the inner loop that runs under every learned policy |
-| [`13_serial_protocol`](13_serial_protocol/README.md) Serial protocol | host command line, reply, timeout, checksum | the action/observation wire between the policy (host) and the body (MCU) |
+| [`13_serial_protocol`](13_serial_protocol/README.md) Serial protocol | host command line, reply, timeout | the action/observation wire between the policy (host) and the body (MCU) |
 
 ## Setup
 

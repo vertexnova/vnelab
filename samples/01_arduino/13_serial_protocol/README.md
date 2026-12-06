@@ -11,7 +11,7 @@ The task 12 joint, plus the USB cable you already use for upload. Upload and the
 Folder `13_serial_protocol`. Baud `115200`.
 
 - A line `shoulder 90.00` sets the target.
-- The reply is one number, such as `87.40`, and nothing else. Words stay on the LCD.
+- The reply is one number, such as `87.40`, ended by a newline, and nothing else. Words stay on the LCD. The host reads with `readline`, so a reply without the newline times out.
 - Cut the target to 0 through 180 before the motor moves.
 - The closed loop from task 12 and the estop from task 06 stay.
 
