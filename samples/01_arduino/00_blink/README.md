@@ -1,16 +1,67 @@
 # 00 Blink and the toolchain
 
-One task. You write a sketch, build it, flash it, and blink a breadboard LED. Then you measure that circuit with the meter until the numbers match Ohm's law. No motor is wired.
+One task. An Arduino Uno blinks an LED on a breadboard once a second. You build the circuit, build and flash the sketch, then measure the circuit with a multimeter until the numbers match Ohm's law. No motor is wired.
+
+![The circuit running: the breadboard LED lit, driven by Uno pin A2](images/00_blink_led.jpeg)
 
 - Concept: compile and upload, the breadboard, Ohm's law, LED forward voltage, current.
 - Physical AI: every robot starts as code you can build, flash, and trust. The meter habit (predict, then measure, then explain the gap) is the same discipline you will use to evaluate a policy.
 - Back to Engineering: Electronics Fundamentals, Circuits, Blink an LED (https://www.backtoengineering.com/).
 
-## Tools
+## Quick start
 
-Install `arduino-cli` and the Uno core with [setup.md](../setup.md). On the Mac, `brew install arduino-cli` is enough. On the DGX Spark, follow **CLI on the DGX Spark**.
+From the repo root, with the Uno plugged in and the circuit wired (see [Wire](#wire)):
 
-`arduino-cli board list` shows the port: `/dev/cu.usbmodem...` on the Mac, `/dev/ttyACM0` on the Spark. This README writes `<port>`.
+```bash
+brew install arduino-cli                      # once (Mac). Spark and other systems: ../setup.md
+arduino-cli core install arduino:avr          # once
+arduino-cli board list                        # find the port, for example /dev/cu.usbmodem11401
+
+arduino-cli compile --fqbn arduino:avr:uno --warnings all samples/01_arduino/00_blink
+arduino-cli upload -p <port> --fqbn arduino:avr:uno samples/01_arduino/00_blink
+```
+
+Both LEDs should now blink together once a second. Then check the circuit rules in Python:
+
+```bash
+uv sync
+uv run python samples/01_arduino/00_blink/main.py
+```
+
+`<port>` is the Port column from `board list`: `/dev/cu.usbmodem...` on a Mac, `/dev/ttyACM0` on the Spark. It changes if you use another USB socket, so look it up before each upload.
+
+## What is in this folder
+
+| File | What it is |
+|---|---|
+| [`00_blink.ino`](00_blink.ino) | The sketch that runs on the Uno |
+| [`main.py`](main.py) | Python check of the same circuit rules, no hardware needed |
+| [`notes.md`](notes.md) | Your predictions and measurements |
+| [`images/`](images/) | The photo above and the schematic below |
+
+## How it works
+
+### The circuit
+
+![Schematic: Uno A2 to the LED, to a 1k resistor, to GND](images/00_blink_schematic.svg)
+
+When the sketch sets pin `A2` to `HIGH`, the pin outputs 5 V. Current flows from `A2` through the LED, then through the resistor, to `GND`, and the LED lights. When the sketch sets `A2` to `LOW`, the pin is at 0 V, no current flows, and the LED goes dark.
+
+- **The resistor limits the current.** A lit red LED drops about 2 V. The resistor takes the remaining 5 - 2 = 3 V, so I = 3 V / 1000 ohm = 3 mA. Without it, the only limit is the pin itself, which can fail.
+- **The LED only works one way round.** Long leg (anode, +) toward `A2`, short leg (cathode, -) toward the resistor.
+- **An Uno pin** is good for about 20 mA. 40 mA is the absolute limit.
+- **The onboard LED** (the `L` next to the USB socket) is wired inside the board to pin 13, `LED_BUILTIN`, with its own resistor. The sketch blinks it too, so you can tell your sketch from a factory one.
+
+### The sketch
+
+[`00_blink.ino`](00_blink.ino) has two functions:
+
+- `setup()` runs once at power-on or reset. `pinMode(pin, OUTPUT)` makes a pin drive 0 V or 5 V. Pins start as inputs.
+- `loop()` runs forever. There is no operating system, so this loop is the whole program: both pins `HIGH`, wait 500 ms, both `LOW`, wait 500 ms. That is a 1 Hz blink.
+
+`delay()` stops the whole chip while it waits. That is fine here. On a robot it would mean an emergency stop is ignored for 500 ms, so task 05 replaces it with a fixed-rate loop.
+
+The pin is named once, `kLampPin = A2`, so the code says what the pin is for. `A2` is the status lamp in every later sketch, so this LED stays. The full pin map is in the [track README](../README.md).
 
 ## Parts
 
@@ -20,39 +71,37 @@ Install `arduino-cli` and the Uno core with [setup.md](../setup.md). On the Mac,
 - Resistors: at least two values from 220 ohm to 10k ohm, for example 1k and 10k. Kit resistors are fine.
 - Multimeter
 
-Read each resistor's colour bands first (on 4-band resistors, red-red-brown is 220 ohm, orange-orange-brown is 330 ohm, brown-black-red is 1k ohm, brown-black-orange is 10k ohm), then confirm with the meter. Under 150 ohm is too small for this LED on 5 V; `src/vertexnova/lab/circuit.py` calls that a fault.
+Read each resistor's colour bands first, with the gold band on the right. On 4-band resistors, red-red-brown is 220 ohm, orange-orange-brown is 330 ohm, brown-black-red is 1k ohm, brown-black-orange is 10k ohm, and red-red-yellow is 220k ohm. Confirm with the meter. Under 150 ohm is too small for this LED on 5 V; [`src/vertexnova/lab/circuit.py`](../../../src/vertexnova/lab/circuit.py) calls that a fault.
 
 Leave the motors, the H-bridge, and the LCD in the box. While the box is open, list what the smart car kit contains in [`hardware/bom.md`](../../../hardware/bom.md). Later tasks check that list before they ask you to buy anything.
 
 ## Wire
 
-Unplug the USB cable before you move a wire.
+Unplug the USB cable before you move a wire. On the Uno, `5V` and `GND` are on the POWER header, and `A2` is the third pin of the ANALOG IN header (A0, A1, A2).
 
-1. Uno `5V` to the breadboard red rail. Uno `GND` to the blue rail.
-2. LED long leg (anode) in its own row. Short leg (cathode) in the next row.
-3. The smallest resistor you have (220 ohm or more; 1k is a good choice) from the short-leg row to the blue rail.
-4. Jumper from Uno `A2` to the long-leg row.
+1. Jumper from Uno `5V` to the breadboard red rail.
+2. Jumper from Uno `GND` to the blue rail.
+3. LED long leg (anode) in one row, short leg (cathode) in the next row. Two different rows.
+4. The smallest resistor you have (220 ohm or more; 1k is a good choice): one leg in the short-leg row, the other in the blue rail.
+5. Jumper from Uno `A2` to the long-leg row.
 
-`A2` is the status lamp in every later sketch, so this LED stays. The full pin map is in the [track README](../README.md).
+```
+ Uno 5V  ---------------> red (+) rail        (used when you measure)
+ Uno GND ---------------> blue (-) rail <------------------+
+ Uno A2  ---------------> row 10: LED long leg (+)         |
+                          row 11: LED short leg (-)        |
+                          row 11: resistor ----------------+
+```
 
-## Sketch to write
+Before you plug in USB: no wire or leg may link the red rail to the blue rail. With the meter on continuity across the two rails, it must not beep. After plugging in, the breadboard LED stays off until the sketch runs, because nothing drives `A2` yet.
 
-Create `samples/01_arduino/00_blink/00_blink.ino`. The folder name and the file name must match.
-
-- Name the pin once as a constant: `const int kLampPin = A2;`.
-- In `setup()`, set `LED_BUILTIN` (pin 13) and `kLampPin` as outputs.
-- In `loop()`, turn both on, wait 500 ms, turn both off, wait 500 ms.
-- You need `pinMode`, `digitalWrite`, and `delay`. The reference is at https://docs.arduino.cc/language-reference/.
-
-Build, flash, and format from the repo root:
+## Format
 
 ```bash
-arduino-cli compile --fqbn arduino:avr:uno samples/01_arduino/00_blink
-arduino-cli upload -p <port> --fqbn arduino:avr:uno samples/01_arduino/00_blink
 uvx --from clang-format==17.0.6 clang-format -i samples/01_arduino/00_blink/00_blink.ino
 ```
 
-CI compiles every sketch under `samples/`, so a sketch that does not build fails the check.
+CI compiles and format-checks every sketch under `samples/`, so a sketch that does not build or is not formatted fails the check.
 
 ## Measure
 
@@ -63,13 +112,11 @@ Write each prediction in `notes.md` before you measure it.
 3. **Voltages.** Change the sketch so the lamp stays on. Measure across the LED (forward voltage, about 2 V for red) and across the resistor. The two add up to the rail.
 4. **Current, computed.** I = V across the resistor / R. Predict it first: (5 - 2) / R, so about 14 mA with 220 ohm, 3 mA with 1k, 0.3 mA with 10k.
 5. **Current, measured.** Move the red probe to the mA jack, set the meter to mA, and put it in series between `A2` and the LED. Compare with step 4. Move the probe back to the V jack when you finish. A meter left on mA shorts the next thing you touch.
-6. **Into the bench file.** Put the measured rail voltage into `supply_measured_v` in [`configs/bench.yaml`](../../../configs/bench.yaml), then run `main.py` (below). Diagnostics now checks your number, not a guess.
-
-An Uno pin is good for about 20 mA. 40 mA is the absolute limit. That is why the resistor is not optional.
+6. **Into the bench file.** Put the measured rail voltage into `supply_measured_v` in [`configs/bench.yaml`](../../../configs/bench.yaml), then run `main.py`. Diagnostics now checks your number, not a guess.
 
 ## Try
 
-- Swap in each of your other resistor values. Predict the current and the brightness, then measure.
+- Swap in each of your other resistor values. Predict the current and the brightness, then measure. With 220k, expect about 14 microamps and, at best, a faint glow in a dark room.
 - Pull the resistor out. The breadboard LED goes dark and the onboard LED keeps blinking. Put it back.
 - Change the delays to 5 ms on and 5 ms off. Predict what your eye sees, then look. Task 04 turns that effect into PWM.
 
@@ -81,6 +128,20 @@ An Uno pin is good for about 20 mA. 40 mA is the absolute limit. That is why the
 uv run python samples/01_arduino/00_blink/main.py
 ```
 
+It prints one `ok` line per check, then `led lit=True fault=None`, `no resistor fault=resistor`, and `short fault=short`. Any `FAIL` line names what to fix.
+
+## If it does not work
+
+| Symptom | Likely cause |
+|---|---|
+| `board list` shows no Uno | Charge-only USB cable, a loose plug, or a short on the breadboard. Check the green ON LED, re-seat the cable, try another port. |
+| Upload fails with "port busy" | Another program holds the port, such as a serial monitor. Close it. |
+| Upload fails with "no such file" | The port changed. Run `board list` again. |
+| Onboard LED blinks, breadboard LED stays dark | LED the wrong way round, jumper not in `A2`, or the LED and resistor are not in the same row. |
+| Breadboard LED always on, dimly | Resistor too large (such as 220k), or the jumper is on `5V` instead of `A2`. |
+| Both LEDs blink but not with your timing | The factory sketch is still running. Upload again and look at the upload output. |
+| Compile error | Read the first error line. It names the file and line number. |
+
 ## Where this goes
 
 This circuit is the first piece of three layers in [docs/architecture.md](../../../docs/architecture.md):
@@ -91,7 +152,7 @@ This circuit is the first piece of three layers in [docs/architecture.md](../../
 
 ## Done when
 
-- Both LEDs blink together once a second (500 ms on, 500 ms off), from a sketch you wrote, built, and flashed with `arduino-cli`.
+- Both LEDs blink together once a second (500 ms on, 500 ms off), from a sketch built and flashed with `arduino-cli`.
 - `notes.md` has predicted and measured values for the rail voltage, the resistor, the LED forward voltage, and the current with at least two resistors.
 - `configs/bench.yaml` holds your measured rail voltage, and `main.py` prints `led lit=True` with no `FAIL` line.
 - `hardware/bom.md` lists the kit contents.

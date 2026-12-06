@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>00_blink schematic: A2 to LED to resistor to GND</title>
+  <rect width="640" height="300" fill="#ffffff"/>
+  <g fill="none" stroke="#222222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- A2 to LED -->
+    <line x1="110" y1="150" x2="200" y2="150"/>
+    <!-- LED: triangle (anode on the left) and cathode bar -->
+    <polygon points="200,125 200,175 250,150" fill="#ffe3e3"/>
+    <line x1="250" y1="122" x2="250" y2="178"/>
+    <!-- light arrows -->
+    <line x1="222" y1="116" x2="240" y2="98"/>
+    <polyline points="231,98 240,98 240,107"/>
+    <line x1="238" y1="124" x2="256" y2="106"/>
+    <polyline points="247,106 256,106 256,115"/>
+    <!-- LED to resistor -->
+    <line x1="250" y1="150" x2="330" y2="150"/>
+    <!-- resistor -->
+    <rect x="330" y="136" width="90" height="28" fill="#fff6d6"/>
+    <!-- resistor to ground -->
+    <line x1="420" y1="150" x2="520" y2="150"/>
+    <line x1="520" y1="150" x2="520" y2="205"/>
+    <!-- ground symbol -->
+    <line x1="496" y1="205" x2="544" y2="205"/>
+    <line x1="506" y1="216" x2="534" y2="216"/>
+    <line x1="516" y1="227" x2="524" y2="227"/>
+  </g>
+  <!-- pin dot -->
+  <circle cx="110" cy="150" r="5" fill="#222222"/>
+
+  <!-- labels -->
+  <text x="40" y="146" font-weight="bold" font-size="16">Uno A2</text>
+  <text x="14" y="172" fill="#555555">HIGH = 5 V, LOW = 0 V</text>
+
+  <text x="196" y="200" fill="#222222" font-weight="bold">LED</text>
+  <text x="140" y="220" fill="#555555">long leg (anode, +) on the A2 side</text>
+  <text x="140" y="238" fill="#555555">short leg (cathode, -) toward the resistor</text>
+
+  <text x="352" y="128" font-weight="bold">1k ohm</text>
+  <text x="352" y="188" fill="#555555">sets the current</text>
+
+  <text x="552" y="222" font-weight="bold">GND</text>
+
+  <!-- current -->
+  <line x1="290" y1="270" x2="470" y2="270" stroke="#c0392b" stroke-width="2.5"/>
+  <polyline points="460,263 470,270 460,277" fill="none" stroke="#c0392b" stroke-width="2.5"/>
+  <text x="70" y="276" fill="#c0392b">current when A2 is HIGH:</text>
+  <text x="300" y="290" fill="#c0392b">I = (5 V - 2 V) / 1000 ohm = 3 mA</text>
+</svg>
