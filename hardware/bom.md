@@ -21,6 +21,7 @@ Fill in the kit list at `samples/01_arduino/00_blink`. A task asks you to buy a 
 
 - [x] Breadboard, jumper wires, LED (blue), resistors 1k, 10k, 220k
 - [x] Tactile push button, 4-pin (`01_arduino/01_button`)
+- [x] Potentiometers, 3 legs, several (`01_arduino/03_analog_pot`). In use: B50K, 50 kohm linear. To identify others, see that README. One part with two knobs on one body is for later.
 
 ## Smart car kit
 
@@ -53,7 +54,7 @@ Buy only when the task comes up and the kit lacks it.
 | Part | For task |
 |---|---|
 | MPU6050 IMU | `01_arduino/10_imu` |
-| 10k potentiometer, if the smart car kit has none | `01_arduino/03_analog_pot` |
+| Two-axis input (a dual-knob part or joystick module) | teleop and the smart car |
 | Wheel encoders or encoder motors | `01_arduino/11_encoder`, `02_smart_car/06_odometry` |
 | VL53L0X ToF sensor | `04_perception/05_depth` |
 | INA219 current sensor | `01_arduino/08_dc_motor_hbridge` (optional) |

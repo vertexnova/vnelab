@@ -11,6 +11,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from vertexnova.lab.plot import plot_channels
 from vertexnova.lab.telemetry import channel_stats, load_csv, rate_hz
 
 DEFAULT_CSV = Path(__file__).resolve().parent / "data" / "run.csv"
@@ -19,37 +20,12 @@ EXPECTED_LABELS = ("sine", "button", "a1_v", "vcc_v")
 
 def _plot(times_s: list[float], rows: list[dict[str, float]], save: Path | None, show: bool) -> int:
     try:
-        import matplotlib
-
-        if not show:
-            matplotlib.use("Agg")  # Draw to a file without opening a window.
-        import matplotlib.pyplot as plt
+        plot_channels(times_s, rows, "02_serial_plot: one logged run", save, show)
     except ImportError:
         print("matplotlib is missing. Run: uv sync --extra plot", file=sys.stderr)
         return 2
-
-    labels = list(rows[0])
-    figure, grid = plt.subplots(len(labels), 1, sharex=True, squeeze=False, figsize=(8, 1.6 * len(labels) + 0.8))
-    axes = list(grid[:, 0])
-    for axis, label in zip(axes, labels, strict=True):
-        values = [row[label] for row in rows]
-        axis.plot(times_s, values, linewidth=1.2)
-        low, high = min(values), max(values)
-        if high - low < 1.0:
-            # Keep a flat or nearly flat channel from filling the panel with its own noise.
-            middle = (low + high) / 2
-            axis.set_ylim(middle - 0.5, middle + 0.5)
-        axis.set_ylabel(label)
-        axis.grid(True, alpha=0.3)
-    axes[-1].set_xlabel("host time (s)")
-    figure.suptitle("02_serial_plot: one logged run")
-    figure.tight_layout()
     if save is not None:
-        figure.savefig(save, dpi=120)
         print(f"wrote {save}")
-    if show:
-        plt.show()
-    plt.close(figure)
     return 0
 
 

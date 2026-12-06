@@ -24,7 +24,7 @@ The first vnelab sample. An Arduino Uno blinks its onboard LED and a breadboard 
 - Breadboard and three jumper wires
 - One LED
 - Resistors: 1k ohm for the circuit, plus a 10k ohm (and a 220k ohm if you have one) for the Try it step
-- Multimeter
+- Multimeter (jacks, dial, and habits: [`hardware/multimeter.md`](../../../hardware/multimeter.md))
 
 Resistor colour bands, with the gold band on the right: red-red-brown is 220 ohm, brown-black-red is 1k ohm, brown-black-orange is 10k ohm, red-red-yellow is 220k ohm. Confirm with the meter. Under about 150 ohm lets more than 20 mA through on 5 V, and [`circuit.py`](../../../src/vertexnova/lab/circuit.py) reports `overcurrent`.
 

@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from vertexnova.lab.telemetry import TIME_COLUMN, channel_stats, collect, load_csv, parse_line, rate_hz
+from vertexnova.lab.telemetry import TIME_COLUMN, channel_stats, collect, format_csv, load_csv, parse_line, rate_hz
 
 
 def test_parses_a_normal_line() -> None:
@@ -202,3 +202,25 @@ def test_collect_rejects_bad_durations(bad: float) -> None:
 def test_load_csv_error_names_the_line() -> None:
     with pytest.raises(ValueError, match="line 3"):
         load_csv(f"{TIME_COLUMN},a\n0,1\n0.02,oops\n")
+
+
+def test_format_csv_round_trips_through_load_csv() -> None:
+    times = [0.0, 0.02, 0.0401]
+    rows = [{"a": 1.0, "b": -0.5}, {"a": 2.25, "b": 0.0}, {"a": 3.0, "b": 1e-3}]
+    text = format_csv(times, rows)
+    assert text.splitlines()[0] == f"{TIME_COLUMN},a,b"
+    assert load_csv(text) == (times, rows)
+
+
+def test_format_csv_rejects_mismatched_input() -> None:
+    with pytest.raises(ValueError):
+        format_csv([0.0], [])
+    with pytest.raises(ValueError):
+        format_csv([], [])
+    with pytest.raises(ValueError):
+        format_csv([0.0, 1.0], [{"a": 1.0}, {"b": 1.0}])
+
+
+def test_format_csv_rejects_the_reserved_time_label() -> None:
+    with pytest.raises(ValueError, match="reserved"):
+        format_csv([0.0], [{"host_s": 1.0, "a": 2.0}])

@@ -24,7 +24,7 @@ An Arduino Uno prints four numbers 50 times a second as `label:value,label:value
 - Arduino Uno and a USB data cable
 - The 00 lamp circuit and the 01 button, as wired. The sketch only reads the button
 - One jumper wire in `A1`, with the other end loose
-- Multimeter
+- Multimeter (see [`hardware/multimeter.md`](../../../hardware/multimeter.md))
 
 No new parts. What each signal needs:
 

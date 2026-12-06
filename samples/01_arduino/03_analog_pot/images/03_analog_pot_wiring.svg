@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 500" width="660" height="500" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <title>03_analog_pot wiring: a three-leg potentiometer, outer legs to GND and 5V, middle leg to A0</title>
+  <rect width="660" height="500" fill="#ffffff"/>
+
+  <!-- ===== breadboard ===== -->
+  <rect x="30" y="10" width="580" height="316" rx="8" fill="#f3eee2" stroke="#b9ae93" stroke-width="2"/>
+  <rect x="40" y="128" width="560" height="20" fill="#e3dccb"/>
+  <text x="104" y="142" fill="#9a9488" font-size="10">centre gap</text>
+
+  <!-- columns joined inside the board (5 holes each): the pot's three legs, bottom half -->
+  <rect x="175" y="144" width="18" height="92" rx="9" fill="#dcdcdc"/>
+  <rect x="203" y="144" width="18" height="92" rx="9" fill="#ffe4b0"/>
+  <rect x="231" y="144" width="18" height="92" rx="9" fill="#ffd6d6"/>
+
+  <defs>
+    <g id="top" fill="#7a7468"><circle cx="0" cy="44" r="3"/><circle cx="0" cy="62" r="3"/><circle cx="0" cy="80" r="3"/><circle cx="0" cy="98" r="3"/><circle cx="0" cy="116" r="3"/></g>
+    <g id="bot" fill="#7a7468"><circle cx="0" cy="154" r="3"/><circle cx="0" cy="172" r="3"/><circle cx="0" cy="190" r="3"/><circle cx="0" cy="208" r="3"/><circle cx="0" cy="226" r="3"/></g>
+  </defs>
+  <use href="#top" x="156"/><use href="#top" x="184"/><use href="#top" x="212"/><use href="#top" x="240"/><use href="#top" x="268"/><use href="#top" x="296"/><use href="#top" x="324"/><use href="#top" x="352"/><use href="#top" x="380"/>
+  <use href="#bot" x="156"/><use href="#bot" x="184"/><use href="#bot" x="212"/><use href="#bot" x="240"/><use href="#bot" x="268"/><use href="#bot" x="296"/><use href="#bot" x="324"/><use href="#bot" x="352"/><use href="#bot" x="380"/>
+  <g fill="#9a9488" font-size="11" text-anchor="middle">
+    <text x="134" y="48">a</text><text x="134" y="66">b</text><text x="134" y="84">c</text><text x="134" y="102">d</text><text x="134" y="120">e</text>
+    <text x="134" y="158">f</text><text x="134" y="176">g</text><text x="134" y="194">h</text><text x="134" y="212">i</text><text x="134" y="230">j</text>
+  </g>
+
+  <!-- power rails: blue (GND) above, red (5V) below -->
+  <line x1="56" y1="270" x2="448" y2="270" stroke="#2e6fd0" stroke-width="2"/>
+  <line x1="56" y1="310" x2="448" y2="310" stroke="#d63031" stroke-width="2"/>
+  <g fill="#7a7468"><circle cx="60" cy="280" r="3"/><circle cx="80" cy="280" r="3"/><circle cx="100" cy="280" r="3"/><circle cx="120" cy="280" r="3"/><circle cx="140" cy="280" r="3"/><circle cx="160" cy="280" r="3"/><circle cx="180" cy="280" r="3"/><circle cx="200" cy="280" r="3"/><circle cx="220" cy="280" r="3"/><circle cx="240" cy="280" r="3"/><circle cx="260" cy="280" r="3"/><circle cx="280" cy="280" r="3"/><circle cx="300" cy="280" r="3"/><circle cx="320" cy="280" r="3"/><circle cx="340" cy="280" r="3"/><circle cx="360" cy="280" r="3"/><circle cx="380" cy="280" r="3"/><circle cx="400" cy="280" r="3"/><circle cx="420" cy="280" r="3"/><circle cx="440" cy="280" r="3"/></g>
+  <g fill="#7a7468"><circle cx="60" cy="300" r="3"/><circle cx="80" cy="300" r="3"/><circle cx="100" cy="300" r="3"/><circle cx="120" cy="300" r="3"/><circle cx="140" cy="300" r="3"/><circle cx="160" cy="300" r="3"/><circle cx="180" cy="300" r="3"/><circle cx="200" cy="300" r="3"/><circle cx="220" cy="300" r="3"/><circle cx="240" cy="300" r="3"/><circle cx="260" cy="300" r="3"/><circle cx="280" cy="300" r="3"/><circle cx="300" cy="300" r="3"/><circle cx="320" cy="300" r="3"/><circle cx="340" cy="300" r="3"/><circle cx="360" cy="300" r="3"/><circle cx="380" cy="300" r="3"/><circle cx="400" cy="300" r="3"/><circle cx="420" cy="300" r="3"/><circle cx="440" cy="300" r="3"/></g>
+  <text x="44" y="284" fill="#2e6fd0" font-size="16" font-weight="bold" text-anchor="middle">-</text>
+  <text x="44" y="305" fill="#d63031" font-size="16" font-weight="bold" text-anchor="middle">+</text>
+  <text x="458" y="284" fill="#2e6fd0" font-weight="bold">GND rail (blue, -)</text>
+  <text x="458" y="304" fill="#d63031" font-weight="bold">5V rail (red, +)</text>
+
+  <!-- potentiometer: body over the gap, three legs in row f of three neighbouring columns -->
+  <g stroke="#8a8a8a" stroke-width="2" stroke-linecap="round">
+    <line x1="184" y1="138" x2="184" y2="154"/>
+    <line x1="212" y1="138" x2="212" y2="154"/>
+    <line x1="240" y1="138" x2="240" y2="154"/>
+  </g>
+  <rect x="166" y="44" width="92" height="94" rx="10" fill="#2c5aa0" stroke="#1b3a6b" stroke-width="2"/>
+  <circle cx="212" cy="86" r="28" fill="#c9ccd1" stroke="#7b8088" stroke-width="2"/>
+  <line x1="212" y1="86" x2="228" y2="68" stroke="#4a4f57" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">
+    <text x="184" y="132">GND</text><text x="212" y="132">wiper</text><text x="240" y="132">5V</text>
+  </g>
+
+  <!-- notes on the board -->
+  <g font-size="12" fill="#333333">
+    <text x="410" y="48" font-weight="bold">Potentiometer</text>
+    <text x="410" y="62">outer legs: GND (left),</text>
+    <text x="410" y="76">5V (right).</text>
+    <text x="410" y="90" fill="#555555">Swap them and the angle runs</text>
+    <text x="410" y="104" fill="#555555">the other way.</text>
+    <text x="410" y="118">middle leg (wiper): to A0 only.</text>
+    <text x="410" y="160" font-weight="bold">Before you power it</text>
+    <text x="410" y="174">meter on continuity, 5V rail</text>
+    <text x="410" y="188">to GND rail: no beep with the</text>
+    <text x="410" y="202">knob at either end.</text>
+    <text x="410" y="222" fill="#555555">The 00 lamp and 01 button can</text>
+    <text x="410" y="236" fill="#555555">stay wired (not drawn). Take</text>
+    <text x="410" y="250" fill="#555555">out the 02 A1 probe wire.</text>
+  </g>
+
+  <!-- ===== Arduino Uno ===== -->
+  <rect x="60" y="372" width="520" height="100" rx="10" fill="#0f7691" stroke="#0a5163" stroke-width="2"/>
+  <text x="200" y="448" fill="#ffffff" font-size="18" font-weight="bold" text-anchor="middle">ARDUINO UNO</text>
+  <text x="200" y="464" fill="#bfe6f0" font-size="11" text-anchor="middle">not to scale, USB end and DIGITAL header not shown</text>
+
+  <g fill="#1d1d1d"><rect x="75" y="382" width="10" height="10"/><rect x="111" y="382" width="10" height="10"/><rect x="147" y="382" width="10" height="10"/><rect x="183" y="382" width="10" height="10"/><rect x="219" y="382" width="10" height="10"/><rect x="255" y="382" width="10" height="10"/></g>
+  <g fill="#e8f6fa" font-size="11" text-anchor="middle">
+    <text x="80" y="410">RESET</text><text x="116" y="410">3V3</text>
+    <text x="152" y="410" font-weight="bold" fill="#ffd2d2" font-size="13">5V</text>
+    <text x="188" y="410" font-weight="bold" fill="#ffffff" font-size="13">GND</text>
+    <text x="224" y="410">GND</text><text x="260" y="410">VIN</text>
+  </g>
+  <text x="80" y="432" fill="#bfe6f0" font-size="11">POWER</text>
+
+  <g fill="#1d1d1d"><rect x="325" y="382" width="10" height="10"/><rect x="361" y="382" width="10" height="10"/><rect x="397" y="382" width="10" height="10"/><rect x="433" y="382" width="10" height="10"/><rect x="469" y="382" width="10" height="10"/><rect x="505" y="382" width="10" height="10"/></g>
+  <g fill="#e8f6fa" font-size="11" text-anchor="middle">
+    <text x="330" y="410" font-weight="bold" fill="#ffd9a8" font-size="13">A0</text>
+    <text x="366" y="410">A1</text><text x="402" y="410">A2</text>
+    <text x="438" y="410">A3</text><text x="474" y="410">A4</text><text x="510" y="410">A5</text>
+  </g>
+  <text x="330" y="432" fill="#bfe6f0" font-size="11">ANALOG IN</text>
+
+  <!-- ===== jumper wires (drawn last, on top) ===== -->
+  <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M152 387 V358 H100 V300" stroke="#d63031"/>
+    <path d="M188 387 V338 H130 V280" stroke="#2d3436"/>
+    <!-- A0 to the wiper column -->
+    <path d="M330 387 V350 H212 V226" stroke="#e67e22"/>
+    <!-- GND leg column to the GND rail -->
+    <path d="M184 226 V252 H180 V280" stroke="#2d3436"/>
+    <!-- 5V leg column to the 5V rail, between two rail holes -->
+    <path d="M240 226 V254 H250 V300" stroke="#d63031"/>
+  </g>
+  <g>
+    <circle cx="152" cy="387" r="5" fill="#d63031"/><circle cx="100" cy="300" r="5" fill="#d63031"/>
+    <circle cx="188" cy="387" r="5" fill="#2d3436"/><circle cx="130" cy="280" r="5" fill="#2d3436"/>
+    <circle cx="330" cy="387" r="5" fill="#e67e22"/><circle cx="212" cy="226" r="5" fill="#e67e22"/>
+    <circle cx="184" cy="226" r="5" fill="#2d3436"/><circle cx="180" cy="280" r="5" fill="#2d3436"/>
+    <circle cx="240" cy="226" r="5" fill="#d63031"/><circle cx="250" cy="300" r="5" fill="#d63031"/>
+  </g>
+
+  <!-- jumper labels -->
+  <g font-size="12" font-weight="bold">
+    <text x="92" y="358" fill="#d63031" text-anchor="end">5V jumper</text>
+    <text x="122" y="338" fill="#2d3436" text-anchor="end">GND jumper</text>
+    <text x="344" y="366" fill="#e67e22">A0 jumper (wiper)</text>
+  </g>
+</svg>
