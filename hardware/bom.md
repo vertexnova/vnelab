@@ -53,6 +53,7 @@ Buy only when the task comes up and the kit lacks it.
 | Part | For task |
 |---|---|
 | MPU6050 IMU | `01_arduino/10_imu` |
+| 10k potentiometer, if the smart car kit has none | `01_arduino/03_analog_pot` |
 | Wheel encoders or encoder motors | `01_arduino/11_encoder`, `02_smart_car/06_odometry` |
 | VL53L0X ToF sensor | `04_perception/05_depth` |
 | INA219 current sensor | `01_arduino/08_dc_motor_hbridge` (optional) |

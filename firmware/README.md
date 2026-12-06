@@ -10,7 +10,7 @@ One Arduino library, `VneLab`, grown one module at a time.
 |---|---|---|
 | `StatusLamp` (heartbeat, patterns) | 00, 05 | 06 |
 | `Button` (debounce, edges) | 01 | 06 |
-| `Telemetry` (`key=value` lines) | 02 | 03 |
+| `Telemetry` (`label:value,label:value` lines) | 02 | 03 |
 | `RateLoop` (fixed rate, jitter stats) | 05 | 06 |
 | `Estop` (latched, interrupt) | 06 | 08 |
 | `ServoJoint` | 07 | `02_smart_car/03` |

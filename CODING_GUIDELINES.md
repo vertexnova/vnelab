@@ -94,7 +94,7 @@ python3 scripts/formatter.py --file path/to/sketch.ino
 - Pins come from the track's pin map in `samples/01_arduino/README.md`. Do not move a pin between samples.
 - `setup()` first puts every output in a safe state, then configures the rest. A floating H-bridge input can spin a motor.
 - `loop()` is fixed work per pass. Once an actuator is wired, no `delay()` longer than a few milliseconds. Use `millis()` scheduling, so an estop press acts at once.
-- Serial runs at 115200. Replies are machine-readable (`key=value` or one number per line), not prose.
+- Serial runs at 115200. Replies are machine-readable (`label:value,label:value` telemetry, which the Serial Plotter reads, or one number per line), not prose.
 - Anything that drives an actuator has a command timeout and an estop path.
 
 ## 4. Hardware safety
