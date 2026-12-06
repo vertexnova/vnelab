@@ -1,6 +1,6 @@
 # 01 - Button
 
-An Arduino Uno reads a push button on `D4` and drives two lamps from it: the breadboard LED toggles once per press, and the Uno's built-in `L` LED toggles on every raw edge. It shows what a digital input is, why a real button needs debouncing, and the difference between a level (held down) and an event (pressed).
+An Arduino Uno reads a push button on `D4` and drives two lamps from it: the breadboard LED toggles once per press, and the Uno's built-in `L` LED toggles on every raw falling edge, bounce included. Setting `kDebounceMs` to 0 gives the breadboard LED the same behaviour as `L`. It shows what a digital input is, why a real button needs debouncing, and the difference between a level (held down) and an event (pressed).
 
 ## What This Sample Shows
 
