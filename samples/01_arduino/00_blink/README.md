@@ -32,15 +32,20 @@ Resistor colour bands, with the gold band on the right: red-red-brown is 220 ohm
 
 Unplug the USB cable before you move a wire. On the Uno, `5V` and `GND` are on the POWER header, and `A2` is the third pin of the ANALOG IN header (A0, A1, A2).
 
-```
- Uno 5V  ---------------> red (+) rail        (used when you measure)
- Uno GND ---------------> blue (-) rail <------------------+
- Uno A2  ---------------> row 10: LED long leg (+)         |
-                          row 11: LED short leg (-)        |
-                          row 11: 1k resistor -------------+
-```
+![Wiring diagram](images/00_blink_wiring.svg)
+*Figure 3: Wiring. Five holes in a column are joined inside the breadboard, so the A2 jumper, the LED long leg, the LED short leg and the resistor connect through their columns. The red rail is only a 5 V reference for your meter; the LED is driven from A2.*
 
-- The LED works one way round: long leg (anode, +) toward `A2`, short leg (cathode, -) toward the resistor. The two legs are in different rows.
+| # | From | To |
+|---|---|---|
+| 1 | Uno `GND` | Breadboard blue rail (-) |
+| 2 | Uno `5V` | Breadboard red rail (+) |
+| 3 | Uno `A2` | A column (call it column X) |
+| 4 | LED long leg (anode, +) | Column X |
+| 5 | LED short leg (cathode, -) | The next column (column Y) |
+| 6 | 1k resistor, one leg | Column Y |
+| 7 | 1k resistor, other leg | Blue rail (-) |
+
+- The LED works one way round. The long leg goes in the `A2` column. The flat edge on the LED rim is the short (-) side.
 - No wire or leg may link the red rail to the blue rail. With the meter on continuity across the rails, it must not beep.
 - After plugging in USB, the breadboard LED stays off until the sketch runs.
 
@@ -128,7 +133,7 @@ Write each prediction down before you measure it, then compare.
 
 - [`00_blink.ino`](00_blink.ino): the sketch. The folder and the file name must match for the Arduino tools.
 - [`main.py`](main.py): runs [`diagnose`](../../../src/vertexnova/lab/diagnostics.py) on `configs/bench.yaml` and [`led_circuit`](../../../src/vertexnova/lab/circuit.py) for three cases: a good circuit, no resistor, and a short. CI runs it through [`tests/test_lab.py`](../../../tests/test_lab.py).
-- [`images/`](images/): the photo and the schematic.
+- [`images/`](images/): the photo, the schematic, and the wiring diagram.
 
 Format the sketch with `uvx --from clang-format==17.0.6 clang-format -i samples/01_arduino/00_blink/00_blink.ino`. CI compiles and format-checks every sketch under `samples/`.
 
