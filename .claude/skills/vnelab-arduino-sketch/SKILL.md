@@ -29,7 +29,7 @@ From the repo root. Find the port every time: it changes with the USB socket.
 
 ```bash
 arduino-cli board list                                   # e.g. /dev/cu.usbmodem11401
-uvx --from clang-format==17.0.6 clang-format -i samples/01_arduino/NN_name/NN_name.ino
+python3 scripts/formatter.py --file samples/01_arduino/NN_name/NN_name.ino
 arduino-cli compile --fqbn arduino:avr:uno --warnings all samples/01_arduino/NN_name
 arduino-cli upload -p <port> --fqbn arduino:avr:uno samples/01_arduino/NN_name
 ```

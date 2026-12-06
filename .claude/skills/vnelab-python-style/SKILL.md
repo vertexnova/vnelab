@@ -40,7 +40,8 @@ A check that runs on hard-coded numbers verifies a model. Say so in the docstrin
 ## Gate
 
 ```bash
-scripts/test.sh     # ruff check, ruff format --check, mypy, pytest
+python3 scripts/formatter.py --python   # fix formatting and import order
+scripts/test.sh                          # ruff check, ruff format --check, mypy, pytest
 ```
 
 Do not add a blanket `noqa` or `type: ignore`. Fix the cause, or change the rule in `pyproject.toml` with a reason.

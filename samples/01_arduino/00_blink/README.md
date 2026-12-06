@@ -137,7 +137,7 @@ Write each prediction down before you measure it, then compare.
 - [`main.py`](main.py): runs [`diagnose`](../../../src/vertexnova/lab/diagnostics.py) on `configs/bench.yaml`, then [`led_circuit`](../../../src/vertexnova/lab/circuit.py) on your measured voltage and resistor, plus two fixed demo cases. The rules are tested in [`tests/test_circuit.py`](../../../tests/test_circuit.py), and CI runs `main.py` through [`tests/test_lab.py`](../../../tests/test_lab.py).
 - [`images/`](images/): the photo, the schematic, and the wiring diagram.
 
-Format the sketch with `uvx --from clang-format==17.0.6 clang-format -i samples/01_arduino/00_blink/00_blink.ino`. CI compiles and format-checks every sketch under `samples/`.
+Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/00_blink/00_blink.ino` (clang-format 17, the VertexNova style). CI compiles and format-checks every sketch under `samples/`.
 
 ## Troubleshooting
 

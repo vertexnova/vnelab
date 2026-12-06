@@ -22,6 +22,8 @@ Scope: Python in `src/`, `tests/`, and `samples/**/main.py`. Arduino C++ in `sam
 scripts/test.sh
 ```
 
+`scripts/formatter.py` is the one command for formatting: it runs `ruff` on Python and clang-format 17 on sketches and C++, with the same versions as CI. `python3 scripts/formatter.py` formats everything, `--check` changes nothing and exits 1 if a file needs formatting, and `--python`, `--cpp`, a folder, or `--file` narrows it.
+
 Do not silence a rule with a blanket `noqa`. Fix the code, or change the rule in `pyproject.toml` with a reason.
 
 ### Naming
@@ -83,7 +85,7 @@ Same as the VertexNova C++ style, cut down:
 Pins and durations are named constants, never bare numbers in logic. Put the unit in the name: `kHalfPeriodMs`, `kBaud`. Four-space indent, 120 columns, formatted by [`.clang-format`](.clang-format):
 
 ```bash
-uvx --from clang-format==17.0.6 clang-format -i path/to/sketch.ino
+python3 scripts/formatter.py --file path/to/sketch.ino
 ```
 
 ### Structure

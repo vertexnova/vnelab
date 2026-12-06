@@ -35,7 +35,7 @@ uv run python -m vertexnova.lab configs/so101_sim.yaml
 
 Add `--extra hardware` to `uv sync` when a task talks to a real serial port. Arduino tools are in [`samples/01_arduino/setup.md`](samples/01_arduino/setup.md).
 
-Optional, once: `uvx pre-commit install` runs ruff and clang-format on every commit.
+Format everything with `python3 scripts/formatter.py` (ruff for Python, clang-format 17 for sketches); add `--check` to only report. Optional, once: `uvx pre-commit install` runs ruff and clang-format on every commit.
 
 ## CI
 

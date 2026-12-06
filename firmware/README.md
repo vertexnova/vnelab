@@ -50,6 +50,6 @@ The LED on `A2` from `samples/01_arduino/00_blink`. Every sketch from task 05 on
 
 - The Uno builds with avr-gcc as `gnu++11`: no `if constexpr`, no structured bindings, no nested namespace syntax. Write `namespace vne { namespace lab {`.
 - 2 KB of RAM. No STL, no heap. Fixed-size arrays, `constexpr`, and `F("...")` for constant strings.
-- Style: [`.clang-format`](../.clang-format), the VertexNova C++ style (4 spaces, 120 columns), snake_case file names, PascalCase classes, camelCase methods, `kConstant`, `member_`. Format with `uvx --from clang-format==17.0.6 clang-format -i <file>`.
+- Style: [`.clang-format`](../.clang-format), the VertexNova C++ style (4 spaces, 120 columns), snake_case file names, PascalCase classes, camelCase methods, `kConstant`, `member_`. Format with `python3 scripts/formatter.py --cpp`.
 - Every sketch compiles in CI for `arduino:avr:uno`.
 - A sketch that drives an actuator has an estop path and a command timeout, and sets its outputs safe in `setup`.
