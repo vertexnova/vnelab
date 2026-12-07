@@ -72,8 +72,14 @@ def percentile(values: Sequence[float], fraction: float) -> float:
     low = math.floor(position)
     high = math.ceil(position)
     weight = position - low
-    # A weighted sum, not low + (high - low) * weight: the difference of two finite values can overflow.
-    return ordered[low] * (1 - weight) + ordered[high] * weight
+    below, above = ordered[low], ordered[high]
+    if (below < 0) == (above < 0):
+        return (
+            below + (above - below) * weight
+        )  # Same sign: the difference cannot overflow, and equal values stay exact.
+    return (
+        below * (1 - weight) + above * weight
+    )  # Opposite signs: the difference could overflow, a weighted sum cannot.
 
 
 def interval_stats(gaps_us: Sequence[float], period_us: float) -> IntervalStats:

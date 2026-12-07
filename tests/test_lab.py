@@ -391,6 +391,12 @@ def test_fixed_rate_loop_replay_judges_every_pass_and_rejects_a_stretch_with_no_
     times_s[250:500] = [times_s[250]] * 250  # The host clock stands still for the whole second stretch.
     flat.write_text(format_csv(times_s, rows))
     assert module.run(flat) == 1
+    times_s, rows = _loop_run()
+    for row in rows[250:500]:
+        row["dt_us"] = 0.0  # A stretch whose gaps average zero cannot give a rate.
+    zero_gaps = tmp_path / "zero_gaps.csv"
+    zero_gaps.write_text(format_csv(times_s, rows))
+    assert module.run(zero_gaps) == 1
 
 
 def test_fixed_rate_loop_replay_reports_usage_errors_with_exit_2(tmp_path: Path) -> None:

@@ -45,7 +45,9 @@ def test_percentile_stays_finite_for_extreme_values() -> None:
     assert percentile([-big, big], 1.0) == big
     assert percentile([-big, big], 0.5) == 0.0
     assert math.isfinite(percentile([-big, big], 0.25))
-    assert percentile([big, big, big], 0.3) == pytest.approx(big)
+    assert percentile([big, big, big], 0.3) == big
+    assert percentile([0.1, 0.1, 0.1], 0.3) == 0.1  # Equal values stay exact.
+    assert percentile([-3.0, -1.0], 0.5) == -2.0
 
 
 @pytest.mark.parametrize("fraction", [-0.1, 1.1, math.nan])

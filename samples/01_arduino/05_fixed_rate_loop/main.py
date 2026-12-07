@@ -84,10 +84,15 @@ def _host_span_s(stretch: Stretch, times_s: list[float]) -> float:
 
 
 def _summarise(stretch: Stretch, times_s: list[float], rows: list[dict[str, float]], period_us: float) -> Summary:
-    """The caller has checked that the stretch has more than SKIP_LINES lines and that its host span is positive."""
+    """The caller has checked that the stretch has more than SKIP_LINES lines and that its host span is positive.
+
+    Raises ValueError if the gaps do not average above zero.
+    """
 
     kept = range(stretch.start + SKIP_LINES, stretch.stop)
     gaps = [rows[i]["dt_us"] for i in kept]
+    if statistics.fmean(gaps) <= 0 or statistics.fmean(gaps[1:]) <= 0:
+        raise ValueError(f"dt_us must average above zero in the {MODE_NAMES[stretch.mode]} stretch")
     errors = [rows[i]["err_us"] for i in kept]
     host_gaps_us = [(times_s[i] - times_s[i - 1]) * 1e6 for i in list(kept)[1:]]
     return Summary(
@@ -216,7 +221,11 @@ def run(
                 file=sys.stderr,
             )
             return 1
-    summaries = [_summarise(stretch, times_s, rows, period_us) for stretch in long_enough]
+    try:
+        summaries = [_summarise(stretch, times_s, rows, period_us) for stretch in long_enough]
+    except ValueError as exc:
+        print(f"{path.name} is not a good run: {exc}", file=sys.stderr)
+        return 1
     if len({item.mode for item in summaries}) < 2:
         print("fewer than 2 schedulers ran long enough to compare: record at least 12 s")
         return 1
