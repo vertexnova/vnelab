@@ -126,6 +126,7 @@ SAMPLES = [
     "01_arduino/02_serial_plot",
     "01_arduino/03_analog_pot",
     "01_arduino/04_pwm",
+    "01_arduino/05_fixed_rate_loop",
     "01_arduino/07_servo",
     "04_perception/02_color_segmentation",
     "05_follower/03_diagnostics",
@@ -151,6 +152,7 @@ def _load_sample(sample: str, filename: str = "main.py"):
     spec = importlib.util.spec_from_file_location(f"{sample}/{filename}".replace("/", "_"), path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # A dataclass looks its own module up here.
     spec.loader.exec_module(module)
     return module
 
@@ -296,6 +298,93 @@ def test_pwm_meter_argument_parser() -> None:
     for bad in ("128", "300=1", "x=1", "128=y", "128=-1", "-1=1", "128=nan"):
         with pytest.raises(argparse.ArgumentTypeError):
             module._meter_reading(bad)
+
+
+LOOP_PERIOD_US = 20_000
+LOOP_TICKS_PER_MODE = 250
+
+
+def _loop_run(
+    modes: tuple[int, ...] = (0, 1, 2, 3),
+    delay_runs_on_time: bool = False,
+    mode1_keeps_up: bool = False,
+    mode2_drift_us: float = 0.0,
+    mode3_wobble_us: float = 5.0,
+    host_scale: float = 1.0,
+):
+    """Four 5 s stretches of a 50 Hz loop with a late tick every 20th, as the 05_fixed_rate_loop sketch logs them.
+
+    Mode 0 adds 5 ms to every gap, mode 1 never repays a late tick, modes 2 and 3 return to their grid. Each knob
+    breaks one of those.
+    """
+
+    times_s: list[float] = []
+    rows: list[dict[str, float]] = []
+    clock_s = 0.0
+    for mode in modes:
+        wobble_us = {2: 500.0, 3: mode3_wobble_us}.get(mode, 0.0)
+        error_us = 0.0
+        for tick in range(LOOP_TICKS_PER_MODE):
+            late = tick % 20 == 0 and tick > 0
+            work_us = 4000.0 + (25_000.0 if tick % 20 == 19 else 0.0)
+            if mode == 0:
+                gap_us = LOOP_PERIOD_US + (0.0 if delay_runs_on_time else work_us + 1000.0)
+            elif mode == 1:
+                gap_us = LOOP_PERIOD_US + (10_000.0 if late and not mode1_keeps_up else 0.0)
+            else:
+                target_us = (10_000.0 if late else 0.0) + (wobble_us if tick % 2 else -wobble_us)
+                target_us += mode2_drift_us * tick if mode == 2 else 0.0
+                gap_us = LOOP_PERIOD_US + target_us - error_us
+            error_us = error_us + gap_us - LOOP_PERIOD_US
+            clock_s += gap_us * host_scale / 1e6
+            times_s.append(clock_s)
+            rows.append({"mode": float(mode), "dt_us": gap_us, "err_us": error_us, "work_us": work_us})
+    return times_s, rows
+
+
+def test_fixed_rate_loop_replay_accepts_a_good_run(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/05_fixed_rate_loop")
+    good = tmp_path / "good.csv"
+    good.write_text(format_csv(*_loop_run()))
+    assert module.run(good) == 0
+    assert module.run(good, rate_hz=40.0) == 1  # The sketch asked for 50 Hz, not 40.
+    two_modes = tmp_path / "two_modes.csv"
+    two_modes.write_text(format_csv(*_loop_run(modes=(2, 3))))
+    assert module.run(two_modes) == 0
+
+
+def test_fixed_rate_loop_replay_rejects_runs_that_contradict_the_model(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/05_fixed_rate_loop")
+
+    def write(name: str, times_s: list[float], rows: list[dict[str, float]]) -> Path:
+        path = tmp_path / name
+        path.write_text(format_csv(times_s, rows))
+        return path
+
+    assert module.run(write("fast_delay.csv", *_loop_run(delay_runs_on_time=True))) == 1  # delay() must lose time.
+    assert module.run(write("no_drift_1.csv", *_loop_run(mode1_keeps_up=True))) == 1  # last = now must lose time.
+    assert module.run(write("drift_2.csv", *_loop_run(mode2_drift_us=50.0))) == 1  # next += period must not.
+    assert module.run(write("micros_noisy.csv", *_loop_run(mode3_wobble_us=3000.0))) == 1  # Steadier than millis.
+    assert module.run(write("host_disagrees.csv", *_loop_run(host_scale=1.1))) == 1  # Host and board differ 10 percent.
+    times_s, rows = _loop_run()
+    assert module.run(write("one_mode.csv", times_s[:250], rows[:250])) == 1
+    assert module.run(write("short_stretches.csv", times_s[:8] + times_s[250:258], rows[:8] + rows[250:258])) == 1
+    no_work = [{k: v for k, v in row.items() if k != "work_us"} for row in rows]
+    assert module.run(write("no_work.csv", times_s, no_work)) == 1
+    rows[5]["mode"] = 7.0
+    assert module.run(write("bad_mode.csv", times_s, rows)) == 1
+    non_ascii = tmp_path / "non_ascii.csv"
+    non_ascii.write_bytes(b"host_s,mode\n0,\xff\n1,2\n")
+    assert module.run(non_ascii) == 1
+
+
+def test_fixed_rate_loop_replay_reports_usage_errors_with_exit_2(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/05_fixed_rate_loop")
+    good = tmp_path / "good.csv"
+    good.write_text(format_csv(*_loop_run()))
+    assert module.run(tmp_path / "missing.csv") == 2
+    assert module.run(good, rate_hz=0.0) == 2
+    assert module.run(good, rate_hz=float("nan")) == 2
 
 
 def test_serial_logger_exits_1_when_a_label_cannot_be_written(
