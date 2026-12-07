@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 560" width="780" height="560" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <title>06_estop_lcd wiring: an SPDT estop switch and a reset button on the breadboard, an I2C LCD to A4, A5, 5V and GND</title>
+  <rect width="780" height="560" fill="#ffffff"/>
+  <rect x="30" y="10" width="580" height="316" rx="8" fill="#f3eee2" stroke="#b9ae93" stroke-width="2"/>
+  <rect x="40" y="128" width="560" height="20" fill="#e3dccb"/>
+  <text x="470" y="142" fill="#9a9488" font-size="10">centre gap</text>
+  <defs>
+    <g id="top" fill="#7a7468"><circle cx="0" cy="44" r="3"/><circle cx="0" cy="62" r="3"/><circle cx="0" cy="80" r="3"/><circle cx="0" cy="98" r="3"/><circle cx="0" cy="116" r="3"/></g>
+    <g id="bot" fill="#7a7468"><circle cx="0" cy="154" r="3"/><circle cx="0" cy="172" r="3"/><circle cx="0" cy="190" r="3"/><circle cx="0" cy="208" r="3"/><circle cx="0" cy="226" r="3"/></g>
+  </defs>
+  <use href="#top" x="156"/><use href="#bot" x="156"/>
+  <use href="#top" x="184"/><use href="#bot" x="184"/>
+  <use href="#top" x="212"/><use href="#bot" x="212"/>
+  <use href="#top" x="240"/><use href="#bot" x="240"/>
+  <use href="#top" x="268"/><use href="#bot" x="268"/>
+  <use href="#top" x="296"/><use href="#bot" x="296"/>
+  <use href="#top" x="324"/><use href="#bot" x="324"/>
+  <use href="#top" x="352"/><use href="#bot" x="352"/>
+  <use href="#top" x="380"/><use href="#bot" x="380"/>
+  <rect x="147" y="38" width="18" height="84" rx="9" fill="#e6d4ff" opacity="0.7"/>
+  <rect x="175" y="38" width="18" height="84" rx="9" fill="#d9d9d9" opacity="0.8"/>
+  <rect x="343" y="148" width="18" height="84" rx="9" fill="#ffe4b0" opacity="0.8"/>
+  <rect x="315" y="38" width="18" height="84" rx="9" fill="#d9d9d9" opacity="0.8"/>
+  <line x1="56" y1="270" x2="448" y2="270" stroke="#2e6fd0" stroke-width="2"/><line x1="56" y1="310" x2="448" y2="310" stroke="#d63031" stroke-width="2"/>
+  <g fill="#7a7468"><circle cx="60" cy="280" r="3"/><circle cx="80" cy="280" r="3"/><circle cx="100" cy="280" r="3"/><circle cx="120" cy="280" r="3"/><circle cx="140" cy="280" r="3"/><circle cx="160" cy="280" r="3"/><circle cx="180" cy="280" r="3"/><circle cx="200" cy="280" r="3"/><circle cx="220" cy="280" r="3"/><circle cx="240" cy="280" r="3"/><circle cx="260" cy="280" r="3"/><circle cx="280" cy="280" r="3"/><circle cx="300" cy="280" r="3"/><circle cx="320" cy="280" r="3"/><circle cx="340" cy="280" r="3"/><circle cx="360" cy="280" r="3"/><circle cx="380" cy="280" r="3"/><circle cx="400" cy="280" r="3"/><circle cx="420" cy="280" r="3"/><circle cx="440" cy="280" r="3"/></g>
+  <g fill="#7a7468"><circle cx="60" cy="300" r="3"/><circle cx="80" cy="300" r="3"/><circle cx="100" cy="300" r="3"/><circle cx="120" cy="300" r="3"/><circle cx="140" cy="300" r="3"/><circle cx="160" cy="300" r="3"/><circle cx="180" cy="300" r="3"/><circle cx="200" cy="300" r="3"/><circle cx="220" cy="300" r="3"/><circle cx="240" cy="300" r="3"/><circle cx="260" cy="300" r="3"/><circle cx="280" cy="300" r="3"/><circle cx="300" cy="300" r="3"/><circle cx="320" cy="300" r="3"/><circle cx="340" cy="300" r="3"/><circle cx="360" cy="300" r="3"/><circle cx="380" cy="300" r="3"/><circle cx="400" cy="300" r="3"/><circle cx="420" cy="300" r="3"/><circle cx="440" cy="300" r="3"/></g>
+  <text x="44" y="284" fill="#2e6fd0" font-size="16" font-weight="bold" text-anchor="middle">-</text><text x="44" y="305" fill="#d63031" font-size="16" font-weight="bold" text-anchor="middle">+</text>
+  <text x="56" y="262" fill="#2e6fd0" font-weight="bold">GND rail (blue, -)</text><text x="230" y="324" fill="#d63031" font-weight="bold">5V rail (red, +)</text>
+  <rect x="146" y="70" width="76" height="34" rx="4" fill="#4a4f57" stroke="#222222" stroke-width="2"/>
+  <g stroke="#8a8a8a" stroke-width="2"><line x1="156" y1="104" x2="156" y2="116"/><line x1="184" y1="104" x2="184" y2="116"/><line x1="212" y1="104" x2="212" y2="116"/></g>
+  <g fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle"><text x="156" y="92">NC</text><text x="184" y="92">COM</text><text x="212" y="92">NO</text></g>
+  <text x="184" y="170" font-size="11" fill="#333333" text-anchor="middle" font-weight="bold">estop switch</text><text x="184" y="184" font-size="10" fill="#555555" text-anchor="middle">(3-pin, SPDT)</text>
+  <g stroke="#8a8a8a" stroke-width="2"><line x1="324" y1="116" x2="324" y2="126"/><line x1="352" y1="116" x2="352" y2="126"/><line x1="324" y1="150" x2="324" y2="154"/><line x1="352" y1="150" x2="352" y2="154"/></g>
+  <rect x="314" y="124" width="48" height="28" rx="4" fill="#4a4f57" stroke="#222222" stroke-width="2"/><circle cx="338" cy="138" r="8" fill="#9aa0a8" stroke="#222222"/>
+  <text x="338" y="112" font-size="11" fill="#333333" text-anchor="middle" font-weight="bold">reset (4-pin)</text>
+  <g font-size="12" fill="#333333">
+    <text x="400" y="48" font-weight="bold">Estop switch</text>
+    <text x="400" y="62">COM to the GND rail, NC to D2.</text>
+    <text x="400" y="76" fill="#555555">Find COM and NC with the meter,</text>
+    <text x="400" y="90" fill="#555555">see the README.</text>
+    <text x="400" y="176" font-weight="bold">Reset button</text>
+    <text x="400" y="190">Diagonal legs: A3 on one,</text>
+    <text x="400" y="204">the GND rail on the other.</text>
+  </g>
+  <rect x="60" y="372" width="520" height="130" rx="10" fill="#0f7691" stroke="#0a5163" stroke-width="2"/>
+  <text x="330" y="458" fill="#ffffff" font-size="18" font-weight="bold" text-anchor="middle">ARDUINO UNO</text><text x="330" y="476" fill="#bfe6f0" font-size="11" text-anchor="middle">not to scale, USB end not shown</text>
+  <g fill="#1d1d1d"><rect x="147" y="382" width="10" height="10"/><rect x="183" y="382" width="10" height="10"/><rect x="219" y="382" width="10" height="10"/></g>
+  <g fill="#e8f6fa" font-size="11" text-anchor="middle"><text x="152" y="410" font-weight="bold" fill="#ffffff">5V</text><text x="188" y="410" font-weight="bold" fill="#ffffff">GND</text><text x="224" y="410">GND</text></g>
+  <text x="152" y="432" fill="#bfe6f0" font-size="11">POWER</text>
+  <g fill="#1d1d1d"><rect x="325" y="382" width="10" height="10"/><rect x="361" y="382" width="10" height="10"/><rect x="397" y="382" width="10" height="10"/><rect x="433" y="382" width="10" height="10"/><rect x="469" y="382" width="10" height="10"/><rect x="505" y="382" width="10" height="10"/></g>
+  <g fill="#e8f6fa" font-size="11" text-anchor="middle"><text x="330" y="410">A0</text><text x="366" y="410">A1</text><text x="402" y="410">A2</text><text x="438" y="410" font-weight="bold" fill="#ffd9a8" font-size="13">A3</text><text x="474" y="410" font-weight="bold" fill="#b8f0cc" font-size="13">A4</text><text x="510" y="410" font-weight="bold" fill="#fff0a8" font-size="13">A5</text></g>
+  <text x="330" y="432" fill="#bfe6f0" font-size="11">ANALOG IN</text>
+  <g fill="#1d1d1d"><rect x="105" y="486" width="10" height="10"/></g>
+  <text x="110" y="478" fill="#e6d4ff" font-weight="bold" font-size="13" text-anchor="middle">D2</text>
+  <text x="130" y="458" fill="#bfe6f0" font-size="11" text-anchor="start">DIGITAL (far edge)</text>
+  <rect x="620" y="262" width="140" height="100" rx="4" fill="#2e7d32" stroke="#1b4d1e" stroke-width="2"/>
+  <rect x="650" y="274" width="104" height="44" fill="#26a69a" stroke="#1b4d1e"/>
+  <text x="702" y="302" font-size="14" font-weight="bold" fill="#0b3d3a" text-anchor="middle" font-family="monospace">ARMED</text>
+  <g fill="#c9a227"><circle cx="624" cy="282" r="3"/><circle cx="624" cy="302" r="3"/><circle cx="624" cy="322" r="3"/><circle cx="624" cy="342" r="3"/></g>
+  <g fill="#ffffff" font-size="9" font-weight="bold"><text x="632" y="285">GND</text><text x="632" y="305">VCC</text><text x="632" y="325">SDA</text><text x="632" y="345">SCL</text></g>
+  <text x="690" y="378" font-size="11" fill="#333333" text-anchor="middle" font-weight="bold">16x2 LCD + I2C backpack</text>
+  <text x="690" y="392" font-size="10" fill="#555555" text-anchor="middle">it can stand upright: only</text>
+  <text x="690" y="404" font-size="10" fill="#555555" text-anchor="middle">the four wires matter</text>
+  <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M188 387 V335 H130 V280" stroke="#2d3436"/>
+    <path d="M152 387 V345 H100 V300" stroke="#d63031"/>
+    <path d="M110 491 V522 H20 V30 H156 V44" stroke="#8e44ad"/>
+    <path d="M60 280 H46 V60 H184" stroke="#2d3436"/>
+    <path d="M296 280 V60 H324" stroke="#2d3436"/>
+    <path d="M438 387 V345 H352 V226" stroke="#e67e22"/>
+    <path d="M624 282 H440" stroke="#2d3436"/>
+    <path d="M624 302 H440" stroke="#d63031"/>
+    <path d="M624 322 H606 V352 H474 V387" stroke="#2d9d5a"/>
+    <path d="M624 342 H612 V366 H510 V387" stroke="#c9a227"/>
+  </g>
+  <g><circle cx="188" cy="387" r="4.5" fill="#2d3436"/><circle cx="130" cy="280" r="4.5" fill="#2d3436"/><circle cx="152" cy="387" r="4.5" fill="#d63031"/><circle cx="100" cy="300" r="4.5" fill="#d63031"/><circle cx="110" cy="491" r="4.5" fill="#8e44ad"/><circle cx="156" cy="44" r="4.5" fill="#8e44ad"/><circle cx="60" cy="280" r="4.5" fill="#2d3436"/><circle cx="184" cy="60" r="4.5" fill="#2d3436"/><circle cx="296" cy="280" r="4.5" fill="#2d3436"/><circle cx="324" cy="60" r="4.5" fill="#2d3436"/><circle cx="438" cy="387" r="4.5" fill="#e67e22"/><circle cx="352" cy="226" r="4.5" fill="#e67e22"/><circle cx="624" cy="282" r="4.5" fill="#2d3436"/><circle cx="440" cy="282" r="4.5" fill="#2d3436"/><circle cx="624" cy="302" r="4.5" fill="#d63031"/><circle cx="440" cy="302" r="4.5" fill="#d63031"/><circle cx="624" cy="322" r="4.5" fill="#2d9d5a"/><circle cx="474" cy="387" r="4.5" fill="#2d9d5a"/><circle cx="624" cy="342" r="4.5" fill="#c9a227"/><circle cx="510" cy="387" r="4.5" fill="#c9a227"/></g>
+  <g font-size="12" font-weight="bold">
+    <text x="182" y="352" fill="#2d3436" text-anchor="end">GND</text><text x="148" y="364" fill="#d63031" text-anchor="end">5V</text>
+    <text x="124" y="518" fill="#8e44ad">D2 to NC</text>
+    <text x="446" y="336" fill="#e67e22">A3</text>
+    <text x="540" y="344" fill="#2d9d5a">SDA to A4</text><text x="540" y="381" fill="#c9a227">SCL to A5</text>
+    <text x="500" y="296" fill="#d63031">LCD VCC</text><text x="500" y="278" fill="#2d3436">LCD GND</text>
+  </g>
+</svg>

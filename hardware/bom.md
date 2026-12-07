@@ -21,6 +21,9 @@ Fill in the kit list at `samples/01_arduino/00_blink`. A task asks you to buy a 
 
 - [x] Breadboard, jumper wires, LED (blue), resistors 1k, 10k, 220k
 - [x] Tactile push button, 4-pin (`01_arduino/01_button`)
+- [x] 16x2 character LCD with an I2C backpack, QAPASS 1602A (`01_arduino/06_estop_lcd`). Backpack address: 0x27 or 0x3F, found by the sketch
+- [x] 3-pin switch for the estop (`01_arduino/06_estop_lcd`). Identify with the meter: it must be SPDT, with a common pin and a normally-closed pin. Type: ___
+- [ ] Female-to-male jumper wires, at least 4, for the LCD backpack (`01_arduino/06_estop_lcd`)
 - [x] One capacitor, 1 to 100 uF, for the optional RC filter in `01_arduino/04_pwm`. Value: ___
 - [x] Potentiometers, 3 legs, several (`01_arduino/03_analog_pot`). In use: B50K, 50 kohm linear. To identify others, see that README. One part with two knobs on one body is for later.
 
