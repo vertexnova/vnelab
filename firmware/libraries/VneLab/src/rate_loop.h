@@ -1,12 +1,15 @@
 // RateLoop: run a loop at a fixed rate from micros(), without delay() and without drift.
 //
-//   vne::lab::RateLoop loop(50);
+//   vne::lab::RateLoop rate(50);
 //   void loop() { if (!rate.due()) return; ...one tick of work... }
 //
 // The next tick is due one period after the last one was DUE, not one period after it ran (05_fixed_rate_loop
 // calls this `next += period`). A late tick is followed by a short gap and the grid stays put, so the average rate
 // is exact. The cost is a burst of catch-up ticks after a long stall: a loop that must not run twice in a row
 // needs to resync instead.
+//
+// Call due() at least once every 35 minutes (2^31 microseconds). A tick that is overdue by more than that looks
+// like one that is not due yet, because the comparison is signed. A loop() that runs does so many times a second.
 //
 // It also keeps the numbers 05 logged: the gap between ticks, how late each tick started, and the largest gap.
 //

@@ -72,7 +72,14 @@ def _hold_run(rows: list[dict[str, float]], end: int) -> int:
     reset held with the estop closed that ends at `end`."""
 
     start = end
-    while start > 0 and rows[start - 1]["reset"] == 1 and rows[start - 1]["estop"] == 0:
+    while start > 0:
+        before = rows[start - 1]
+        # The hold runs only while the stop is latched, and a new trip restarts it: do not reach back into armed rows
+        # or past a change of the trip count.
+        if before["reset"] != 1 or before["estop"] != 0 or before["state"] != 1:
+            break
+        if before["stops"] != rows[start]["stops"]:
+            break
         start -= 1
     return start
 
@@ -108,6 +115,9 @@ def run(
         print(f"{path.name} is not a good run: {problem}", file=sys.stderr)
         return 1
 
+    if len(rows) < 2:
+        print(f"{path.name} is not a good run: it needs at least 2 lines, it has {len(rows)}", file=sys.stderr)
+        return 1
     span_ms = rows[-1]["t_ms"] - rows[0]["t_ms"]
     gaps = [later["t_ms"] - earlier["t_ms"] for earlier, later in zip(rows, rows[1:], strict=False)]
     print(
@@ -115,6 +125,8 @@ def run(
         f"tick {statistics.median(gaps):.0f} ms (largest gap {max(gaps):.0f} ms)"
     )
 
+    # The board may or may not have started its hold on a tick that shows a trip too short to see: accept either.
+    late_latch = StopLatch(hold_ms, hold_from_trip_tick=True)
     mismatches: list[str] = []
     model_state: list[bool] = []
     previous_stops = rows[0]["stops"]
@@ -122,8 +134,9 @@ def run(
         trips = int(row["stops"] - previous_stops)
         previous_stops = row["stops"]
         latched = latch.update(row["t_ms"], row["estop"] == 1, row["reset"] == 1, trips)
+        latched_late = late_latch.update(row["t_ms"], row["estop"] == 1, row["reset"] == 1, trips)
         model_state.append(latched)
-        if latched != (row["state"] == 1):
+        if (row["state"] == 1) not in (latched, latched_late):
             mismatches.append(
                 f"line {number}, t={row['t_ms']:.0f} ms: board state {row['state']:.0f}, rule says "
                 f"{int(latched)} (estop {row['estop']:.0f}, reset {row['reset']:.0f}, stops {row['stops']:.0f})"

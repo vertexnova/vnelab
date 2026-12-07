@@ -31,7 +31,8 @@ void RateLoop::resetStats() {
 bool RateLoop::due() {
     const unsigned long now_us = micros();
     // Unsigned subtraction stays correct when micros() wraps after about 71 minutes; the long cast reads
-    // "not due yet" as negative.
+    // "not due yet" as negative. That holds only while the tick is overdue by less than 2^31 us (about 35.8
+    // minutes), so due() must be called more often than that.
     if (static_cast<long>(now_us - next_us_) < 0) {
         return false;
     }

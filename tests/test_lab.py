@@ -423,11 +423,12 @@ def _estop_run(
     board_hold_ms: float = 1000.0,
     pulse_at_ms: int | None = None,
     total_ms: int = 6000,
+    hold_from_trip_tick: bool = False,
 ):
     """A 50 Hz session of the 06_estop_lcd sketch: the board's state is `StopLatch` fed the inputs, so a run with
     `board_hold_ms` other than 1000 is a board that does not follow the rule."""
 
-    latch = StopLatch(board_hold_ms)
+    latch = StopLatch(board_hold_ms, hold_from_trip_tick=hold_from_trip_tick)
     stops = 0
     times_s: list[float] = []
     rows: list[dict[str, float]] = []
@@ -465,6 +466,29 @@ def test_estop_replay_accepts_a_good_session(tmp_path: Path) -> None:
     events = (("reset", 2000, 2400), ("reset", 3000, 4100))
     pulse.write_text(format_csv(*_estop_run(events=events, pulse_at_ms=500)))
     assert module.run(pulse) == 1  # It latched and cleared, but never showed a release that did not clear.
+
+
+def test_estop_replay_measures_a_hold_from_the_trip_and_accepts_either_trip_tick(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/06_estop_lcd")
+    # Reset is already held, armed, when a trip too short to see lands at 8000 ms. The hold starts after the trip: it
+    # must not be counted back into the armed rows (that would read as a 2 s hold).
+    events = (*ESTOP_EVENTS, ("reset", 7000, 10500))
+    for hold_from_trip_tick in (False, True):  # The board may have looked at its inputs before or after the trip.
+        path = tmp_path / f"trip_{hold_from_trip_tick}.csv"
+        path.write_text(
+            format_csv(
+                *_estop_run(events, pulse_at_ms=8000, total_ms=12000, hold_from_trip_tick=hold_from_trip_tick),
+            )
+        )
+        assert module.run(path) == 0
+
+
+def test_estop_replay_rejects_a_file_with_fewer_than_two_lines(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/06_estop_lcd")
+    times_s, rows = _estop_run()
+    one = tmp_path / "one_line.csv"
+    one.write_text(format_csv(times_s[:1], rows[:1]))
+    assert module.run(one) == 1
 
 
 def test_estop_replay_rejects_boards_that_break_the_rule(tmp_path: Path) -> None:

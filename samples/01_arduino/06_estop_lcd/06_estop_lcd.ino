@@ -169,7 +169,7 @@ void loop() {
 
     // One consistent look at the inputs and the latch. The interrupt cannot run in the middle of it.
     noInterrupts();
-    const bool estop_active = estopActive();
+    bool estop_active = estopActive();
     bool latched = gLatched;
     interrupts();
 
@@ -193,7 +193,9 @@ void loop() {
             noInterrupts();
             // The estop may have been pressed again since the check above. Look once more with interrupts off:
             // a press now gives no new edge if the pin is already at its active level.
-            if (!estopActive()) {
+            if (estopActive()) {
+                estop_active = true;  // Report what the guard saw, so the log and the screen agree with the refusal.
+            } else {
                 gLatched = false;
             }
             interrupts();

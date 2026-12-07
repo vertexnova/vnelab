@@ -102,3 +102,20 @@ def test_rejects_bad_samples() -> None:
         latch.update(math.nan, estop_active=False, reset_pressed=False)
     with pytest.raises(ValueError):
         latch.update(200, estop_active=False, reset_pressed=False, trips=-1)
+
+
+def test_hold_from_trip_tick_starts_the_hold_on_a_trip_the_sample_cannot_see() -> None:
+    late = StopLatch(1000.0)
+    early = StopLatch(1000.0, hold_from_trip_tick=True)
+    assert late.update(0, False, True, trips=1) and early.update(0, False, True, trips=1)
+    assert late.update(20, False, True) and early.update(20, False, True)  # The late hold starts here.
+    assert late.update(1000, False, True)  # 980 ms of hold.
+    assert early.update(1000, False, True) is False  # The hold started at 0 ms.
+    assert late.update(1020, False, True) is False
+
+
+def test_hold_from_trip_tick_does_not_start_a_hold_with_the_estop_open_or_reset_up() -> None:
+    for estop, reset in ((True, True), (False, False)):
+        latch = StopLatch(100.0, hold_from_trip_tick=True)
+        assert latch.update(0, estop, reset, trips=1)
+        assert latch.update(1000, False, True)  # A fresh hold starts at 1000 ms, so it has not run yet.

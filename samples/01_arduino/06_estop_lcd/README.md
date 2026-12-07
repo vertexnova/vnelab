@@ -87,7 +87,7 @@ From the repo root:
 arduino-cli compile --fqbn arduino:avr:uno --warnings all --library firmware/libraries/VneLab samples/01_arduino/06_estop_lcd
 ```
 
-Expected: `Sketch uses 6926 bytes (21%) of program storage space` with 535 bytes of global variables. The compiler prints warnings from inside the `LiquidCrystal_I2C` library: none are from the sketch or from `VneLab`. The sketch calls `Wire.setWireTimeout`, which needs the `arduino:avr` core 1.8.3 or newer.
+Expected: `Sketch uses 6918 bytes (21%) of program storage space` with 535 bytes of global variables. The compiler prints warnings from inside the `LiquidCrystal_I2C` library: none are from the sketch or from `VneLab`. The sketch calls `Wire.setWireTimeout`, which needs the `arduino:avr` core 1.8.3 or newer.
 
 ## Uploading
 

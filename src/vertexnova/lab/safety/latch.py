@@ -7,6 +7,11 @@ interrupt fires: only the board shows that. The rule:
 - Releasing the estop does not clear it.
 - Clearing needs the estop released and the reset button held for `hold_ms`. The hold counts only while both are
   true, so a reset held down before the estop was released does not count.
+
+One tick is ambiguous. A trip too short to be seen in the sample (`trips > 0` with the estop reading released) may
+have landed before the board looked at its inputs for that tick, in which case the board started its reset hold on
+that tick, or after, in which case it did not. `hold_from_trip_tick` picks the first reading. A replay that cannot
+tell which happened runs both and accepts either.
 """
 
 from __future__ import annotations
@@ -18,10 +23,11 @@ class StopLatch:
     """Feed it one sample per tick: `update(now_ms, estop_active, reset_pressed, trips)`. It returns whether the
     stop is latched after that sample."""
 
-    def __init__(self, hold_ms: float = 1000.0) -> None:
+    def __init__(self, hold_ms: float = 1000.0, hold_from_trip_tick: bool = False) -> None:
         if not (math.isfinite(hold_ms) and hold_ms > 0):
             raise ValueError(f"hold_ms must be a finite number > 0, got {hold_ms}")
         self.hold_ms = hold_ms
+        self.hold_from_trip_tick = hold_from_trip_tick
         self._latched = False
         self._hold_start_ms: float | None = None
         self._last_ms: float | None = None
@@ -45,6 +51,8 @@ class StopLatch:
         if estop_active or trips > 0:
             self._latched = True
             self._hold_start_ms = None
+            if self.hold_from_trip_tick and not estop_active and reset_pressed:
+                self._hold_start_ms = now_ms  # The trip landed before the board looked: its hold began here.
             return True
         if not self._latched:
             return False
