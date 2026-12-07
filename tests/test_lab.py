@@ -378,6 +378,21 @@ def test_fixed_rate_loop_replay_rejects_runs_that_contradict_the_model(tmp_path:
     assert module.run(non_ascii) == 1
 
 
+def test_fixed_rate_loop_replay_judges_every_pass_and_rejects_a_stretch_with_no_host_time(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/05_fixed_rate_loop")
+    noisy_times, noisy_rows = _loop_run(modes=(2, 3), mode3_wobble_us=3000.0)
+    good_times, good_rows = _loop_run(modes=(2, 3))
+    shifted = [t + noisy_times[-1] + 0.02 for t in good_times]
+    both = tmp_path / "both.csv"
+    both.write_text(format_csv(noisy_times + shifted, noisy_rows + good_rows))
+    assert module.run(both) == 1  # The later good pass must not hide the first noisy one.
+    flat = tmp_path / "flat.csv"
+    times_s, rows = _loop_run()
+    times_s[250:500] = [times_s[250]] * 250  # The host clock stands still for the whole second stretch.
+    flat.write_text(format_csv(times_s, rows))
+    assert module.run(flat) == 1
+
+
 def test_fixed_rate_loop_replay_reports_usage_errors_with_exit_2(tmp_path: Path) -> None:
     module = _load_sample("01_arduino/05_fixed_rate_loop")
     good = tmp_path / "good.csv"

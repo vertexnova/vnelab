@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import sys
 
 import pytest
 
@@ -36,6 +37,15 @@ def test_percentile_interpolates_and_keeps_the_ends() -> None:
     assert percentile([0, 10], 0.25) == pytest.approx(2.5)
     assert percentile([7], 0.9) == 7
     assert percentile([5, 1, 3], 0.5) == 3  # Input order does not matter.
+
+
+def test_percentile_stays_finite_for_extreme_values() -> None:
+    big = sys.float_info.max
+    assert percentile([-big, big], 0.0) == -big
+    assert percentile([-big, big], 1.0) == big
+    assert percentile([-big, big], 0.5) == 0.0
+    assert math.isfinite(percentile([-big, big], 0.25))
+    assert percentile([big, big, big], 0.3) == pytest.approx(big)
 
 
 @pytest.mark.parametrize("fraction", [-0.1, 1.1, math.nan])

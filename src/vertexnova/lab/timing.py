@@ -64,10 +64,16 @@ def percentile(values: Sequence[float], fraction: float) -> float:
     if not 0 <= fraction <= 1:
         raise ValueError(f"fraction must be within 0 to 1, got {fraction}")
     ordered = sorted(values)
+    if fraction == 0:
+        return ordered[0]
+    if fraction == 1:
+        return ordered[-1]
     position = fraction * (len(ordered) - 1)
     low = math.floor(position)
     high = math.ceil(position)
-    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+    weight = position - low
+    # A weighted sum, not low + (high - low) * weight: the difference of two finite values can overflow.
+    return ordered[low] * (1 - weight) + ordered[high] * weight
 
 
 def interval_stats(gaps_us: Sequence[float], period_us: float) -> IntervalStats:

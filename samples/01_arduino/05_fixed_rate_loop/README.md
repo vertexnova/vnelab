@@ -17,13 +17,19 @@ An Arduino Uno runs the same fake control step at 50 Hz under four different sch
 
 ## Circuit and Output
 
+![Schematic](../00_blink/images/00_blink_schematic.svg)
+*Figure 1: The circuit, unchanged from 00_blink: `A2` through the LED and the 1k resistor to `GND`.*
+
+![The circuit running](../00_blink/images/00_blink_led.jpeg)
+*Figure 2: The assembled circuit, photographed for 00_blink. The breadboard LED is lit. A still photo catches one instant: it cannot show the blink rate, which the table and plots below measure.*
+
 ![The four schedulers on a time axis](images/05_fixed_rate_loop_timeline.svg)
-*Figure 1: Three of the four schedulers on a time axis. `next += period` is drawn once: `millis()` and `micros()` differ only in how finely they count. One tick runs 30 ms, longer than the 20 ms period. `delay()` never gets back on the grid, `last = now` stays 10 ms behind it, and `next += period` follows the late tick with one 10 ms later and is back on the grid.*
+*Figure 3: Three of the four schedulers on a time axis. `next += period` is drawn once: `millis()` and `micros()` differ only in how finely they count. One tick runs 30 ms, longer than the 20 ms period. `delay()` never gets back on the grid, `last = now` stays 10 ms behind it, and `next += period` follows the late tick with one 10 ms later and is back on the grid.*
 
 ![One logged run](images/05_fixed_rate_loop_run.png)
-*Figure 2: One 22 s run on the bench, from [`data/run.csv`](data/run.csv): the four modes in turn, with the `delay()` mode at both ends. `dt_us` is the gap between ticks, `err_us` is the distance from the ideal grid, `work_us` shows the long tick every 20th tick. The `delay()` error grows to 1.2 s in under 5 s. `last = now` climbs more slowly, and the other two stay at zero. The first stretch starts about half a second into its mode: the logger opens the port after the Uno resets.*
+*Figure 4: One 22 s run on the bench, from [`data/run.csv`](data/run.csv): the four modes in turn, with the `delay()` mode at both ends. `dt_us` is the gap between ticks, `err_us` is the distance from the ideal grid, `work_us` shows the long tick every 20th tick. The `delay()` error grows to 1.2 s in under 5 s. `last = now` climbs more slowly, and the other two stay at zero. The first stretch starts about half a second into its mode: the logger opens the port after the Uno resets.*
 
-The circuit is the one from [00_blink](../00_blink/README.md#wiring): the lamp on `A2` through the 1k resistor to `GND`. See its schematic ([`00_blink_schematic.svg`](../00_blink/images/00_blink_schematic.svg)) and its wiring figure ([`00_blink_wiring.svg`](../00_blink/images/00_blink_wiring.svg)).
+The circuit is the one from [00_blink](../00_blink/README.md#wiring). Its wiring figure is [`00_blink_wiring.svg`](../00_blink/images/00_blink_wiring.svg).
 
 ## Hardware
 

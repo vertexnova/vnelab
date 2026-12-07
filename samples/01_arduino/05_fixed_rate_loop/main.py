@@ -23,6 +23,7 @@ from vertexnova.lab.timing import (
     interval_stats,
     percentile,
     period_us_from_rate_hz,
+    rate_hz_from_period_us,
 )
 
 DEFAULT_CSV = Path(__file__).resolve().parent / "data" / "run.csv"
@@ -71,11 +72,20 @@ class Summary:
     drift_us: float
     worst_error_us: float
     work_us: float
+    board_rate_hz: float  # From the gaps between the kept ticks: the same intervals the host counts.
     host_rate_hz: float
     host_jitter_us: float
 
 
+def _host_span_s(stretch: Stretch, times_s: list[float]) -> float:
+    """Host time from the first kept line of a stretch to its last."""
+
+    return times_s[stretch.stop - 1] - times_s[stretch.start + SKIP_LINES]
+
+
 def _summarise(stretch: Stretch, times_s: list[float], rows: list[dict[str, float]], period_us: float) -> Summary:
+    """The caller has checked that the stretch has more than SKIP_LINES lines and that its host span is positive."""
+
     kept = range(stretch.start + SKIP_LINES, stretch.stop)
     gaps = [rows[i]["dt_us"] for i in kept]
     errors = [rows[i]["err_us"] for i in kept]
@@ -87,7 +97,8 @@ def _summarise(stretch: Stretch, times_s: list[float], rows: list[dict[str, floa
         drift_us=drift_us_per_tick(errors),
         worst_error_us=max(abs(e) for e in errors),
         work_us=statistics.fmean(rows[i]["work_us"] for i in kept),
-        host_rate_hz=(len(gaps) - 1) / (times_s[stretch.stop - 1] - times_s[stretch.start + SKIP_LINES]),
+        board_rate_hz=rate_hz_from_period_us(statistics.fmean(gaps[1:])),
+        host_rate_hz=(len(gaps) - 1) / _host_span_s(stretch, times_s),
         host_jitter_us=percentile([abs(gap - period_us) for gap in host_gaps_us], 0.90),
     )
 
@@ -103,18 +114,43 @@ def _plot(times_s: list[float], rows: list[dict[str, float]], save: Path | None,
     return 0
 
 
+def _cycles(summaries: list[Summary]) -> list[list[Summary]]:
+    """The stretches split into passes through the modes: a new pass starts when the mode does not go up."""
+
+    cycles: list[list[Summary]] = []
+    for item in summaries:
+        if cycles and cycles[-1][-1].mode < item.mode:
+            cycles[-1].append(item)
+        else:
+            cycles.append([item])
+    return cycles
+
+
+def _check_cycle(cycle: list[Summary], where: str) -> list[str]:
+    """The comparisons between modes that ran in one pass."""
+
+    problems: list[str] = []
+    by_mode = {item.mode: item for item in cycle}
+    if 1 in by_mode and any(mode in by_mode for mode in (2, 3)):
+        best = min(by_mode[mode].drift_us for mode in (2, 3) if mode in by_mode)
+        if by_mode[1].drift_us < best + DRIFT_LATE_US:
+            problems.append(
+                f"{MODE_NAMES[1]}{where}: drifts {by_mode[1].drift_us:+.0f} us per tick, it should lose time"
+            )
+    if 2 in by_mode and 3 in by_mode and by_mode[3].stats.jitter_us >= by_mode[2].stats.jitter_us:
+        problems.append(f"micros() is not steadier than millis(){where}: check the clock the sketch schedules from")
+    return problems
+
+
 def _check(summaries: list[Summary], period_us: float) -> list[str]:
     """What the run says that the model does not allow. An empty list is a good run."""
 
     problems: list[str] = []
-    drift_by_mode: dict[int, float] = {}
-    jitter_by_mode: dict[int, float] = {}
     for item in summaries:
         name = MODE_NAMES[item.mode]
         stats = item.stats
-        board_rate_hz = stats.rate_hz
-        if abs(item.host_rate_hz - board_rate_hz) > HOST_RATE_TOLERANCE * board_rate_hz:
-            problems.append(f"{name}: the host saw {item.host_rate_hz:.1f} Hz, the board {board_rate_hz:.1f} Hz")
+        if abs(item.host_rate_hz - item.board_rate_hz) > HOST_RATE_TOLERANCE * item.board_rate_hz:
+            problems.append(f"{name}: the host saw {item.host_rate_hz:.1f} Hz, the board {item.board_rate_hz:.1f} Hz")
         if item.mode == 0:
             floor_us = period_us + item.work_us
             if not floor_us * (1 - RATE_TOLERANCE) <= stats.mean_us <= floor_us + DELAY_EXTRA_TOLERANCE * period_us:
@@ -127,14 +163,9 @@ def _check(summaries: list[Summary], period_us: float) -> list[str]:
                 problems.append(f"{name}: mean gap {stats.mean_us:.0f} us is not the period {period_us:.0f} us")
             if abs(item.drift_us) > DRIFT_TOLERANCE_US:
                 problems.append(f"{name}: drifts {item.drift_us:+.0f} us per tick, it should keep its grid")
-        drift_by_mode[item.mode] = item.drift_us
-        jitter_by_mode[item.mode] = stats.jitter_us
-    if 1 in drift_by_mode and any(mode in drift_by_mode for mode in (2, 3)):
-        best = min(drift_by_mode[mode] for mode in (2, 3) if mode in drift_by_mode)
-        if drift_by_mode[1] < best + DRIFT_LATE_US:
-            problems.append(f"{MODE_NAMES[1]}: drifts {drift_by_mode[1]:+.0f} us per tick, it should lose time")
-    if 2 in jitter_by_mode and 3 in jitter_by_mode and jitter_by_mode[3] >= jitter_by_mode[2]:
-        problems.append("micros() is not steadier than millis(): check the clock the sketch schedules from")
+    cycles = _cycles(summaries)
+    for number, cycle in enumerate(cycles, start=1):
+        problems.extend(_check_cycle(cycle, f" (pass {number})" if len(cycles) > 1 else ""))
     return problems
 
 
@@ -176,11 +207,16 @@ def run(
         print(f"{path.name} is not a good run: mode must be one of {sorted(MODE_NAMES)}", file=sys.stderr)
         return 1
 
-    summaries = [
-        _summarise(stretch, times_s, rows, period_us)
-        for stretch in _stretches(rows)
-        if stretch.stop - stretch.start - SKIP_LINES >= MIN_LINES
-    ]
+    long_enough = [stretch for stretch in _stretches(rows) if stretch.stop - stretch.start - SKIP_LINES >= MIN_LINES]
+    for stretch in long_enough:
+        if _host_span_s(stretch, times_s) <= 0:
+            print(
+                f"{path.name} is not a good run: the host times do not advance in the {MODE_NAMES[stretch.mode]} "
+                f"stretch at line {stretch.start + 1}",
+                file=sys.stderr,
+            )
+            return 1
+    summaries = [_summarise(stretch, times_s, rows, period_us) for stretch in long_enough]
     if len({item.mode for item in summaries}) < 2:
         print("fewer than 2 schedulers ran long enough to compare: record at least 12 s")
         return 1
