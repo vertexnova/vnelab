@@ -24,7 +24,7 @@ An Arduino Uno latches a stop from an interrupt on `D2`, shows `ARMED` or `STOP`
 *Figure 2: The assembled circuit, armed. The LCD, standing upright on the right, shows `ARMED` on its first line and `ESTOP OK` on its second. A still photo catches one screen: it cannot show the lamp blink or the stop.*
 
 ![One logged session](images/06_estop_lcd_run.png)
-*Figure 3: One 75 s session on the bench, from [`data/run.csv`](data/run.csv). `state` is 1 while stopped, `estop` is 1 while the contact is open, `reset` is 1 while reset is held, and `stops` counts the interrupt's trips. `state` stays at 1 after `estop` drops back to 0, until a reset has been held long enough. The session ends in `STOP`: the last trip was not cleared. `lcd_us` is the time of the last redraw and moves by tens of microseconds around 51.5 ms.*
+*Figure 3: One 75 s session on the bench, from [`data/run.csv`](data/run.csv). `state` is 1 while stopped, `estop` is 1 while the contact is open, `reset` is 1 while reset is held, and `stops` counts how many times the stop has latched, one for each change from armed into `STOP`. `state` stays at 1 after `estop` drops back to 0, until a reset has been held long enough. The session ends in `STOP`: the last trip was not cleared. `lcd_us` is the time of the last redraw and moves by tens of microseconds around 51.5 ms.*
 
 ## Hardware
 

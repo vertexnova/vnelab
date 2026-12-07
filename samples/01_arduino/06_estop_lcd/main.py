@@ -1,15 +1,16 @@
 """01_arduino/06_estop_lcd: replay a logged estop session and check every line against the stop rule, no hardware.
 
 Reads data/run.csv (recorded from the Uno with `vnelab-log`). Each line holds the inputs the sketch saw on one 20 ms
-tick (`estop`, `reset`, the interrupt's trip count `stops`) and the state it reported. `StopLatch` is fed the same
-inputs and must give the same state on every line: a trip latches, releasing does not clear, and only the estop
-closed plus reset held for the full time does. It also checks that the session tried each case, and prints each
-transition. `--save` writes the plot. It checks a recording. It does not talk to a board.
+tick (`estop`, `reset`, and `stops`, how many times the stop has latched) and the state it reported. `StopLatch` is
+fed the same inputs and must give the same state on every line: a trip latches, releasing does not clear, and only
+the estop closed plus reset held for the full time does. It also checks that the session tried each case, and prints
+each transition. `--save` writes the plot. It checks a recording. It does not talk to a board.
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
 import statistics
 import sys
 from pathlib import Path
@@ -125,22 +126,36 @@ def run(
         f"tick {statistics.median(gaps):.0f} ms (largest gap {max(gaps):.0f} ms)"
     )
 
-    # The board may or may not have started its hold on a tick that shows a trip too short to see: accept either.
-    late_latch = StopLatch(hold_ms, hold_from_trip_tick=True)
+    # A trip too short to see in the sample may have landed before or after the board looked at its inputs, so the
+    # board may or may not have started its hold on that tick. Keep every history that is still possible: a fresh
+    # choice at each such trip, and a history that a line contradicts is dropped for good.
+    candidates = [latch]
     mismatches: list[str] = []
-    model_state: list[bool] = []
     previous_stops = rows[0]["stops"]
     for number, row in enumerate(rows, start=2):
         trips = int(row["stops"] - previous_stops)
         previous_stops = row["stops"]
-        latched = latch.update(row["t_ms"], row["estop"] == 1, row["reset"] == 1, trips)
-        latched_late = late_latch.update(row["t_ms"], row["estop"] == 1, row["reset"] == 1, trips)
-        model_state.append(latched)
-        if (row["state"] == 1) not in (latched, latched_late):
+        estop_open, reset_held = row["estop"] == 1, row["reset"] == 1
+        updated: list[StopLatch] = []
+        for model in candidates:
+            if trips > 0 and not estop_open and reset_held:
+                other = copy.copy(model)
+                other.hold_from_trip_tick = True
+                other.update(row["t_ms"], estop_open, reset_held, trips)
+                other.hold_from_trip_tick = False
+                updated.append(other)
+            model.update(row["t_ms"], estop_open, reset_held, trips)
+            updated.append(model)
+        agreeing = [model for model in updated if model.latched == (row["state"] == 1)]
+        if not agreeing:
             mismatches.append(
                 f"line {number}, t={row['t_ms']:.0f} ms: board state {row['state']:.0f}, rule says "
-                f"{int(latched)} (estop {row['estop']:.0f}, reset {row['reset']:.0f}, stops {row['stops']:.0f})"
+                f"{int(updated[-1].latched)} (estop {row['estop']:.0f}, reset {row['reset']:.0f}, "
+                f"stops {row['stops']:.0f})"
             )
+            agreeing = updated  # Keep going from the rule's own histories, so each later line is judged on its own.
+        unique = {(model.latched, model.hold_start_ms): model for model in agreeing}
+        candidates = list(unique.values())
 
     # Transitions, and what each case of the session looked like.
     print("transitions:")

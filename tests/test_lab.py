@@ -483,6 +483,21 @@ def test_estop_replay_measures_a_hold_from_the_trip_and_accepts_either_trip_tick
         assert module.run(path) == 0
 
 
+def test_estop_replay_does_not_mix_the_two_trip_tick_readings(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/06_estop_lcd")
+    # An unseen trip at 8000 ms with reset held until 9010 ms. Read one way the stop clears at 9000 ms, the other way
+    # it never clears. A board that is STOP at 9000 ms and ARMED at 9020 ms matches neither reading on its own, only a
+    # mix of them, and reset was already up at 9020 ms.
+    events = (*ESTOP_EVENTS, ("reset", 7000, 9010))
+    times_s, rows = _estop_run(events, pulse_at_ms=8000, total_ms=12000)
+    for row in rows:
+        if row["t_ms"] >= 9020:
+            row["state"] = 0.0
+    mixed = tmp_path / "mixed.csv"
+    mixed.write_text(format_csv(times_s, rows))
+    assert module.run(mixed) == 1
+
+
 def test_estop_replay_rejects_a_file_with_fewer_than_two_lines(tmp_path: Path) -> None:
     module = _load_sample("01_arduino/06_estop_lcd")
     times_s, rows = _estop_run()

@@ -36,6 +36,12 @@ class StopLatch:
     def latched(self) -> bool:
         return self._latched
 
+    @property
+    def hold_start_ms(self) -> float | None:
+        """When the running reset hold began, or None while there is none."""
+
+        return self._hold_start_ms
+
     def update(self, now_ms: float, estop_active: bool, reset_pressed: bool, trips: int = 0) -> bool:
         """`trips` is how many times the board latched since the previous sample: a press shorter than one sample
         shows up there and nowhere else."""
