@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" width="720" height="480" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>06_estop_lcd schematic: a normally-closed estop on D2 and a reset button on A3, both with the internal pull-up, and an I2C LCD on A4 and A5</title>
+  <rect width="720" height="480" fill="#ffffff"/>
+  <rect x="20" y="30" width="250" height="380" rx="8" fill="#f2f8fb" stroke="#7fa7b5" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="32" y="50" fill="#555555" font-size="12">inside the Uno</text>
+  <text x="38" y="72" font-size="12" fill="#d63031" font-weight="bold">5 V</text>
+  <g fill="none" stroke="#222222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="50" y1="80" x2="50" y2="190"/>
+    <line x1="50" y1="100" x2="90" y2="100"/><rect x="90" y="92" width="44" height="16" fill="#ffffff"/><line x1="134" y1="100" x2="270" y2="100"/>
+    <line x1="50" y1="190" x2="90" y2="190"/><rect x="90" y="182" width="44" height="16" fill="#ffffff"/><line x1="134" y1="190" x2="270" y2="190"/>
+  </g>
+  <text x="112" y="86" font-size="11" fill="#555555" text-anchor="middle">pull-up</text>
+  <text x="112" y="176" font-size="11" fill="#555555" text-anchor="middle">pull-up</text>
+  <text x="150" y="128" font-size="12" fill="#8e44ad" font-weight="bold">interrupt 0: latches the stop</text>
+  <circle cx="270" cy="100" r="5.5" fill="#8e44ad"/><circle cx="270" cy="190" r="5.5" fill="#e67e22"/>
+  <text x="278" y="88" font-weight="bold">D2</text><text x="278" y="178" font-weight="bold">A3</text>
+  <g fill="none" stroke="#222222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="270" y1="100" x2="330" y2="100"/><line x1="410" y1="100" x2="470" y2="100"/><line x1="470" y1="100" x2="470" y2="130"/>
+    <line x1="450" y1="130" x2="490" y2="130"/><line x1="458" y1="137" x2="482" y2="137"/><line x1="465" y1="144" x2="475" y2="144"/>
+    <line x1="330" y1="100" x2="410" y2="100" stroke-width="4"/>
+    <line x1="270" y1="190" x2="330" y2="190"/><line x1="410" y1="190" x2="470" y2="190"/><line x1="470" y1="190" x2="470" y2="220"/>
+    <line x1="450" y1="220" x2="490" y2="220"/><line x1="458" y1="227" x2="482" y2="227"/><line x1="465" y1="234" x2="475" y2="234"/>
+    <line x1="330" y1="190" x2="408" y2="166"/>
+  </g>
+  <circle cx="330" cy="100" r="5" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+  <circle cx="410" cy="100" r="5" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+  <circle cx="330" cy="190" r="5" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+  <circle cx="410" cy="190" r="5" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+  <text x="330" y="82" font-size="12" text-anchor="middle" font-weight="bold">NC</text><text x="410" y="82" font-size="12" text-anchor="middle" font-weight="bold">COM</text>
+  <text x="370" y="124" font-size="13" font-weight="bold" text-anchor="middle">estop (NC)</text>
+  <text x="370" y="214" font-size="13" font-weight="bold" text-anchor="middle">reset button</text>
+  <text x="510" y="96" font-size="12" fill="#333333">closed: D2 LOW, armed</text>
+  <text x="510" y="112" font-size="12" fill="#333333">open or broken: D2 HIGH,</text>
+  <text x="510" y="128" font-size="12" fill="#b03030" font-weight="bold">STOP</text>
+  <text x="510" y="190" font-size="12" fill="#333333">held: A3 LOW</text>
+  <g fill="none" stroke="#222222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="270" y1="282" x2="330" y2="282"/>
+    <line x1="270" y1="312" x2="330" y2="312"/>
+    <line x1="270" y1="342" x2="330" y2="342"/>
+    <line x1="270" y1="372" x2="330" y2="372"/>
+  </g>
+  <rect x="330" y="262" width="200" height="130" fill="#e8f5e9" stroke="#222222" stroke-width="2.5"/>
+  <text x="450" y="296" font-weight="bold" text-anchor="middle">16x2 LCD</text>
+  <text x="450" y="314" font-size="12" text-anchor="middle">I2C backpack</text>
+  <text x="450" y="332" font-size="11" fill="#555555" text-anchor="middle">address 0x27 or 0x3F</text>
+  <text x="338" y="286" font-size="11" fill="#d63031" font-weight="bold">VCC</text>
+  <text x="338" y="316" font-size="11" fill="#2d9d5a" font-weight="bold">SDA</text>
+  <text x="338" y="346" font-size="11" fill="#c9a227" font-weight="bold">SCL</text>
+  <text x="338" y="376" font-size="11" fill="#222222" font-weight="bold">GND</text>
+  <circle cx="270" cy="282" r="5.5" fill="#d63031"/>
+  <circle cx="270" cy="312" r="5.5" fill="#2d9d5a"/>
+  <circle cx="270" cy="342" r="5.5" fill="#c9a227"/>
+  <circle cx="270" cy="372" r="5.5" fill="#222222"/>
+  <text x="278" y="270" font-weight="bold">5V</text>
+  <text x="278" y="300" font-weight="bold">A4</text>
+  <text x="278" y="330" font-weight="bold">A5</text>
+  <text x="278" y="360" font-weight="bold">GND</text>
+  <text x="30" y="436" fill="#222222">The estop is wired so that losing the wire is a stop. A normally-open button would not be.</text>
+  <text x="30" y="456" fill="#555555" font-size="12">The A2 lamp from 00 is unchanged and not drawn. I2C: two wires on A4 and A5. The backpack has its own pull-ups.</text>
+  <text x="30" y="472" fill="#555555" font-size="12">Never connect D2 or A3 to 5V, and never make them outputs.</text>
+</svg>

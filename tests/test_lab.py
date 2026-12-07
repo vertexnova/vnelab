@@ -20,6 +20,7 @@ from vertexnova.lab.policies.act import GoalPolicy, train_argv
 from vertexnova.lab.pwm import duty_from_value, pwm_frequency_hz
 from vertexnova.lab.robots.serial_joint import format_joint_command
 from vertexnova.lab.robots.sim import SimRobot
+from vertexnova.lab.safety import StopLatch
 from vertexnova.lab.safety.limits import clamp_action
 from vertexnova.lab.sensors.cube_detector import detect_red
 from vertexnova.lab.tasks.spec import Task, load_task
@@ -127,6 +128,7 @@ SAMPLES = [
     "01_arduino/03_analog_pot",
     "01_arduino/04_pwm",
     "01_arduino/05_fixed_rate_loop",
+    "01_arduino/06_estop_lcd",
     "01_arduino/07_servo",
     "04_perception/02_color_segmentation",
     "05_follower/03_diagnostics",
@@ -406,6 +408,157 @@ def test_fixed_rate_loop_replay_reports_usage_errors_with_exit_2(tmp_path: Path)
     assert module.run(tmp_path / "missing.csv") == 2
     assert module.run(good, rate_hz=0.0) == 2
     assert module.run(good, rate_hz=float("nan")) == 2
+
+
+ESTOP_EVENTS = (
+    ("estop", 500, 1500),  # Pressed, then released: the stop stays.
+    ("reset", 600, 700),  # Reset with the estop open: no effect.
+    ("reset", 2000, 2400),  # Held 400 ms with the estop closed: too short.
+    ("reset", 3000, 4100),  # Held more than 1 s: clears.
+)
+
+
+def _estop_run(
+    events: tuple[tuple[str, int, int], ...] = ESTOP_EVENTS,
+    board_hold_ms: float = 1000.0,
+    pulse_at_ms: int | None = None,
+    total_ms: int = 6000,
+    hold_from_trip_tick: bool = False,
+):
+    """A 50 Hz session of the 06_estop_lcd sketch: the board's state is `StopLatch` fed the inputs, so a run with
+    `board_hold_ms` other than 1000 is a board that does not follow the rule."""
+
+    latch = StopLatch(board_hold_ms, hold_from_trip_tick=hold_from_trip_tick)
+    stops = 0
+    times_s: list[float] = []
+    rows: list[dict[str, float]] = []
+    for tick in range(total_ms // 20):
+        now_ms = tick * 20
+        estop = any(kind == "estop" and start <= now_ms < stop for kind, start, stop in events)
+        reset = any(kind == "reset" and start <= now_ms < stop for kind, start, stop in events)
+        trips = 1 if pulse_at_ms == now_ms else 0
+        was_latched = latch.latched
+        state = latch.update(now_ms, estop, reset, trips)
+        if state and not was_latched:
+            stops += 1
+        times_s.append(tick * 0.02)
+        rows.append(
+            {
+                "t_ms": float(now_ms),
+                "state": float(state),
+                "estop": float(estop),
+                "reset": float(reset),
+                "stops": float(stops),
+                "lcd_us": 31200.0,
+                "lcd_addr": 39.0,
+            }
+        )
+    return times_s, rows
+
+
+def test_estop_replay_accepts_a_good_session(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/06_estop_lcd")
+    good = tmp_path / "good.csv"
+    good.write_text(format_csv(*_estop_run()))
+    assert module.run(good) == 0
+    assert module.run(good, hold_ms=1000.0) == 0
+    pulse = tmp_path / "pulse.csv"  # A trip shorter than a sample is seen only through the stops count.
+    events = (("reset", 2000, 2400), ("reset", 3000, 4100))
+    pulse.write_text(format_csv(*_estop_run(events=events, pulse_at_ms=500)))
+    assert module.run(pulse) == 1  # It latched and cleared, but never showed a release that did not clear.
+
+
+def test_estop_replay_measures_a_hold_from_the_trip_and_accepts_either_trip_tick(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/06_estop_lcd")
+    # Reset is already held, armed, when a trip too short to see lands at 8000 ms. The hold starts after the trip: it
+    # must not be counted back into the armed rows (that would read as a 2 s hold).
+    events = (*ESTOP_EVENTS, ("reset", 7000, 10500))
+    for hold_from_trip_tick in (False, True):  # The board may have looked at its inputs before or after the trip.
+        path = tmp_path / f"trip_{hold_from_trip_tick}.csv"
+        path.write_text(
+            format_csv(
+                *_estop_run(events, pulse_at_ms=8000, total_ms=12000, hold_from_trip_tick=hold_from_trip_tick),
+            )
+        )
+        assert module.run(path) == 0
+
+
+def test_estop_replay_does_not_mix_the_two_trip_tick_readings(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/06_estop_lcd")
+    # An unseen trip at 8000 ms with reset held until 9010 ms. Read one way the stop clears at 9000 ms, the other way
+    # it never clears. A board that is STOP at 9000 ms and ARMED at 9020 ms matches neither reading on its own, only a
+    # mix of them, and reset was already up at 9020 ms.
+    events = (*ESTOP_EVENTS, ("reset", 7000, 9010))
+    times_s, rows = _estop_run(events, pulse_at_ms=8000, total_ms=12000)
+    for row in rows:
+        if row["t_ms"] >= 9020:
+            row["state"] = 0.0
+    mixed = tmp_path / "mixed.csv"
+    mixed.write_text(format_csv(times_s, rows))
+    assert module.run(mixed) == 1
+
+
+def test_estop_replay_rejects_a_file_with_fewer_than_two_lines(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/06_estop_lcd")
+    times_s, rows = _estop_run()
+    one = tmp_path / "one_line.csv"
+    one.write_text(format_csv(times_s[:1], rows[:1]))
+    assert module.run(one) == 1
+
+
+def test_estop_replay_rejects_boards_that_break_the_rule(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/06_estop_lcd")
+
+    def write(name: str, times_s: list[float], rows: list[dict[str, float]]) -> Path:
+        path = tmp_path / name
+        path.write_text(format_csv(times_s, rows))
+        return path
+
+    assert module.run(write("short_hold.csv", *_estop_run(board_hold_ms=300.0))) == 1  # Clears a 400 ms hold.
+    assert module.run(write("long_hold.csv", *_estop_run(board_hold_ms=2000.0))) == 1  # Never clears at 1 s.
+    assert module.run(write("good.csv", *_estop_run()), hold_ms=500.0) == 1  # The rule at 500 ms clears sooner.
+    times_s, rows = _estop_run()
+    rows[30]["state"] = 0.0  # One line where the latch is not there.
+    assert module.run(write("one_bad_line.csv", times_s, rows)) == 1
+    only_estop = (("estop", 500, 1500),)
+    assert module.run(write("never_cleared.csv", *_estop_run(events=only_estop))) == 1
+    no_short = (("estop", 500, 1500), ("reset", 3000, 4100))
+    assert module.run(write("no_short_reset.csv", *_estop_run(events=no_short))) == 1
+    assert module.run(write("no_trip.csv", *_estop_run(events=()))) == 1
+
+
+def test_estop_replay_rejects_bad_files(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/06_estop_lcd")
+
+    def write(name: str, times_s: list[float], rows: list[dict[str, float]]) -> Path:
+        path = tmp_path / name
+        path.write_text(format_csv(times_s, rows))
+        return path
+
+    times_s, rows = _estop_run()
+    assert module.run(write("no_stops.csv", times_s, [{k: v for k, v in r.items() if k != "stops"} for r in rows])) == 1
+    bad_state = [dict(r) for r in rows]
+    bad_state[4]["state"] = 2.0
+    assert module.run(write("bad_state.csv", times_s, bad_state)) == 1
+    backwards = [dict(r) for r in rows]
+    backwards[10]["t_ms"] = backwards[9]["t_ms"]
+    assert module.run(write("time_stalls.csv", times_s, backwards)) == 1
+    falling = [dict(r) for r in rows]
+    for later in falling[40:]:
+        later["stops"] = 0.0  # The trip count cannot go down.
+    assert module.run(write("stops_fall.csv", times_s, falling)) == 1
+    non_ascii = tmp_path / "non_ascii.csv"
+    non_ascii.write_bytes(b"host_s,t_ms\n0,\xff\n1,2\n")
+    assert module.run(non_ascii) == 1
+
+
+def test_estop_replay_reports_usage_errors_with_exit_2(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/06_estop_lcd")
+    good = tmp_path / "good.csv"
+    good.write_text(format_csv(*_estop_run()))
+    assert module.run(tmp_path / "missing.csv") == 2
+    assert module.run(good, hold_ms=0.0) == 2
+    assert module.run(good, hold_ms=float("nan")) == 2
 
 
 def test_serial_logger_exits_1_when_a_label_cannot_be_written(
