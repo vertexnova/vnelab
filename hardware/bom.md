@@ -20,6 +20,9 @@ Fill in the kit list at `samples/01_arduino/00_blink`. A task asks you to buy a 
 ## Breadboard parts
 
 - [x] Breadboard, jumper wires, LED (blue), resistors 1k, 10k, 220k
+- [ ] A second 10k resistor, for the supply divider of `01_arduino/07_servo`
+- [ ] SG90 servo (`01_arduino/07_servo`)
+- [ ] A second breadboard, and a 5 V breadboard power module if there is no bench supply for the servo
 - [x] Tactile push button, 4-pin (`01_arduino/01_button`)
 - [x] 16x2 character LCD with an I2C backpack, QAPASS 1602A (`01_arduino/06_estop_lcd`). Backpack address: 0x27 or 0x3F, found by the sketch
 - [x] 3-pin switch for the estop (`01_arduino/06_estop_lcd`). Identify with the meter: it must be SPDT, with a common pin and a normally-closed pin. Type: ___

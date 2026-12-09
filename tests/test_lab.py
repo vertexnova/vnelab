@@ -23,6 +23,7 @@ from vertexnova.lab.robots.sim import SimRobot
 from vertexnova.lab.safety import StopLatch
 from vertexnova.lab.safety.limits import clamp_action
 from vertexnova.lab.sensors.cube_detector import detect_red
+from vertexnova.lab.servo import slew_us, target_us_from_counts
 from vertexnova.lab.tasks.spec import Task, load_task
 from vertexnova.lab.telemetry import format_csv
 
@@ -559,6 +560,160 @@ def test_estop_replay_reports_usage_errors_with_exit_2(tmp_path: Path) -> None:
     assert module.run(tmp_path / "missing.csv") == 2
     assert module.run(good, hold_ms=0.0) == 2
     assert module.run(good, hold_ms=float("nan")) == 2
+
+
+def _servo_run(
+    estop: tuple[int, int] = (1500, 2500),
+    reset: tuple[tuple[int, int], ...] = ((3000, 4200),),
+    knob: tuple[tuple[int, int], ...] = ((0, 200), (1000, 900), (2800, 1000), (5000, 300)),
+    total_ms: int = 7000,
+    max_step_us: int = 36,
+):
+    """A 50 Hz session of the 07_servo sketch. `knob` is (from_ms, counts) steps. The estop opens once, while the
+    servo is still moving toward the knob."""
+
+    latch = StopLatch()
+    stops = edges = 0
+    command = target_us_from_counts(knob[0][1])
+    times_s: list[float] = []
+    rows: list[dict[str, float]] = []
+    was_open = False
+    for tick in range(total_ms // 20):
+        now_ms = tick * 20
+        pot = [counts for start, counts in knob if start <= now_ms][-1]
+        is_open = estop[0] <= now_ms < estop[1]
+        held = any(start <= now_ms < stop for start, stop in reset)
+        trips = 1 if is_open and not was_open else 0
+        was_open = is_open
+        edges += trips
+        was_latched = latch.latched
+        state = latch.update(now_ms, is_open, held, trips)
+        stops += state and not was_latched
+        if not state:
+            command = slew_us(command, target_us_from_counts(pot), max_step_us)
+        moving = bool(rows) and rows[-1]["us"] != command
+        times_s.append(tick * 0.02)
+        rows.append(
+            {
+                "t": float(now_ms),
+                "st": float(state),
+                "es": float(is_open),
+                "rs": float(held),
+                "n": float(stops),
+                "ed": float(edges),
+                "pot": float(pot),
+                "us": float(command),
+                "on": float(not state),
+                "lo": 470.0 if moving else 505.0,
+                "av": 510.0,
+            }
+        )
+    return times_s, rows
+
+
+def test_servo_replay_accepts_a_good_session_and_reports_the_dip(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    module = _load_sample("01_arduino/07_servo")
+    good = tmp_path / "good.csv"
+    good.write_text(format_csv(*_servo_run(estop=(1100, 2500))))
+    assert module.run(good) == 0
+    out = capsys.readouterr().out
+    assert "STOP   while moving" in out
+    assert "us away" in out  # The knob moved on while stopped, and the pulse still resumed from where it was.
+    assert "a dip of 391 mV" in out  # (510 - 470) counts at 5 V behind a divider by two.
+    fast = tmp_path / "fast.csv"
+    fast.write_text(format_csv(*_servo_run(estop=(1040, 2500), max_step_us=100)))
+    assert module.run(fast, max_step_us=100) == 0
+    assert module.run(fast) == 1  # The default 36 us rule does not allow 100 us steps.
+
+
+def test_servo_supply_report_uses_whole_windows_and_a_steady_rest(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    module = _load_sample("01_arduino/07_servo")
+    times_s, rows = _servo_run(estop=(1100, 2500))
+    cut = [i for i in range(1, len(rows)) if rows[i - 1]["on"] != rows[i]["on"]]
+    for i in cut:
+        rows[i]["lo"] = 100.0  # Windows that a stop or a re-arm cut in two: not counted.
+    path = tmp_path / "cut.csv"
+    path.write_text(format_csv(times_s, rows))
+    assert len(cut) == 2
+    assert module.run(path) == 0
+    assert "a dip of 391 mV" in capsys.readouterr().out
+
+    # A command that leaves and comes back inside half a second is not rest, so its mean is not counted.
+    steady = [{"on": 1.0, "us": 1500.0, "av": 500.0, "lo": 500.0, "t": i * 20.0} for i in range(60)]
+    steady[40].update(us=1536.0, av=100.0)
+    module._supply_report(steady, 5.0)
+    assert "4.89 V at rest" in capsys.readouterr().out
+
+
+def test_servo_replay_accepts_a_recording_that_begins_latched(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    module = _load_sample("01_arduino/07_servo")
+    times_s, rows = _servo_run(estop=(1100, 2500))
+    path = tmp_path / "late_start.csv"
+    path.write_text(format_csv(times_s[130:], rows[130:]))  # From 2600 ms: latched, the estop already released.
+    assert module.run(path) == 1  # It never showed a stop while moving.
+    assert "matches the stop rule on all" in capsys.readouterr().out
+
+
+def test_servo_replay_rejects_boards_that_break_the_rules(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/07_servo")
+
+    def check(name: str, times_s: list[float], rows: list[dict[str, float]]) -> int:
+        path = tmp_path / name
+        path.write_text(format_csv(times_s, rows))
+        return module.run(path)
+
+    def session():
+        return _servo_run(estop=(1100, 2500))
+
+    times_s, rows = session()
+    for row in rows:
+        if row["st"] == 1:
+            row["on"] = 1.0  # Pulses that keep coming through a stop.
+    assert check("pulses_in_stop.csv", times_s, rows) == 1
+    times_s, rows = session()
+    first_armed_again = next(i for i in range(1, len(rows)) if rows[i - 1]["st"] == 1 and rows[i]["st"] == 0)
+    rows[first_armed_again]["us"] = float(target_us_from_counts(int(rows[first_armed_again]["pot"])))  # A jump.
+    assert check("jump_on_rearm.csv", times_s, rows) == 1
+    times_s, rows = session()
+    rows[100]["st"] = 0.0
+    rows[100]["on"] = 1.0
+    assert check("armed_during_stop.csv", times_s, rows) == 1
+    times_s, rows = session()
+    rows[10]["us"] = 2400.0
+    assert check("out_of_range.csv", times_s, rows) == 1
+
+
+def test_servo_replay_requires_each_case_and_good_files(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/07_servo")
+
+    def check(name: str, times_s: list[float], rows: list[dict[str, float]]) -> int:
+        path = tmp_path / name
+        path.write_text(format_csv(times_s, rows))
+        return module.run(path)
+
+    assert check("stop_at_rest.csv", *_servo_run(estop=(2000, 2500))) == 1  # The command had arrived.
+    assert check("never_rearmed.csv", *_servo_run(estop=(1100, 2500), reset=())) == 1
+    one_way = ((0, 200), (1000, 900))
+    assert check("only_rising.csv", *_servo_run(estop=(1100, 2500), knob=one_way)) == 1
+    times_s, rows = _servo_run(estop=(1100, 2500))
+    assert check("one_line.csv", times_s[:1], rows[:1]) == 1
+    assert check("no_ed.csv", times_s, [{k: v for k, v in r.items() if k != "ed"} for r in rows]) == 1
+    for label, value in (("on", 2.0), ("pot", 2000.0), ("lo", 900.0), ("t", 0.0)):
+        bad = [dict(r) for r in rows]
+        bad[5][label] = value
+        assert check(f"bad_{label}.csv", times_s, bad) == 1
+    good = tmp_path / "good.csv"
+    good.write_text(format_csv(times_s, rows))
+    assert module.run(tmp_path / "missing.csv") == 2
+    assert module.run(good, ref_v=0.0) == 2
+    assert module.run(good, hold_ms=0.0) == 2
+    assert module.run(good, max_step_us=0) == 2
 
 
 def test_serial_logger_exits_1_when_a_label_cannot_be_written(

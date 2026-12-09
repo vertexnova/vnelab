@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <title>07_servo schematic: a pot on A0 commands a servo on D9, powered by a separate 5 V supply with a capacitor and a divide-by-two to A1, grounds joined</title>
+  <rect width="900" height="520" fill="#ffffff"/>
+  <rect x="20" y="30" width="220" height="400" rx="8" fill="#f2f8fb" stroke="#7fa7b5" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="32" y="50" font-size="12" fill="#555555" text-anchor="start">Arduino Uno (USB power)</text>
+  <circle cx="240" cy="90" r="5.5" fill="#d63031"/>
+  <text x="230" y="94" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">5V</text>
+  <circle cx="240" cy="130" r="5.5" fill="#2d9d5a"/>
+  <text x="230" y="134" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">A0</text>
+  <circle cx="240" cy="170" r="5.5" fill="#2d3436"/>
+  <text x="230" y="174" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">GND</text>
+  <circle cx="240" cy="240" r="5.5" fill="#e67e22"/>
+  <text x="230" y="244" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">D9</text>
+  <circle cx="240" cy="300" r="5.5" fill="#8e44ad"/>
+  <text x="230" y="304" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">A1</text>
+  <circle cx="240" cy="360" r="5.5" fill="#222222"/>
+  <text x="230" y="364" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">D2</text>
+  <circle cx="240" cy="390" r="5.5" fill="#222222"/>
+  <text x="230" y="394" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">A3</text>
+  <path d="M240 90 H330 V100" fill="none" stroke="#d63031" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="316" y="100" width="28" height="60" rx="4" fill="#f5e6c8" stroke="#222222" stroke-width="2"/>
+  <path d="M330 160 V170 H240" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M240 130 H300 L316 130" fill="none" stroke="#2d9d5a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M316 130 l-12 -6 v12 z" fill="#2d9d5a"/>
+  <text x="352" y="122" font-size="13" fill="#222222" text-anchor="start" font-weight="bold">B50K pot</text>
+  <text x="352" y="138" font-size="12" fill="#555555" text-anchor="start">wiper to A0: the command</text>
+  <text x="32" y="362" font-size="12" fill="#555555" text-anchor="start">estop and reset:</text>
+  <text x="32" y="378" font-size="12" fill="#555555" text-anchor="start">to GND, as in 06</text>
+  <text x="32" y="410" font-size="12" fill="#555555" text-anchor="start">lamp on A2: as in 00</text>
+  <rect x="790" y="70" width="90" height="70" rx="4" fill="#eef1f4" stroke="#222222" stroke-width="2"/>
+  <text x="835" y="98" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold">servo</text>
+  <text x="835" y="116" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold">5 V in</text>
+  <path d="M790 90 H420" fill="none" stroke="#d63031" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M835 140 V430" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M420 430 H835" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="560" y="80" font-size="12" fill="#d63031" text-anchor="start" font-weight="bold">servo + (its own rail)</text>
+  <text x="600" y="448" font-size="12" fill="#2d3436" text-anchor="start" font-weight="bold">servo - rail</text>
+  <rect x="560" y="200" width="130" height="80" rx="4" fill="#dfeaf7" stroke="#222222" stroke-width="2"/>
+  <text x="625" y="236" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold">SG90 servo</text>
+  <text x="625" y="254" font-size="11" fill="#555555" text-anchor="middle">inner position loop</text>
+  <path d="M625 90 V200" fill="none" stroke="#d63031" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M625 280 V430" fill="none" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M240 240 H560" fill="none" stroke="#e67e22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="632" y="190" font-size="11" fill="#d63031" text-anchor="start">red</text>
+  <text x="632" y="296" font-size="11" fill="#8b5a2b" text-anchor="start">brown</text>
+  <text x="520" y="232" font-size="11" fill="#e67e22" text-anchor="end">orange</text>
+  <circle cx="625" cy="90" r="4.5" fill="#222222"/>
+  <circle cx="625" cy="430" r="4.5" fill="#222222"/>
+  <path d="M720 90 V250" fill="none" stroke="#d63031" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M700 250 H740" fill="none" stroke="#222222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M700 264 H740" fill="none" stroke="#222222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M720 264 V430" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="744" y="246" font-size="14" fill="#222222" text-anchor="start" font-weight="bold">+</text>
+  <text x="744" y="280" font-size="12" fill="#222222" text-anchor="start">100 uF</text>
+  <circle cx="720" cy="90" r="4.5" fill="#222222"/>
+  <circle cx="720" cy="430" r="4.5" fill="#222222"/>
+  <path d="M450 90 V150" fill="none" stroke="#d63031" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="442" y="150" width="16" height="46" rx="3" fill="#f5e6c8" stroke="#222222" stroke-width="2"/>
+  <path d="M450 196 V300" fill="none" stroke="#222222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="442" y="330" width="16" height="46" rx="3" fill="#f5e6c8" stroke="#222222" stroke-width="2"/>
+  <path d="M450 300 V330" fill="none" stroke="#222222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M450 376 V430" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M240 300 H450" fill="none" stroke="#8e44ad" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="450" cy="90" r="4.5" fill="#222222"/>
+  <circle cx="450" cy="300" r="4.5" fill="#222222"/>
+  <circle cx="450" cy="430" r="4.5" fill="#222222"/>
+  <text x="466" y="178" font-size="12" fill="#222222" text-anchor="start">10k</text>
+  <text x="466" y="358" font-size="12" fill="#222222" text-anchor="start">10k</text>
+  <text x="290" y="292" font-size="12" fill="#8e44ad" text-anchor="start" font-weight="bold">A1 sees half the servo supply</text>
+  <path d="M240 170 H270 V430 H420" fill="none" stroke="#2d3436" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="420" cy="430" r="4.5" fill="#222222"/>
+  <text x="278" y="448" font-size="12" fill="#2d3436" text-anchor="start" font-weight="bold">common ground: required</text>
+  <text x="30" y="484" font-size="14" fill="#d63031" text-anchor="start" font-weight="bold">The Uno 5V and the servo supply are never connected to each other. Only the grounds are.</text>
+  <text x="30" y="504" font-size="12" fill="#555555" text-anchor="start">Power on: USB first, then the servo supply. Power off: servo supply first.</text>
+</svg>

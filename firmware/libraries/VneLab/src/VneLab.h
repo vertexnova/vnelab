@@ -2,6 +2,7 @@
 #pragma once
 
 #include "button.h"
+#include "estop.h"
 #include "rate_loop.h"
 #include "status_lamp.h"
 #include "telemetry.h"

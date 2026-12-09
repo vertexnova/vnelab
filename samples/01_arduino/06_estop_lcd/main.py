@@ -10,13 +10,12 @@ each transition. `--save` writes the plot. It checks a recording. It does not ta
 from __future__ import annotations
 
 import argparse
-import copy
 import statistics
 import sys
 from pathlib import Path
 
 from vertexnova.lab.plot import plot_channels
-from vertexnova.lab.safety import StopLatch
+from vertexnova.lab.safety import LatchTracker
 from vertexnova.lab.telemetry import load_csv
 
 DEFAULT_CSV = Path(__file__).resolve().parent / "data" / "run.csv"
@@ -89,7 +88,7 @@ def run(
     csv_path: Path | None = None, plot: bool = False, save: Path | None = None, hold_ms: float = DEFAULT_HOLD_MS
 ) -> int:
     try:
-        latch = StopLatch(hold_ms)
+        tracker = LatchTracker(hold_ms)
     except ValueError as exc:
         print(f"bad --hold-ms: {exc}", file=sys.stderr)
         return 2
@@ -126,36 +125,17 @@ def run(
         f"tick {statistics.median(gaps):.0f} ms (largest gap {max(gaps):.0f} ms)"
     )
 
-    # A trip too short to see in the sample may have landed before or after the board looked at its inputs, so the
-    # board may or may not have started its hold on that tick. Keep every history that is still possible: a fresh
-    # choice at each such trip, and a history that a line contradicts is dropped for good.
-    candidates = [latch]
     mismatches: list[str] = []
     previous_stops = rows[0]["stops"]
     for number, row in enumerate(rows, start=2):
         trips = int(row["stops"] - previous_stops)
         previous_stops = row["stops"]
-        estop_open, reset_held = row["estop"] == 1, row["reset"] == 1
-        updated: list[StopLatch] = []
-        for model in candidates:
-            if trips > 0 and not estop_open and reset_held:
-                other = copy.copy(model)
-                other.hold_from_trip_tick = True
-                other.update(row["t_ms"], estop_open, reset_held, trips)
-                other.hold_from_trip_tick = False
-                updated.append(other)
-            model.update(row["t_ms"], estop_open, reset_held, trips)
-            updated.append(model)
-        agreeing = [model for model in updated if model.latched == (row["state"] == 1)]
-        if not agreeing:
+        agrees, rule = tracker.check(row["t_ms"], row["estop"] == 1, row["reset"] == 1, trips, row["state"] == 1)
+        if not agrees:
             mismatches.append(
-                f"line {number}, t={row['t_ms']:.0f} ms: board state {row['state']:.0f}, rule says "
-                f"{int(updated[-1].latched)} (estop {row['estop']:.0f}, reset {row['reset']:.0f}, "
-                f"stops {row['stops']:.0f})"
+                f"line {number}, t={row['t_ms']:.0f} ms: board state {row['state']:.0f}, rule says {int(rule)} "
+                f"(estop {row['estop']:.0f}, reset {row['reset']:.0f}, stops {row['stops']:.0f})"
             )
-            agreeing = updated  # Keep going from the rule's own histories, so each later line is judged on its own.
-        unique = {(model.latched, model.hold_start_ms): model for model in agreeing}
-        candidates = list(unique.values())
 
     # Transitions, and what each case of the session looked like.
     print("transitions:")

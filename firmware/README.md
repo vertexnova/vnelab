@@ -12,7 +12,7 @@ One Arduino library, `VneLab`, grown one module at a time.
 | `Button` (debounce, edges) | 01 | 06 (done) |
 | `Telemetry` (`label:value,label:value` lines) | 02 | 03 (done: `TelemetryLine`) |
 | `RateLoop` (fixed rate, jitter stats) | 05 | 06 (done) |
-| `Estop` (latched, interrupt) | 06 | 08 |
+| `Estop` (latched, interrupt) | 06 | 07 (done) |
 | `ServoJoint` | 07 | `02_smart_car/03` |
 | `HBridgeMotor` | 08 | 12 |
 | `RangeSensor`, `Imu`, `Encoder` | 09, 10, 11 | `02_smart_car` |
@@ -33,7 +33,7 @@ firmware/
   <board_app>/<board_app>.ino    a sketch a robot runs
 ```
 
-Today the library holds `telemetry` (`vne::lab::TelemetryLine`), `status_lamp` (`StatusLamp`), `button` (`Button`) and `rate_loop` (`RateLoop`), each with a header, a `.cpp` and one example. The rest of the layout fills in as modules graduate.
+Today the library holds `telemetry` (`vne::lab::TelemetryLine`), `status_lamp` (`StatusLamp`), `button` (`Button`), `rate_loop` (`RateLoop`) and `estop` (`Estop`), each with a header, a `.cpp` and one example. The rest of the layout fills in as modules graduate.
 
 Sketches find the library with `arduino-cli compile --library firmware/libraries/VneLab ...`. CI passes the same flag.
 
