@@ -16,6 +16,7 @@ tell which happened runs both and accepts either.
 
 from __future__ import annotations
 
+import copy
 import math
 
 
@@ -71,3 +72,40 @@ class StopLatch:
             self._latched = False
             self._hold_start_ms = None
         return self._latched
+
+
+class LatchTracker:
+    """Replays a board's logged latch against the rule, one sample at a time.
+
+    A trip too short to see in the sample may have landed before or after the board looked at its inputs, so the
+    board may or may not have started its hold on that tick. The tracker keeps every history that is still possible:
+    a fresh choice at each such trip, and a history that a sample contradicts is dropped for good.
+    """
+
+    def __init__(self, hold_ms: float = 1000.0) -> None:
+        self._candidates = [StopLatch(hold_ms)]
+
+    def check(
+        self, now_ms: float, estop_active: bool, reset_pressed: bool, trips: int, board_latched: bool
+    ) -> tuple[bool, bool]:
+        """Feed one sample and what the board said. Returns whether some history agrees with the board, and what
+        the plain rule says."""
+
+        updated: list[StopLatch] = []
+        for model in self._candidates:
+            if trips > 0 and not estop_active and reset_pressed:
+                other = copy.copy(model)
+                other.hold_from_trip_tick = True
+                other.update(now_ms, estop_active, reset_pressed, trips)
+                other.hold_from_trip_tick = False
+                updated.append(other)
+            model.update(now_ms, estop_active, reset_pressed, trips)
+            updated.append(model)
+        rule = updated[-1].latched
+        agreeing = [model for model in updated if model.latched == board_latched]
+        agrees = bool(agreeing)
+        if not agrees:
+            agreeing = updated  # Keep going from the rule's own histories, so each later sample is judged on its own.
+        unique = {(model.latched, model.hold_start_ms): model for model in agreeing}
+        self._candidates = list(unique.values())
+        return agrees, rule
