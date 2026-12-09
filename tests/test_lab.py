@@ -628,6 +628,38 @@ def test_servo_replay_accepts_a_good_session_and_reports_the_dip(
     assert module.run(fast) == 1  # The default 36 us rule does not allow 100 us steps.
 
 
+def test_servo_supply_report_uses_whole_windows_and_a_steady_rest(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    module = _load_sample("01_arduino/07_servo")
+    times_s, rows = _servo_run(estop=(1100, 2500))
+    cut = [i for i in range(1, len(rows)) if rows[i - 1]["on"] != rows[i]["on"]]
+    for i in cut:
+        rows[i]["lo"] = 100.0  # Windows that a stop or a re-arm cut in two: not counted.
+    path = tmp_path / "cut.csv"
+    path.write_text(format_csv(times_s, rows))
+    assert len(cut) == 2
+    assert module.run(path) == 0
+    assert "a dip of 391 mV" in capsys.readouterr().out
+
+    # A command that leaves and comes back inside half a second is not rest, so its mean is not counted.
+    steady = [{"on": 1.0, "us": 1500.0, "av": 500.0, "lo": 500.0, "t": i * 20.0} for i in range(60)]
+    steady[40].update(us=1536.0, av=100.0)
+    module._supply_report(steady, 5.0)
+    assert "4.89 V at rest" in capsys.readouterr().out
+
+
+def test_servo_replay_accepts_a_recording_that_begins_latched(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    module = _load_sample("01_arduino/07_servo")
+    times_s, rows = _servo_run(estop=(1100, 2500))
+    path = tmp_path / "late_start.csv"
+    path.write_text(format_csv(times_s[130:], rows[130:]))  # From 2600 ms: latched, the estop already released.
+    assert module.run(path) == 1  # It never showed a stop while moving.
+    assert "matches the stop rule on all" in capsys.readouterr().out
+
+
 def test_servo_replay_rejects_boards_that_break_the_rules(tmp_path: Path) -> None:
     module = _load_sample("01_arduino/07_servo")
 

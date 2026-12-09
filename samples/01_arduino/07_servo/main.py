@@ -90,15 +90,17 @@ def _moving(rows: list[dict[str, float]], i: int) -> bool:
 
 
 def _supply_report(rows: list[dict[str, float]], ref_v: float) -> None:
-    # At rest: pulses on and the command unchanged for half a second.
+    # At rest: pulses on and the command unchanged on every line for half a second.
     rest = [
         rows[i]["av"]
         for i in range(25, len(rows))
-        if all(rows[k]["on"] == 1 for k in range(i - 24, i + 1)) and rows[i]["us"] == rows[i - 24]["us"]
+        if all(rows[k]["on"] == 1 and rows[k]["us"] == rows[i]["us"] for k in range(i - 24, i + 1))
     ]
-    # The lowest sample is taken over every line with pulses on, not only those where the command changed: the horn
-    # lags the command, so the current peak can come after the command has stopped changing.
-    driven = [row for row in rows if row["on"] == 1]
+    # `lo` and `av` on a line were sampled in the 20 ms before it, and `on` is the state at the line itself. So a
+    # window had pulses throughout only if the line before it and the line itself are both on: this leaves out the
+    # windows that a stop or a re-arm cut in two. It does not leave out windows where the command was unchanged: the
+    # horn lags the command, so the current peak can come after the command has settled.
+    driven = [row for before, row in zip(rows, rows[1:], strict=False) if before["on"] == 1 and row["on"] == 1]
     if not rest or not driven:
         print("supply: the session has no rest to compare")
         return
@@ -107,7 +109,7 @@ def _supply_report(rows: list[dict[str, float]], ref_v: float) -> None:
     low_v = supply_volts(lowest["lo"], ref_v)
     print(
         f"supply: {rest_v:.2f} V at rest (mean), {low_v:.2f} V the lowest sample with pulses on "
-        f"(t={lowest['t']:.0f} ms), a dip of {(rest_v - low_v) * 1000:.0f} mV "
+        f"(in the window ending t={lowest['t']:.0f} ms), a dip of {(rest_v - low_v) * 1000:.0f} mV "
         f"(one ADC count is {supply_volts(1, ref_v) * 1000:.0f} mV)"
     )
     if low_v < LOW_SUPPLY_V:

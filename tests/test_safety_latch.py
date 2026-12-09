@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from vertexnova.lab.safety import StopLatch
+from vertexnova.lab.safety import LatchTracker, StopLatch
 
 
 def test_starts_armed_and_stays_armed_without_a_trip() -> None:
@@ -119,3 +119,27 @@ def test_hold_from_trip_tick_does_not_start_a_hold_with_the_estop_open_or_reset_
         latch = StopLatch(100.0, hold_from_trip_tick=True)
         assert latch.update(0, estop, reset, trips=1)
         assert latch.update(1000, False, True)  # A fresh hold starts at 1000 ms, so it has not run yet.
+
+
+def test_tracker_accepts_a_recording_that_begins_latched() -> None:
+    tracker = LatchTracker(hold_ms=100)
+    assert tracker.check(0, False, False, 0, True)[0]
+    assert tracker.check(20, False, False, 0, True)[0]
+    assert not tracker.check(40, False, False, 0, False)[0]  # Armed with no reset is still wrong.
+
+
+def test_tracker_allows_an_early_clear_only_for_a_hold_already_running_at_the_start() -> None:
+    tracker = LatchTracker(hold_ms=100)
+    assert tracker.check(0, False, True, 0, True)[0]
+    assert tracker.check(20, False, True, 0, False)[0]  # The hold began before the recording did.
+
+    tracker = LatchTracker(hold_ms=100)
+    for now_ms in range(0, 100, 20):
+        assert tracker.check(now_ms, False, True, 0, True)[0]
+    assert not tracker.check(100, False, True, 0, True)[0]  # The longest it could take has passed.
+
+    tracker = LatchTracker(hold_ms=100)
+    assert tracker.check(0, False, True, 0, True)[0]
+    assert tracker.check(20, False, False, 0, True)[0]  # Reset let go: the unknown hold is over.
+    assert tracker.check(40, False, True, 0, True)[0]
+    assert not tracker.check(60, False, True, 0, False)[0]

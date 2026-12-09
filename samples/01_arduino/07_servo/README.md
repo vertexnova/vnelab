@@ -149,7 +149,7 @@ transitions:
 the board's state matches the stop rule on all 3004 lines
 the pulse follows the command rules on all 3004 lines
 commanded: 1608 to 2300 us, about 101 to 170 degrees on the nominal scale
-supply: 5.00 V at rest (mean), 3.51 V the lowest sample with pulses on (t=12499 ms), a dip of 1482 mV (one ADC count is 9 mV)
+supply: 5.00 V at rest (mean), 3.51 V the lowest sample with pulses on (in the window ending t=12499 ms), a dip of 1484 mV (one ADC count is 9 mV)
 the supply fell below 4.4 V: the servo was short of current
 ```
 

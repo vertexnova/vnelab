@@ -24,12 +24,12 @@ class StopLatch:
     """Feed it one sample per tick: `update(now_ms, estop_active, reset_pressed, trips)`. It returns whether the
     stop is latched after that sample."""
 
-    def __init__(self, hold_ms: float = 1000.0, hold_from_trip_tick: bool = False) -> None:
+    def __init__(self, hold_ms: float = 1000.0, hold_from_trip_tick: bool = False, latched: bool = False) -> None:
         if not (math.isfinite(hold_ms) and hold_ms > 0):
             raise ValueError(f"hold_ms must be a finite number > 0, got {hold_ms}")
         self.hold_ms = hold_ms
         self.hold_from_trip_tick = hold_from_trip_tick
-        self._latched = False
+        self._latched = latched
         self._hold_start_ms: float | None = None
         self._last_ms: float | None = None
 
@@ -80,16 +80,36 @@ class LatchTracker:
     A trip too short to see in the sample may have landed before or after the board looked at its inputs, so the
     board may or may not have started its hold on that tick. The tracker keeps every history that is still possible:
     a fresh choice at each such trip, and a history that a sample contradicts is dropped for good.
+
+    A recording may begin with the stop already latched, its cause before the first sample. That is taken as given.
+    If reset is also held then, the hold began at some unknown earlier time, so the board may clear on any sample
+    until `hold_ms` after the first one, while reset stays held and the estop stays released.
     """
 
     def __init__(self, hold_ms: float = 1000.0) -> None:
         self._candidates = [StopLatch(hold_ms)]
+        self._hold_ms = hold_ms
+        self._started = False
+        self._unknown_hold_until_ms: float | None = None
 
     def check(
         self, now_ms: float, estop_active: bool, reset_pressed: bool, trips: int, board_latched: bool
     ) -> tuple[bool, bool]:
         """Feed one sample and what the board said. Returns whether some history agrees with the board, and what
         the plain rule says."""
+
+        if not self._started:
+            self._started = True
+            if board_latched and not estop_active and trips == 0:
+                self._candidates = [StopLatch(self._hold_ms, latched=True)]
+                if reset_pressed:
+                    self._unknown_hold_until_ms = now_ms + self._hold_ms
+        if self._unknown_hold_until_ms is not None:
+            if estop_active or trips > 0 or not reset_pressed or now_ms >= self._unknown_hold_until_ms:
+                self._unknown_hold_until_ms = None  # From here the history is known.
+            elif not board_latched:
+                self._candidates = [StopLatch(self._hold_ms)]  # The hold that was already running has ended.
+                self._unknown_hold_until_ms = None
 
         updated: list[StopLatch] = []
         for model in self._candidates:
