@@ -15,6 +15,7 @@ from vertexnova.lab.cli import main
 from vertexnova.lab.diagnostics import diagnose, failed
 from vertexnova.lab.eval.run import evaluate
 from vertexnova.lab.hardware import Hardware, JointLimit, load_hardware
+from vertexnova.lab.motor import ramp_pwm
 from vertexnova.lab.observation import Action, Image
 from vertexnova.lab.policies.act import GoalPolicy, train_argv
 from vertexnova.lab.pwm import duty_from_value, pwm_frequency_hz
@@ -131,6 +132,7 @@ SAMPLES = [
     "01_arduino/05_fixed_rate_loop",
     "01_arduino/06_estop_lcd",
     "01_arduino/07_servo",
+    "01_arduino/08_dc_motor_hbridge",
     "04_perception/02_color_segmentation",
     "05_follower/03_diagnostics",
     "05_follower/04_calibrate",
@@ -714,6 +716,179 @@ def test_servo_replay_requires_each_case_and_good_files(tmp_path: Path) -> None:
     assert module.run(good, ref_v=0.0) == 2
     assert module.run(good, hold_ms=0.0) == 2
     assert module.run(good, max_step_us=0) == 2
+
+
+def _motor_run(
+    presses: tuple[tuple[int, int], ...] = ((500, 700), (8000, 8200)),
+    estop: tuple[int, int] = (4000, 5000),
+    reset: tuple[tuple[int, int], ...] = ((5200, 6400),),
+    total_ms: int = 14000,
+    phase_ms: int = 1500,
+    skip_brake: bool = False,
+):
+    """A 50 Hz session of the 08_dc_motor_hbridge sketch. `presses` are the D4 intervals and `estop` opens once.
+    By default the first run is stopped in the middle of reverse, a reset re-arms, and a second press starts again."""
+
+    forward, brake_a, reverse, brake_b, idle, stopped = range(6)
+    pins = {forward: (1, 0), brake_a: (1, 1), reverse: (0, 1), brake_b: (1, 1), idle: (0, 0)}
+    next_phase = {forward: reverse, reverse: brake_b, brake_b: forward} if skip_brake else None
+    latch = StopLatch()
+    phase, phase_start, pwm, edges = idle, 0, 0, 0
+    was_latched = was_open = was_start = False
+    times_s: list[float] = []
+    rows: list[dict[str, float]] = []
+    for tick in range(total_ms // 20):
+        now_ms = tick * 20
+        is_open = estop[0] <= now_ms < estop[1]
+        held = any(start <= now_ms < stop for start, stop in reset)
+        start_held = any(start <= now_ms < stop for start, stop in presses)
+        start_edge = start_held and not was_start
+        was_start = start_held
+        trips = 1 if is_open and not was_open else 0
+        was_open = is_open
+        edges += trips
+        latched = latch.update(now_ms, is_open, held, trips)
+        if latched:
+            phase, pwm = idle, 0
+        else:
+            if phase == idle:
+                if start_edge and not was_latched:
+                    phase, phase_start, pwm = forward, now_ms, 0
+            elif now_ms - phase_start >= phase_ms:
+                phase = next_phase[phase] if next_phase and phase in next_phase else (phase + 1) % 4
+                phase_start, pwm = now_ms, 0
+            if phase in (forward, reverse):
+                pwm = ramp_pwm(pwm, 160)
+            elif phase in (brake_a, brake_b):
+                pwm = 255
+            else:
+                pwm = 0
+        was_latched = latched
+        in1, in2 = (0, 0) if latched else pins[phase]
+        average = 600 if pwm else 614
+        times_s.append(tick * 0.02)
+        rows.append(
+            {
+                "t": float(now_ms),
+                "st": float(latched),
+                "es": float(is_open),
+                "rs": float(held),
+                "ed": float(edges),
+                "ph": float(stopped if latched else phase),
+                "d1": float(in1),
+                "d2": float(in2),
+                "en": float(pwm),
+                "bt": float(start_held),
+                "lo": float(560 if pwm else 614),
+                "av": float(average),
+            }
+        )
+    return times_s, rows
+
+
+def test_motor_replay_accepts_a_good_session_and_reports_the_supply(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    module = _load_sample("01_arduino/08_dc_motor_hbridge")
+    good = tmp_path / "good.csv"
+    good.write_text(format_csv(*_motor_run()))
+    assert module.run(good) == 0
+    out = capsys.readouterr().out
+    assert out.count("START") == 2
+    assert "STOP   from reverse at duty 160" in out
+    assert "ARMED  idle, the motor stays released" in out
+    assert "6.00 V at idle" in out
+    assert "forward" in out and "a dip of 528 mV against idle" in out  # 614 against 560 counts, behind a divider by 2.
+    fast = tmp_path / "fast.csv"
+    fast.write_text(
+        format_csv(
+            *_motor_run(
+                presses=((500, 700), (7000, 7200)),
+                estop=(3000, 4000),
+                reset=((4200, 5400),),
+                total_ms=12000,
+                phase_ms=1000,
+            )
+        )
+    )
+    assert module.run(fast, phase_ms=1000.0) == 0
+    assert module.run(fast) == 1  # The default 1500 ms phase does not allow 1000 ms.
+
+
+def test_motor_replay_ignores_a_press_during_a_stop_and_on_the_re_arm_tick(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    module = _load_sample("01_arduino/08_dc_motor_hbridge")
+    path = tmp_path / "pressed_in_stop.csv"
+    presses = ((500, 700), (5300, 5400), (6200, 6400), (8000, 8200))  # While stopped, on the re-arm tick, and a start.
+    path.write_text(format_csv(*_motor_run(presses=presses)))
+    assert module.run(path) == 0
+    assert capsys.readouterr().out.count("START") == 2  # Neither press moved the motor.
+
+
+def test_motor_replay_rejects_boards_that_break_the_rules(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/08_dc_motor_hbridge")
+
+    def check(name: str, times_s: list[float], rows: list[dict[str, float]]) -> int:
+        path = tmp_path / name
+        path.write_text(format_csv(times_s, rows))
+        return module.run(path)
+
+    def first(rows: list[dict[str, float]], phase: float, after: float | None = None) -> int:
+        return next(
+            i for i in range(1, len(rows)) if rows[i]["ph"] == phase and (after is None or rows[i - 1]["ph"] == after)
+        )
+
+    assert check("direct_reversal.csv", *_motor_run(skip_brake=True)) == 1
+    times_s, rows = _motor_run()
+    rows[first(rows, 4) + 10].update(en=100.0)  # The driver on while idle.
+    assert check("motion_in_idle.csv", times_s, rows) == 1
+    times_s, rows = _motor_run()
+    rows[first(rows, 0, after=4)]["bt"] = 0.0  # A run with no D4 press behind it.
+    assert check("start_without_press.csv", times_s, rows) == 1
+    times_s, rows = _motor_run()
+    rows[first(rows, 0) + 5]["en"] += 3  # Off the ramp.
+    assert check("off_the_ramp.csv", times_s, rows) == 1
+    times_s, rows = _motor_run()
+    rows[first(rows, 5) + 3].update(d1=1.0, en=100.0)  # Driving through a stop.
+    assert check("motion_in_stop.csv", times_s, rows) == 1
+    times_s, rows = _motor_run()
+    rows[first(rows, 1)]["en"] = 200.0  # A brake with the enable not fully on.
+    assert check("weak_brake.csv", times_s, rows) == 1
+    times_s, rows = _motor_run()
+    rows[first(rows, 5)]["st"] = 0.0  # The state says armed while the phase says stopped.
+    assert check("state_phase_mismatch.csv", times_s, rows) == 1
+
+
+def test_motor_replay_requires_each_case_and_good_files(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    module = _load_sample("01_arduino/08_dc_motor_hbridge")
+
+    def check(name: str, times_s: list[float], rows: list[dict[str, float]]) -> int:
+        path = tmp_path / name
+        path.write_text(format_csv(times_s, rows))
+        return module.run(path)
+
+    assert check("stop_while_braking.csv", *_motor_run(estop=(2500, 3000), reset=((3200, 4400),))) == 1
+    assert "a stop while the motor was running" in capsys.readouterr().out
+    assert check("never_rearmed.csv", *_motor_run(reset=())) == 1
+    assert check("one_start.csv", *_motor_run(presses=((500, 700),))) == 1
+    assert "a start after a stop" in capsys.readouterr().out
+    assert check("only_forward.csv", *_motor_run(estop=(1000, 1100), total_ms=1200)) == 1
+    times_s, rows = _motor_run()
+    assert check("one_line.csv", times_s[:1], rows[:1]) == 1
+    assert check("no_bt.csv", times_s, [{k: v for k, v in r.items() if k != "bt"} for r in rows]) == 1
+    for label, value in (("d1", 2.0), ("ph", 7.0), ("en", 300.0), ("lo", 1000.0), ("t", 0.0), ("ed", -1.0)):
+        bad = [dict(r) for r in rows]
+        bad[5][label] = value
+        assert check(f"bad_{label}.csv", times_s, bad) == 1
+    good = tmp_path / "good.csv"
+    good.write_text(format_csv(times_s, rows))
+    assert module.run(tmp_path / "missing.csv") == 2
+    assert module.run(good, ref_v=0.0) == 2
+    assert module.run(good, hold_ms=0.0) == 2
+    assert module.run(good, phase_ms=0.0) == 2
+    assert module.run(good, ramp_step=0) == 2
+    assert module.run(good, run_pwm=300) == 2
 
 
 def test_serial_logger_exits_1_when_a_label_cannot_be_written(

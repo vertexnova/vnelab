@@ -37,13 +37,13 @@ Model: ___
 | Part | Qty | Notes |
 |---|---|---|
 | DC gear motors | | |
-| H-bridge (model) | | |
+| H-bridge (model) | 1 | L298N red board (`01_arduino/08_dc_motor_hbridge`). Remove the ENA and ENB jumper caps |
 | Servo (SG90?) | | |
 | Ultrasonic (HC-SR04?) | | |
 | Line sensors | | |
 | IMU (MPU6050?) | | |
 | Wheel encoders or speed discs | | |
-| Battery pack and holder | | |
+| Battery pack and holder | | Motor power in `01_arduino/08_dc_motor_hbridge`. Voltage: ___ (measure it; the sample needs under 9 V) |
 | Other | | |
 
 ## SO-101
