@@ -18,7 +18,7 @@ A potentiometer commands an SG90 servo, under the latched estop of 06, while the
 *Figure 1: The circuit. The servo has its own 5 V supply. The Uno and that supply share only ground. Two 10k resistors halve the servo supply for `A1`.*
 
 ![One logged session](images/07_servo_run.png)
-*Figure 2: One 60 s session on the bench, from [`data/run.csv`](data/run.csv). `state` and `estop` show four trips and four clears. `knob_us` is the pot mapped to the pulse range; `pulse_us` follows it while armed and holds while stopped. `supply_low_v` is the lowest sample in each 20 ms window: it sits near 5.3 V at rest and dips when the servo moves.*
+*Figure 2: One 60 s session on the bench, from [`data/run.csv`](data/run.csv). `state` and `estop` show four trips and three clears, the last trip while the servo was moving. `knob_us` is the pot mapped to the pulse range; `pulse_us` follows it while armed and holds while stopped. `supply_low_v` is the lowest sample in each 20 ms window: it sits near 5.0 V at rest and dips when the servo works.*
 
 ## Parts
 
@@ -122,9 +122,11 @@ Then replay with no board attached:
 
 ```bash
 uv sync
-uv run python samples/01_arduino/07_servo/main.py
-uv run --extra plot python samples/01_arduino/07_servo/main.py --save samples/01_arduino/07_servo/images/07_servo_run.png
+uv run python samples/01_arduino/07_servo/main.py --ref-v 4.61
+uv run --extra plot python samples/01_arduino/07_servo/main.py --ref-v 4.61 --save samples/01_arduino/07_servo/images/07_servo_run.png
 ```
+
+`--ref-v` is the voltage your meter reads between the Uno's `5V` and `GND`. It was 4.61 V on this bench, and the default of 5.0 would overstate every supply figure.
 
 `main.py` exits 0 for a good session. It exits 1 if a channel is missing, a flag is not 0 or 1, time does not advance, the board's state or pulse breaks the rules, or the session never showed rising and falling pulses, a stop while moving, and a re-arm. It exits 2 for a missing file or a bad option. If you change `kResetHoldMs` or `kMaxStepUs`, pass the same numbers as `--hold-ms` and `--max-step-us`.
 
@@ -132,32 +134,30 @@ uv run --extra plot python samples/01_arduino/07_servo/main.py --save samples/01
 
 On the Uno: the knob moves the servo at a steady slew. Open the estop while it is moving: pulses stop, the horn goes limp, the lamp blinks at 5 Hz. Turn the knob while stopped: nothing moves. Close the estop and hold reset for a second: the servo starts from the held pulse and catches up to the knob.
 
-From `main.py`, on the committed run:
+From `main.py --ref-v 4.61`, on the committed run (servo powered by a 9 V battery through the power module, 5.04 V on the servo rail by meter):
 
 ```
-run.csv: 3005 lines over 60.1 s of board time, tick 20 ms (largest gap 21 ms)
+run.csv: 3004 lines over 60.1 s of board time, tick 20 ms (largest gap 21 ms)
 transitions:
-  t=    2799 ms  STOP   at rest, pulse held at 2300 us (170 deg), pulses off
-  t=   15500 ms  ARMED  pulses back at 2264 us, the knob asks 1860 us (-440 us away)
-  t=   23199 ms  STOP   at rest, pulse held at 2253 us (165 deg), pulses off
-  t=   30759 ms  ARMED  pulses back at 2289 us, the knob asks 2300 us (+47 us away)
-  t=   37479 ms  STOP   at rest, pulse held at 2300 us (170 deg), pulses off
-  t=   44800 ms  ARMED  pulses back at 2264 us, the knob asks 1621 us (-679 us away)
-  t=   51659 ms  STOP   at rest, pulse held at 978 us (38 deg), pulses off
-  t=   57560 ms  ARMED  pulses back at 1014 us, the knob asks 1220 us (+242 us away)
-the board's state matches the stop rule on all 3005 lines
-the pulse follows the command rules on all 3005 lines
-the session never showed a stop while the servo was moving
-commanded: 851 to 2300 us, about 25 to 170 degrees on the nominal scale
-supply: 5.32 V at rest (mean), 3.81 V the lowest sample with pulses on (t=15620 ms), a dip of 1511 mV (one ADC count is 10 mV)
+  t=    4780 ms  STOP   at rest, pulse held at 2168 us (157 deg), pulses off
+  t=   12380 ms  ARMED  pulses back at 2132 us, the knob asks 1941 us (-227 us away)
+  t=   17339 ms  STOP   at rest, pulse held at 1679 us (108 deg), pulses off
+  t=   28380 ms  ARMED  pulses back at 1715 us, the knob asks 2262 us (+583 us away)
+  t=   37619 ms  STOP   at rest, pulse held at 2120 us (152 deg), pulses off
+  t=   46779 ms  ARMED  pulses back at 2156 us, the knob asks 2300 us (+180 us away)
+  t=   50060 ms  STOP   while moving, pulse held at 2060 us (146 deg), pulses off
+the board's state matches the stop rule on all 3004 lines
+the pulse follows the command rules on all 3004 lines
+commanded: 1608 to 2300 us, about 101 to 170 degrees on the nominal scale
+supply: 5.00 V at rest (mean), 3.51 V the lowest sample with pulses on (t=12499 ms), a dip of 1482 mV (one ADC count is 9 mV)
 the supply fell below 4.4 V: the servo was short of current
 ```
 
 What it says:
 
-- **The rules hold on every line.** State matches the latch, and the pulse never jumps or runs through a stop.
-- **This recording missed a stop while moving.** All four trips landed after the command had settled, so `main.py` exits 1. Open the estop while the knob is still turning for a session that passes.
-- **The supply was short.** Rest sat at 5.32 V; the lowest sample with pulses on was 3.81 V (a 1511 mV dip). A 9 V battery into a power module often does that. Prefer a bench supply with a current limit, and keep the capacitor across the servo rails.
+- **The rules hold on every line.** The state matches the latch, and the commanded pulse never jumps or changes during a stop.
+- **The last stop caught the servo moving.** The other three landed after the command had settled. The horn takes about a second to cross its range, so flick the knob and open the estop at once.
+- **Re-arming is the hardest moment for the supply.** It sat at 5.00 V at rest. Within half a second of each of the three re-arms it fell to between 3.51 and 3.77 V. At all other times with pulses on, the lowest sample was 4.74 V. An SG90 wants at least 4.8 V. A likely reason is that the limp motor starts hard when the pulses return, though this run does not measure current. The dips are too brief for a multimeter to show.
 
 ## Try It (quick checklist)
 
@@ -171,6 +171,8 @@ What it says:
 
 - **Pulse width as position**: about 700 to 2300 us maps to the travel the sketch allows. Degrees on the label are nominal.
 - **Slew limit**: `kMaxStepUs` per tick caps how fast the command can change, so a re-arm cannot slam the horn.
+- **Reset starts movement here**: after a clear, the servo travels to wherever the knob points. On a real machine, resetting an emergency stop must not by itself start motion; it should wait for a new command. This sample does not do that.
+- **No position feedback**: if the horn is pushed while limp, it snaps back to the held pulse on re-arm, because the board never knew it moved.
 - **Detach on stop**: cutting a pulse mid-way shortens it and the servo jumps; waiting then detaching leaves the pin low and the horn limp.
 - **Divider on A1**: volts at the servo = `count * 2 * (Uno 5 V) / 1023`. The factor of two undoes the 10k / 10k half.
 
