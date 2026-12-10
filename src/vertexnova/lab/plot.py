@@ -6,14 +6,14 @@
 # Created:   December 2026
 # ----------------------------------------------------------------------
 
-"""``vnelab-plot`` checks a CSV logged by ``vnelab-log`` and draws it: one panel per channel on a shared time axis.
+"""``vnelab-plot`` summarizes a CSV logged by ``vnelab-log`` and draws it: one panel per channel on a shared time axis.
 
     uv run vnelab-plot samples/01_arduino/08_dc_motor_hbridge/data/run.csv
     uv run --extra plot vnelab-plot run.csv --channels ph,en,lo --save run.png
 
-It prints the line count, the span, the rate the host saw, and each channel's minimum, maximum and mean. matplotlib
-is the `plot` extra, needed only for --save and --show. One tool for every sample: a run is checked by reading these
-numbers and the picture against the sample README, not by a per-sample script.
+It prints the line count, the span, the rate the host saw, and each channel's minimum, maximum and mean. The time
+axis is the board's clock (`t_ms`) when the board sends one, otherwise host time. matplotlib is the `plot` extra,
+needed only for --save and --show. `vnelab-diagnose run.csv` says what in the run looks wrong.
 
 Exit codes: 0 a good run, 1 a file that is not a good run or a channel it does not carry, 2 a missing file, bad
 arguments, or matplotlib missing for a plot.
@@ -24,42 +24,44 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from pathlib import Path
 
 from vertexnova.lab.log import setup_logging
-from vertexnova.lab.telemetry import channel_stats, load_csv, rate_hz
+from vertexnova.lab.telemetry import BOARD_CLOCK, Run, channel_stats, load_csv, rate_hz
 
 logger = logging.getLogger(__name__)
 
 MIN_SPAN = 1.0  # A panel shows at least this much range, so a flat channel does not fill it with its own noise.
 
 
-def plot_channels(
-    times_s: Sequence[float],
-    rows: Sequence[Mapping[str, float]],
-    title: str,
+def plot_run(
+    run: Run,
+    channels: Sequence[str] = (),
+    title: str = "",
     save: Path | None = None,
     show: bool = False,
 ) -> None:
-    """Draw every channel in `rows` against `times_s`. Write a PNG to `save`, open a window if `show`, or both.
+    """Draw `channels` of `run` (default: all but the board clock) on its time axis. Save a PNG, show a window, or both.
 
-    Raises ImportError when matplotlib is not installed (`uv sync --extra plot`), and ValueError with no rows.
+    Raises ImportError when matplotlib is not installed (`uv sync --extra plot`), KeyError for a channel the run
+    does not carry, and ValueError when there is nothing to draw.
     """
 
-    if not rows:
-        raise ValueError("no rows to plot")
+    times_s, axis_label = _time_axis(run)
+    labels = list(channels) or [label for label in run.labels if label != BOARD_CLOCK]
+    if not run.rows or not labels:
+        raise ValueError("nothing to plot")
+    columns = [run.column(label) for label in labels]
     import matplotlib
 
     if not show:
         matplotlib.use("Agg")  # Draw to a file without opening a window.
     import matplotlib.pyplot as plt
 
-    labels = list(rows[0])
     figure, grid = plt.subplots(len(labels), 1, sharex=True, squeeze=False, figsize=(8, 1.6 * len(labels) + 0.8))
     axes = list(grid[:, 0])
-    for axis, label in zip(axes, labels, strict=True):
-        values = [row[label] for row in rows]
+    for axis, label, values in zip(axes, labels, columns, strict=True):
         axis.plot(times_s, values, linewidth=1.2)
         low, high = min(values), max(values)
         if high - low < MIN_SPAN:
@@ -67,7 +69,7 @@ def plot_channels(
             axis.set_ylim(middle - MIN_SPAN / 2, middle + MIN_SPAN / 2)
         axis.set_ylabel(label)
         axis.grid(True, alpha=0.3)
-    axes[-1].set_xlabel("host time (s)")
+    axes[-1].set_xlabel(axis_label)
     figure.suptitle(title)
     figure.tight_layout()
     if save is not None:
@@ -75,6 +77,17 @@ def plot_channels(
     if show:
         plt.show()
     plt.close(figure)
+
+
+def _time_axis(run: Run) -> tuple[list[float], str]:
+    """The board's clock when it sends one and it never went back, else host time; and the axis label."""
+
+    if BOARD_CLOCK in run.labels:
+        board_s = run.clock_s()
+        if all(later >= earlier for earlier, later in zip(board_s, board_s[1:], strict=False)):
+            return board_s, f"board time (s, from {BOARD_CLOCK})"
+        logger.warning("%s went back (the board restarted): the plot uses host time", BOARD_CLOCK)
+    return list(run.times_s), "host time (s)"
 
 
 def plot_file(
@@ -100,22 +113,20 @@ def plot_file(
     except ValueError as exc:
         logger.error("%s is not a good run: %s", csv.name, exc)
         return 1
-    if channels:
-        try:
-            run = run.select(channels)
-        except KeyError as exc:
-            logger.error("%s has no channel %r. It has: %s", csv.name, exc.args[0], ", ".join(run.labels))
-            return 1
-    times_s, rows = run.times_s, run.rows
+    try:
+        shown = run.select(channels) if channels else run
+    except KeyError as exc:
+        logger.error("%s has no channel %r. It has: %s", csv.name, exc.args[0], ", ".join(run.labels))
+        return 1
 
-    print(f"{csv.name}: {len(rows)} lines over {times_s[-1] - times_s[0]:.1f} s, {rate:.1f} lines/s")
-    for label, stats in channel_stats(rows).items():
+    print(f"{csv.name}: {len(run.rows)} lines over {run.times_s[-1] - run.times_s[0]:.1f} s, {rate:.1f} lines/s")
+    for label, stats in channel_stats(shown.rows).items():
         print(f"  {label:8} min {stats.minimum:9.2f}  max {stats.maximum:9.2f}  mean {stats.mean:9.2f}")
 
     if save is None and not show:
         return 0
     try:
-        plot_channels(times_s, rows, title or str(csv), save, show)
+        plot_run(run, channels, title or str(csv), save, show)
     except ImportError:
         logger.error("matplotlib is missing. Run: uv sync --extra plot")
         return 2

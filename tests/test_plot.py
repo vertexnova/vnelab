@@ -6,7 +6,7 @@
 # Created:   December 2026
 # ----------------------------------------------------------------------
 
-"""vnelab-plot and plot_channels. CI has no matplotlib (the `plot` extra), so a fake stands in."""
+"""vnelab-plot and plot_run. CI has no matplotlib (the `plot` extra), so a fake stands in."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from vertexnova.lab.plot import MIN_SPAN, main, plot_channels, plot_file
+from vertexnova.lab.plot import MIN_SPAN, main, plot_file, plot_run
 from vertexnova.lab.telemetry import Run, format_csv
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,9 +30,11 @@ class FakeAxis:
     def __init__(self) -> None:
         self.ylim: tuple[float, float] | None = None
         self.label = ""
+        self.xlabel = ""
+        self.x: list[float] = []
 
-    def plot(self, *args: object, **kwargs: object) -> None:
-        pass
+    def plot(self, x: list[float], y: list[float], **kwargs: object) -> None:
+        self.x = list(x)
 
     def set_ylim(self, low: float, high: float) -> None:
         self.ylim = (low, high)
@@ -41,7 +43,7 @@ class FakeAxis:
         self.label = label
 
     def set_xlabel(self, label: str) -> None:
-        pass
+        self.xlabel = label
 
     def grid(self, *args: object, **kwargs: object) -> None:
         pass
@@ -95,23 +97,25 @@ def fake_matplotlib(monkeypatch: pytest.MonkeyPatch) -> tuple[types.ModuleType, 
     return matplotlib, pyplot
 
 
-def test_plot_channels_rejects_no_rows() -> None:
-    with pytest.raises(ValueError, match="no rows"):
-        plot_channels([], [], "empty")
+def test_plot_run_rejects_nothing_to_draw() -> None:
+    with pytest.raises(ValueError, match="nothing to plot"):
+        plot_run(Run([], []))
+    with pytest.raises(ValueError, match="nothing to plot"):
+        plot_run(Run([0.0, 0.02], [{"t_ms": 0.0}, {"t_ms": 20.0}]))  # Only the clock.
 
 
-def test_plot_channels_reports_a_missing_matplotlib(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_plot_run_reports_a_missing_matplotlib(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(sys.modules, "matplotlib", None)  # An import of None raises ImportError.
     with pytest.raises(ImportError):
-        plot_channels(TIMES_S, ROWS, "no matplotlib")
+        plot_run(Run(TIMES_S, ROWS), title="no matplotlib")
 
 
-def test_plot_channels_saves_without_opening_a_window_and_closes_the_figure(
+def test_plot_run_saves_without_opening_a_window_and_closes_the_figure(
     fake_matplotlib: tuple[types.ModuleType, FakePlt], tmp_path: Path
 ) -> None:
     matplotlib, plt = fake_matplotlib
     out = tmp_path / "run.png"
-    plot_channels(TIMES_S, ROWS, "one run", save=out, show=False)
+    plot_run(Run(TIMES_S, ROWS), title="one run", save=out, show=False)
     assert out.read_bytes() == b"fake png"
     assert matplotlib.backends == ["Agg"]
     assert not plt.shown
@@ -122,29 +126,62 @@ def test_plot_channels_saves_without_opening_a_window_and_closes_the_figure(
     assert moving.ylim is None  # A channel that moves 9 units keeps the automatic range.
 
 
-def test_plot_channels_shows_a_window_only_when_asked(
+def test_plot_run_shows_a_window_only_when_asked(
     fake_matplotlib: tuple[types.ModuleType, FakePlt], tmp_path: Path
 ) -> None:
     matplotlib, plt = fake_matplotlib
-    plot_channels(TIMES_S, ROWS, "window", show=True)
+    plot_run(Run(TIMES_S, ROWS), title="window", show=True)
     assert plt.shown
     assert matplotlib.backends == []  # The default backend is kept.
     assert plt.closed == [plt.figure]
     assert list(tmp_path.iterdir()) == []
 
 
-def test_plot_channels_gives_explicit_limits_only_to_spans_below_the_minimum(
+def test_plot_run_gives_explicit_limits_only_to_spans_below_the_minimum(
     fake_matplotlib: tuple[types.ModuleType, FakePlt],
 ) -> None:
     _, plt = fake_matplotlib
     below, equal, above = MIN_SPAN - 0.01, MIN_SPAN, MIN_SPAN + 0.01
     rows = [{"below": 0.0, "equal": 0.0, "above": 0.0}, {"below": below, "equal": equal, "above": above}]
-    plot_channels([0.0, 0.02], rows, "boundary")
+    plot_run(Run([0.0, 0.02], rows), title="boundary")
     below_axis, equal_axis, above_axis = plt.axes
     middle = below / 2
     assert below_axis.ylim == (middle - MIN_SPAN / 2, middle + MIN_SPAN / 2)
     assert equal_axis.ylim is None  # A span of exactly MIN_SPAN is already wide enough.
     assert above_axis.ylim is None
+
+
+def test_plot_run_draws_on_the_board_clock_and_not_the_clock_itself(
+    fake_matplotlib: tuple[types.ModuleType, FakePlt],
+) -> None:
+    _, plt = fake_matplotlib
+    host_s = [0.0, 0.0004, 0.0402]  # USB delivered the first two lines in one burst.
+    run = Run(host_s, [{"t_ms": 5000.0, "v": 1.0}, {"t_ms": 5020.0, "v": 2.0}, {"t_ms": 5040.0, "v": 3.0}])
+    plot_run(run)
+    assert [axis.label for axis in plt.axes] == ["v"]
+    assert plt.axes[0].x == [5.0, 5.02, 5.04]
+    assert plt.axes[-1].xlabel == "board time (s, from t_ms)"
+
+
+def test_plot_run_falls_back_to_host_time_after_a_board_reset(
+    fake_matplotlib: tuple[types.ModuleType, FakePlt], caplog: pytest.LogCaptureFixture
+) -> None:
+    _, plt = fake_matplotlib
+    run = Run([0.0, 0.02, 0.04], [{"t_ms": 5000.0, "v": 1.0}, {"t_ms": 12.0, "v": 2.0}, {"t_ms": 32.0, "v": 3.0}])
+    plot_run(run, ["v"])
+    assert plt.axes[0].x == [0.0, 0.02, 0.04]
+    assert plt.axes[-1].xlabel == "host time (s)"
+    assert "the board restarted" in caplog.text
+
+
+def test_plot_run_keeps_the_board_clock_axis_for_selected_channels(
+    fake_matplotlib: tuple[types.ModuleType, FakePlt],
+) -> None:
+    _, plt = fake_matplotlib
+    run = Run([0.0, 0.02], [{"t_ms": 100.0, "a": 1.0, "b": 2.0}, {"t_ms": 120.0, "a": 3.0, "b": 4.0}])
+    plot_run(run, ["b"])
+    assert [axis.label for axis in plt.axes] == ["b"]
+    assert plt.axes[0].x == [0.1, 0.12]
 
 
 # ---- vnelab-plot -------------------------------------------------------------------------------------------------
