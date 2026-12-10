@@ -126,12 +126,14 @@ arduino-cli upload -p <port> --fqbn arduino:avr:uno samples/01_arduino/08_dc_mot
 
 ## Running
 
-The Uno runs the sketch as soon as the upload finishes, with the motor released. Close the serial monitor first: it shares the port. Press `D4` to start the cycle. Open the estop while the motor is running, close it, hold reset for a second, and check that nothing moves. Press `D4` again, and repeat:
+The Uno runs the sketch as soon as the upload finishes, with the motor released. Close the serial monitor first: it shares the port. Start the logger before you touch a button:
 
 ```bash
 uv sync --extra hardware
 uv run vnelab-log <port> --seconds 60 --out samples/01_arduino/08_dc_motor_hbridge/data/run.csv
 ```
+
+Opening the port resets the Uno. Wait for `logging at 115200 baud for 60 s`, then, within the 60 s: press `D4` to start the cycle. Open the estop while the motor is running, close it, hold reset for a second, and check that nothing moves. Press `D4` again, and repeat.
 
 Then replay with no board attached. `--ref-v` is the voltage your meter reads between the Uno's `5V` and `GND`. This committed run used 5.0:
 
@@ -145,7 +147,7 @@ uv run --extra plot python samples/01_arduino/08_dc_motor_hbridge/main.py --ref-
 
 ## Expected Output
 
-On the Uno: the motor stays released until `D4`. Each press runs forward, brake, reverse, brake, then idle again. Open the estop mid-run: every drive pin goes low and the shaft is free. Close the estop and hold reset for 1 s: the lamp returns to 1 Hz, and the motor still does not move until `D4`.
+On the Uno: the motor stays released until `D4`. A press starts forward, brake, reverse, brake, and after the second brake the cycle returns to forward and repeats. Only the estop ends it: there is no pause key. Open the estop mid-run: every drive pin goes low and the shaft is free. Close the estop and hold reset for 1 s: the lamp returns to 1 Hz and the motor stays idle, released, until `D4` starts the cycle again.
 
 From `main.py`, on the committed run:
 

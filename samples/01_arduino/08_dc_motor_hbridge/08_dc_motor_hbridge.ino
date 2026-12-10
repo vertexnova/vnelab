@@ -99,23 +99,29 @@ void sampleSupply() {
     ++gSupplyCount;
 }
 
-// The four things the bridge can be told. The direction pins are written before the enable, so a change of
-// direction never happens while the bridge is driving.
+// The four things the bridge can be told. A change of direction pins happens with the enable off: after a brake
+// the enable is fully on, and the new direction would otherwise get full duty until the ramped duty is written.
 void release() {
     digitalWrite(kEnablePin, LOW);
     digitalWrite(kIn1Pin, LOW);
     digitalWrite(kIn2Pin, LOW);
 }
 
+void setDirection(uint8_t in1, uint8_t in2) {
+    if (digitalRead(kIn1Pin) != in1 || digitalRead(kIn2Pin) != in2) {
+        digitalWrite(kEnablePin, LOW);
+    }
+    digitalWrite(kIn1Pin, in1);
+    digitalWrite(kIn2Pin, in2);
+}
+
 void driveForward(int pwm) {
-    digitalWrite(kIn1Pin, HIGH);
-    digitalWrite(kIn2Pin, LOW);
+    setDirection(HIGH, LOW);
     analogWrite(kEnablePin, pwm);
 }
 
 void driveReverse(int pwm) {
-    digitalWrite(kIn2Pin, HIGH);
-    digitalWrite(kIn1Pin, LOW);
+    setDirection(LOW, HIGH);
     analogWrite(kEnablePin, pwm);
 }
 
