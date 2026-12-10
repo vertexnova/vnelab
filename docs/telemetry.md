@@ -65,7 +65,7 @@ from vertexnova.lab.diagnostics import check_run
 from vertexnova.lab.serial_log import read_board
 from vertexnova.lab.telemetry import load_csv
 
-run = read_board("/dev/cu.usbmodem1101", seconds=5)   # or load_csv(text)
+run = read_board("/dev/cu.usbmodem1101", seconds=5)  # or load_csv(text)
 run.labels, run.column("volts"), run.clock_s()
 for check in check_run(run):
     print(check)
