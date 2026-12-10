@@ -78,6 +78,21 @@ jobs:
             echo "::endgroup::"
           done
 
+  cpp-tests:
+    name: vnelab library tests (GoogleTest, host) + clang-tidy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Configure
+        run: cmake -S tests/cpp -B build/cpp
+      - name: Build
+        run: cmake --build build/cpp -j 4
+      - name: Test
+        run: ctest --test-dir build/cpp --output-on-failure
+      - name: clang-tidy
+        run: uvx --from clang-tidy==20.1.0 clang-tidy -p build/cpp --quiet samples/01_arduino/libraries/vnelab/src/*/*.cpp
+
   clang-format:
     name: Sketch format (clang-format 17)
     runs-on: ubuntu-latest

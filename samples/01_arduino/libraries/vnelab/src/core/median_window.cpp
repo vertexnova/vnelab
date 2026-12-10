@@ -20,19 +20,19 @@ void MedianWindow::push(unsigned int value) noexcept {
 }
 
 unsigned int MedianWindow::median() const noexcept {
-    unsigned int sorted[kWindow];
+    unsigned int sorted[kWindow] = {};
     uint8_t count = 0;
-    for (uint8_t i = 0; i < kWindow; ++i) {
-        if (ring_[i] == 0) {
+    for (const unsigned int value : ring_) {
+        if (value == 0) {
             continue;
         }
         // Insertion sort: five values, so nothing faster is worth the code.
         uint8_t j = count;
-        while (j > 0 && sorted[j - 1] > ring_[i]) {
+        while (j > 0 && sorted[j - 1] > value) {
             sorted[j] = sorted[j - 1];
             --j;
         }
-        sorted[j] = ring_[i];
+        sorted[j] = value;
         ++count;
     }
     if (count < kMinValid) {

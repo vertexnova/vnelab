@@ -117,6 +117,8 @@ python3 scripts/formatter.py --file path/to/sketch.ino
 - Every library module has a GoogleTest file named after its header: `src/core/debouncer.h` -> `tests/cpp/core/debouncer_test.cpp`, `src/arduino/estop.h` -> `tests/cpp/arduino/estop_test.cpp`.
 - One behavior per `TEST_F`, a `<Module>Test` fixture, Arrange / Act / Assert. No sleeps: `arduino/` tests run against the fake core in `tests/cpp/fake/`, where the test moves the clock and sets the pins.
 - Run them with `cmake -S tests/cpp -B build/cpp && cmake --build build/cpp && ctest --test-dir build/cpp --output-on-failure`. `scripts/test.sh` does the same when `cmake` is installed.
+- [`.clang-tidy`](.clang-tidy) checks the naming table above and a few modernize and bugprone rules, over the library, as errors: `uvx --from clang-tidy==20.1.0 clang-tidy -p build/cpp --quiet samples/01_arduino/libraries/vnelab/src/*/*.cpp`. CI job `cpp-tests` runs the tests and clang-tidy.
+- The Uno wins over a style check. If a suggested rewrite costs RAM or flash, keep the old form, measure it, and say why in a `NOLINT` comment (see `motorPinsBegin()` in `pin_map.cpp`).
 
 ## 4. Hardware safety
 
