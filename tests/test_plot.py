@@ -283,3 +283,22 @@ def test_main_reports_a_run_with_only_the_board_clock(
     assert main([str(path), "--save", str(tmp_path / "a.png")]) == 1
     assert "no channel to draw but t_ms" in capsys.readouterr().err
     assert main([str(path), "--channels", "t_ms", "--save", str(tmp_path / "b.png")]) == 0  # Asked for: drawn.
+
+
+def test_main_does_not_report_other_drawing_errors_as_clock_only(
+    fake_matplotlib: tuple[types.ModuleType, FakePlt], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _, plt = fake_matplotlib
+    subplots = plt.subplots
+
+    def unsupported_format(path: object, dpi: int) -> None:
+        raise ValueError("Format 'xyz' is not supported")
+
+    def subplots_that_cannot_save(count: int, columns: int, **kwargs: object) -> tuple[object, FakeGrid]:
+        figure, grid = subplots(count, columns, **kwargs)
+        figure.savefig = unsupported_format  # type: ignore[attr-defined]
+        return figure, grid
+
+    monkeypatch.setattr(plt, "subplots", subplots_that_cannot_save)
+    with pytest.raises(ValueError, match="xyz"):
+        main([str(_write_run(tmp_path)), "--save", str(tmp_path / "run.xyz")])

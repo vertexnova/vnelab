@@ -125,14 +125,14 @@ def plot_file(
 
     if save is None and not show:
         return 0
+    if not channels and run.labels == [BOARD_CLOCK]:  # Nothing to draw against the clock unless --channels asks.
+        logger.error("%s has no channel to draw but %s. Pick one with --channels.", csv.name, BOARD_CLOCK)
+        return 1
     try:
         plot_run(run, channels, title or str(csv), save, show)
     except ImportError:
         logger.error("matplotlib is missing. Run: uv sync --extra plot")
         return 2
-    except ValueError:  # Only the board clock: nothing to draw against it unless --channels asks for it.
-        logger.error("%s has no channel to draw but %s. Pick one with --channels.", csv.name, BOARD_CLOCK)
-        return 1
     if save is not None:
         print(f"wrote {save}")
     return 0
