@@ -59,10 +59,10 @@ uv run --extra plot vnelab-plot samples/01_arduino/09_ultrasonic/data/run.csv --
 
 ## Expected Output
 
-Compile: `Sketch uses 4068 bytes (12%)`, `Global variables use 243 bytes (11%)`, no warnings. Red is lit below 20 cm and with no echo, green beyond 30 cm, and between them the LED does not change. A target at 50 cm reads close to:
+Compile: `Sketch uses 4070 bytes (12%)`, `Global variables use 243 bytes (11%)`, no warnings. Red is lit below 20 cm and with no echo, green beyond 30 cm, and between them the LED does not change. A target at 50 cm reads close to:
 
 ```
-t:12340,us:2917,md:2915,mm:499,rd:0,gn:1
+t_ms:12340,us:2917,md:2915,mm:499,rd:0,gn:1
 ```
 
 `us` jumps by a few microseconds from line to line, and now and then by much more; `md` barely moves; `mm` is `md * 343 / 2000` with the fraction dropped. No run is committed for this sample yet: record one with tape-measured holds, then commit `data/run.csv` and the plot.

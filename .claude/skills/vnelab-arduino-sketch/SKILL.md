@@ -18,7 +18,7 @@ Full text: `CODING_GUIDELINES.md` section 3. Pin map: `samples/01_arduino/README
 3. `setup()` puts every output in a safe state first, then configures the rest. From 06 on it starts with `pins::motorPinsBegin()`; an estop's make-safe calls `pins::motorPinsLow()`.
 4. Once an actuator is wired, no long `delay()`. Use `vne::lab::RateLoop` so an estop acts at once. A plain blink may use `delay()`.
 5. The Uno is `gnu++11`, 2 KB RAM: no STL, no heap, no `String`. Use fixed arrays and `F("...")`.
-6. Serial at 115200. Telemetry is `label:value,label:value` per line through `vne::lab::TelemetryLine` (the Serial Plotter format, parsed by `vertexnova.lab.telemetry`); a reply is one number per line. Not prose.
+6. Serial at 115200. Telemetry is `label:value,label:value` per line through `vne::lab::TelemetryLine` (the Serial Plotter format, parsed by `vertexnova.lab.telemetry`, spelled out in `docs/telemetry.md`); a reply is one number per line. Not prose. From 06 on the line starts with `t_ms`, the board's `millis()`: the host tools time a run by it.
 7. Anything that drives an actuator has a command timeout and an estop path.
 8. Naming (vne): `PascalCase` classes, `camelCase` functions, `kPascalCase` constants, `snake_case_` private members, `g_` sketch globals, `s_` static locals, `is_`/`has_` booleans, `enum class` with `e` values and explicit numbers. Four spaces, 120 columns.
 9. Comments say why. The copyright banner first, then a header comment with the telemetry line and the circuit.

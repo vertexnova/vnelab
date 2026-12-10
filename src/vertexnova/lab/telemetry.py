@@ -21,6 +21,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 TIME_COLUMN = "host_s"  # First column of a logged CSV: host seconds since the first line.
+BOARD_CLOCK = "t_ms"  # The board's own clock, ms since boot. Timing is read from it when a board sends it.
 _NUMBER = re.compile(r"[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?", re.ASCII)  # ASCII digits only.
 
 
@@ -58,6 +59,36 @@ def parse_line(line: str) -> dict[str, float]:
             raise ValueError(f"duplicate label {label!r}")
         values[label] = value
     return values
+
+
+def format_line(values: Mapping[str, float]) -> str:
+    """One telemetry line, without the newline: the Python twin of the board's `TelemetryLine`.
+
+    For a board that runs Python (a Pi, MicroPython): `print(format_line({"t_ms": 1234, "volts": 2.5}), flush=True)`.
+    The labels and values follow the same rules `parse_line` checks, so a line it writes always parses back.
+    """
+
+    if not values:
+        raise ValueError("a line needs at least one label")
+    parts = []
+    for label, value in values.items():
+        if not (label.isascii() and label.isidentifier()):
+            raise ValueError(f"bad label {label!r}")
+        if not math.isfinite(value):
+            raise ValueError(f"value for {label!r} is not finite")
+        parts.append(f"{label}:{_number(value)}")
+    return ",".join(parts)
+
+
+def _number(value: float) -> str:
+    """The shortest text that reads back as exactly `value`: `5` for 5.0, `0.59`, `1234567`.
+
+    A fixed number of significant digits would round a board clock: `{:g}` writes 1234567 as 1.23457e+06.
+    """
+
+    if value.is_integer() and abs(value) < 1e15:
+        return f"{value:.0f}"  # Exact below 1e15, and keeps the sign of -0.
+    return repr(float(value))
 
 
 @dataclass(frozen=True)
@@ -176,7 +207,7 @@ def format_csv(times_s: Sequence[float], rows: Sequence[Mapping[str, float]]) ->
     for time_s, row in zip(times_s, rows, strict=True):
         if set(row) != set(labels):
             raise ValueError("rows carry different labels")
-        lines.append(f"{time_s:.4f}," + ",".join(f"{row[label]:g}" for label in labels))
+        lines.append(f"{time_s:.4f}," + ",".join(_number(row[label]) for label in labels))
     return "\n".join(lines) + "\n"
 
 

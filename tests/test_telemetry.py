@@ -11,10 +11,24 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 import pytest
 
-from vertexnova.lab.telemetry import TIME_COLUMN, channel_stats, collect, format_csv, load_csv, parse_line, rate_hz
+from vertexnova.lab.telemetry import (
+    BOARD_CLOCK,
+    TIME_COLUMN,
+    channel_stats,
+    collect,
+    format_csv,
+    format_line,
+    load_csv,
+    parse_line,
+    rate_hz,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+SAMPLE_RUNS = sorted((ROOT / "samples").glob("*/*/data/run.csv"))
 
 
 def test_parses_a_normal_line() -> None:
@@ -232,3 +246,37 @@ def test_format_csv_rejects_mismatched_input() -> None:
 def test_format_csv_rejects_the_reserved_time_label() -> None:
     with pytest.raises(ValueError, match="reserved"):
         format_csv([0.0], [{"host_s": 1.0, "a": 2.0}])
+
+
+def test_format_csv_keeps_every_digit_of_a_large_value() -> None:
+    # A board clock passes 1e6 ms after 17 minutes; six significant digits would round it to 10 ms steps.
+    rows = [{BOARD_CLOCK: 999999.0, "us": 1234.5}, {BOARD_CLOCK: 1234567.0, "us": 2500001.0}]
+    text = format_csv([0.0, 0.02], rows)
+    assert text.splitlines()[2] == "0.0200,1234567,2500001"
+    assert load_csv(text)[1] == rows
+
+
+@pytest.mark.parametrize(("value", "text"), [(5.0, "5"), (-0.0, "-0"), (0.1, "0.1"), (2.5e-7, "2.5e-07"), (-3.0, "-3")])
+def test_format_csv_writes_the_shortest_exact_number(value: float, text: str) -> None:
+    assert format_csv([0.0], [{"v": value}]).splitlines()[1] == f"0.0000,{text}"
+
+
+@pytest.mark.parametrize("csv", SAMPLE_RUNS, ids=lambda path: path.parent.parent.name)
+def test_rewriting_a_committed_run_keeps_its_values(csv: Path) -> None:
+    times_s, rows = load_csv(csv.read_text(encoding="ascii"))
+    assert load_csv(format_csv(times_s, rows)) == (times_s, rows)
+
+
+def test_format_line_round_trips_through_parse_line() -> None:
+    values = {BOARD_CLOCK: 1234567.0, "volts": 2.5, "dt_us": -12.0, "x": 0.1}
+    line = format_line(values)
+    assert line == "t_ms:1234567,volts:2.5,dt_us:-12,x:0.1"
+    assert parse_line(line) == values
+
+
+@pytest.mark.parametrize(
+    "values", [{}, {"has space": 1.0}, {"1st": 1.0}, {"caf\u00e9": 1.0}, {"v": math.nan}, {"v": math.inf}]
+)
+def test_format_line_rejects_what_the_parser_would(values: dict[str, float]) -> None:
+    with pytest.raises(ValueError):
+        format_line(values)

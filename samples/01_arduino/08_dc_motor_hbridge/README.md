@@ -66,7 +66,7 @@ uv run --extra plot vnelab-plot samples/01_arduino/08_dc_motor_hbridge/data/run.
 
 ## Expected Output
 
-Compile: `Sketch uses 5742 bytes (17%)`, `Global variables use 316 bytes (15%)`, no warnings. The motor stays released until `D4`, then cycles until the estop opens: every drive pin low, the shaft free. After a reset the lamp returns to 1 Hz and the motor stays idle until `D4`. `vnelab-plot` on the committed run (recorded before the sketch moved onto the vnelab library; the line is the same), selected channels:
+Compile: `Sketch uses 5744 bytes (17%)`, `Global variables use 316 bytes (15%)`, no warnings. The motor stays released until `D4`, then cycles until the estop opens: every drive pin low, the shaft free. After a reset the lamp returns to 1 Hz and the motor stays idle until `D4`. `vnelab-plot` on the committed run (recorded before the sketch moved onto the vnelab library; the line is the same, except that the board clock `t` is now `t_ms`, renamed in the file too), selected channels:
 
 ```
 run.csv: 3003 lines over 60.0 s, 50.0 lines/s

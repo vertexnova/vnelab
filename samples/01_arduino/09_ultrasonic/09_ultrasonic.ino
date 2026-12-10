@@ -12,9 +12,9 @@
 // 09_ultrasonic: an HC-SR04 range sensor read 16 times a second, a median filter over the last 5 readings, and two
 // LEDs that say near (red) or clear (green), with a band between them so the LEDs never flicker at an edge.
 //
-//   t:12340,us:2917,md:2915,mm:499,rd:0,gn:1
+//   t_ms:12340,us:2917,md:2915,mm:499,rd:0,gn:1
 //
-// t    the board's millis()
+// t_ms the board's millis(): the clock vnelab-plot and vnelab-diagnose time the run by
 // us   the raw echo in microseconds: the round trip of one ping. 0 means no echo came back before the timeout
 // md   the median of the valid readings among the last 5, in microseconds. 0 while fewer than 3 of the 5 are valid
 // mm   md as millimetres, with sound at 343 m/s (dry air at about 20 C): md * 343 / 2000
@@ -95,7 +95,7 @@ void loop() {
     digitalWrite(kGreenPin, g_is_near ? LOW : HIGH);
 
     vne::lab::TelemetryLine line(Serial);
-    line.add(F("t"), static_cast<long>(now_ms)).add(F("us"), static_cast<long>(raw_us));
+    line.add(F("t_ms"), static_cast<long>(now_ms)).add(F("us"), static_cast<long>(raw_us));
     line.add(F("md"), static_cast<long>(median_us)).add(F("mm"), mm);
     line.add(F("rd"), digitalRead(kRedPin) == HIGH ? 1L : 0L);
     line.add(F("gn"), digitalRead(kGreenPin) == HIGH ? 1L : 0L);

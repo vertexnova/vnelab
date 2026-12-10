@@ -12,9 +12,9 @@
 // 07_servo: a pot commands an SG90 servo on D9, under the latched estop of 06. The Uno also samples the servo's
 // supply, to catch the dip when the servo pulls current.
 //
-//   t:12340,st:0,es:0,rs:0,n:0,ed:0,pot:512,us:1500,on:1,lo:508,av:511
+//   t_ms:12340,st:0,es:0,rs:0,n:0,ed:0,pot:512,us:1500,on:1,lo:508,av:511
 //
-// t    the board's millis()
+// t_ms the board's millis(): the clock vnelab-plot and vnelab-diagnose time the run by
 // st   0 ARMED, 1 STOP (latched)
 // es   1 while the estop contact is open (active)
 // rs   1 while reset is held (debounced)
@@ -142,7 +142,7 @@ void loop() {
     g_lamp.update(now_ms);
 
     vne::lab::TelemetryLine line(Serial);
-    line.add(F("t"), static_cast<long>(now_ms)).add(F("st"), stop.is_latched ? 1L : 0L);
+    line.add(F("t_ms"), static_cast<long>(now_ms)).add(F("st"), stop.is_latched ? 1L : 0L);
     line.add(F("es"), stop.is_active ? 1L : 0L).add(F("rs"), g_reset.isPressed() ? 1L : 0L);
     line.add(F("n"), static_cast<long>(stop.stops)).add(F("ed"), static_cast<long>(stop.edges));
     line.add(F("pot"), static_cast<long>(pot)).add(F("us"), static_cast<long>(g_command_us));
