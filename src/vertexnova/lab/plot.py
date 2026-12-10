@@ -1,3 +1,11 @@
+# ----------------------------------------------------------------------
+# Copyright (c) 2026 Ajeet Singh Yadav. All rights reserved.
+# Licensed under the Apache License, Version 2.0 (the "License")
+#
+# Author:    Ajeet Singh Yadav
+# Created:   December 2026
+# ----------------------------------------------------------------------
+
 """``vnelab-plot`` checks a CSV logged by ``vnelab-log`` and draws it: one panel per channel on a shared time axis.
 
     uv run vnelab-plot samples/01_arduino/08_dc_motor_hbridge/data/run.csv

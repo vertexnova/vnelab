@@ -1,3 +1,11 @@
+# ----------------------------------------------------------------------
+# Copyright (c) 2026 Ajeet Singh Yadav. All rights reserved.
+# Licensed under the Apache License, Version 2.0 (the "License")
+#
+# Author:    Ajeet Singh Yadav
+# Created:   December 2026
+# ----------------------------------------------------------------------
+
 """A red-blob box on the camera image. This is the classical check beside the policy."""
 
 from __future__ import annotations

@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# ----------------------------------------------------------------------
+# Copyright (c) 2026 Ajeet Singh Yadav. All rights reserved.
+# Licensed under the Apache License, Version 2.0 (the "License")
+#
+# Author:    Ajeet Singh Yadav
+# Created:   December 2026
+# ----------------------------------------------------------------------
+
 # Lint, format check, and tests. Same steps as CI, minus the Arduino compile.
 # The C++ library tests (tests/cpp) run when cmake is on PATH.
 set -euo pipefail

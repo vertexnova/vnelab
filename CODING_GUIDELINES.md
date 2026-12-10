@@ -42,7 +42,7 @@ Put the unit in the name when a number has one: `supply_v`, `resistor_ohms`, `ep
 
 ### Structure
 
-- Start every module with a one-line docstring and `from __future__ import annotations`.
+- Start every module with the copyright banner (section 6), a one-line docstring, and `from __future__ import annotations`.
 - Data is a `@dataclass(frozen=True)`. Interfaces are a `typing.Protocol` (see `Robot` in `robots/base.py`). Prefer composition over inheritance.
 - Type every function signature. Use `X | None`, not `Optional[X]`.
 - Raise `ValueError` for bad input, `RuntimeError` for a bad state (for example writing before `connect()`), `KeyError` for an unknown name. No bare `except`.
@@ -97,7 +97,7 @@ python3 scripts/formatter.py --file path/to/sketch.ino
 
 ### Files and classes
 
-- A header starts with `#pragma once` on line 1, then the copyright banner, then a Doxygen block (`@file`, `@brief`, and where the module was born). A `.cpp` or `.ino` starts with the banner.
+- A header starts with `#pragma once` on line 1, then the copyright banner, then a Doxygen block (`@file`, `@brief`, and where the module was born). A `.cpp` or `.ino` starts with the banner. The banner forms are in section 6.
 - Includes in groups, a blank line between them: the file's own header (in a `.cpp`), then library headers (`"core/debouncer.h"`), then `<Arduino.h>` and other Arduino libraries. Every header compiles on its own.
 - The library has two layers. `src/core/` is plain C++11 and never includes `Arduino.h`: it takes times and readings as arguments. `src/arduino/` touches pins, interrupts and `Print`, and calls `core/`. Put a rule in `core/` whenever it can take its inputs as arguments.
 - `explicit` on single-argument constructors. Members get in-class defaults (`bool is_on_{false};`); the initializer list sets only injected values.
@@ -142,6 +142,18 @@ These hold in every sample, and the README of any sample that touches them repea
 - Figures are SVG when drawn (they diff and render on GitHub), JPEG or PNG for photos. Render a diagram and look at it before committing it.
 
 ## 6. Text
+
+- Every code file starts with the VertexNova copyright banner: sketches, C++, Python, shell and CMake. C and C++ use the `/* */` form, first in a `.cpp` or `.ino` and right after `#pragma once` in a header. Python and shell use the `#` form, after the shebang if there is one, before the docstring. CMake uses the `#====` form. Copy it from a file next to yours and set `Created:` to the month you write it. [`tests/test_copyright.py`](tests/test_copyright.py) checks every file under `samples/`, `src/`, `tests/` and `scripts/`.
+
+```python
+# ----------------------------------------------------------------------
+# Copyright (c) 2026 Ajeet Singh Yadav. All rights reserved.
+# Licensed under the Apache License, Version 2.0 (the "License")
+#
+# Author:    Ajeet Singh Yadav
+# Created:   December 2026
+# ----------------------------------------------------------------------
+```
 
 - Plain ASCII in code, comments, docs, and commit messages: no em dashes, no curly quotes, no arrows other than `->`, no emoji. Terse prose. See the `plain-ascii-authoring` skill in `vneskills`.
 - Scan before committing:
