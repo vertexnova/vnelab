@@ -1,3 +1,11 @@
+# ----------------------------------------------------------------------
+# Copyright (c) 2026 Ajeet Singh Yadav. All rights reserved.
+# Licensed under the Apache License, Version 2.0 (the "License")
+#
+# Author:    Ajeet Singh Yadav
+# Created:   December 2026
+# ----------------------------------------------------------------------
+
 """Telemetry lines from a board: `label:value,label:value`, the format the Arduino Serial Plotter reads.
 
 Parsing, logging, and statistics, with no serial port: the port is passed in as a function. Host timestamps

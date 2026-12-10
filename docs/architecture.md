@@ -11,8 +11,8 @@ Every robot in vnelab, from the smart car to the capstone, has the same seven la
  6  Policies        scripted -> PID -> behavior cloning / ACT -> RL -> VLA
  5  Lab services    diagnostics, safety clamp, recorder, eval tags     src/vertexnova/lab/
  4  Robot API       read() -> Observation, write(Action)               src/vertexnova/lab/robots/
- 3  Transport       serial line protocol, servo bus, USB cameras       firmware/ + robots/serial_joint.py
- 2  Firmware        fixed-rate loop, drivers, PID, estop, watchdog     samples/01_arduino -> firmware/
+ 3  Transport       serial line protocol, servo bus, USB cameras       vnelab + robots/serial_joint.py
+ 2  Firmware        fixed-rate loop, drivers, PID, estop, watchdog     samples/01_arduino/libraries/vnelab
  1  Electrical      power, signals, actuators, sensors                 hardware/ (BOM, wiring, CAD)
 ```
 
@@ -21,8 +21,8 @@ A layer talks only to its neighbours. A policy never touches a pin, and a sketch
 | Layer | Where it lives | First built in |
 |---|---|---|
 | 1 Electrical | `hardware/` | `01_arduino/00_blink` |
-| 2 Firmware | `samples/01_arduino/` -> `firmware/` | `01_arduino/00_blink` |
-| 3 Transport | `firmware/`, `src/vertexnova/lab/robots/serial_joint.py` | `02_raspberry_pi/04_pi_drives_car` |
+| 2 Firmware | `samples/01_arduino/` -> `samples/01_arduino/libraries/vnelab/` | `01_arduino/00_blink` |
+| 3 Transport | `vnelab`, `src/vertexnova/lab/robots/serial_joint.py` | `02_raspberry_pi/04_pi_drives_car` |
 | 4 Robot API | `src/vertexnova/lab/robots/` | `02_raspberry_pi/04_pi_drives_car` |
 | 5 Lab services | `src/vertexnova/lab/` | `01_arduino/00_blink` (bench diagnostics) |
 | 6 Policies | `src/vertexnova/lab/policies/`, training on the Spark | `01_arduino/11_smart_car` (scripted), `02_raspberry_pi/08_behavior_cloning` (learned) |
@@ -53,7 +53,7 @@ Power: the Uno's logic runs on USB 5 V throughout. Actuators leave USB as they a
 
 ## Firmware: one library, grown module by module
 
-Samples stay as lessons and are never rewritten to match the library. When a second sample needs a piece of a first sample's code, that piece graduates into `firmware/libraries/VneLab/`, and later sketches include it.
+Samples stay as lessons and are never rewritten to match the library. When a second sample needs a piece of a first sample's code, that piece graduates into [`samples/01_arduino/libraries/vnelab/`](../samples/01_arduino/libraries/vnelab/README.md), and later sketches include it.
 
 | Module | Born in | Graduates at |
 |---|---|---|
@@ -94,12 +94,12 @@ These hold at every stage, on every robot.
 - **Safety at every layer.** A resistor in the circuit, an estop in the firmware, a clamp in the lab services, a timeout on the transport. No single layer is trusted to catch everything.
 - **Measure, then trust.** Measured values go into `configs/*.yaml`. Diagnostics check those recorded values for consistency (limits, ids, a supply that is not low against nominal) and that the named ports and folders exist. They do not re-measure the hardware: if the bench changes and the file does not, they cannot tell.
 - **One `Robot` contract.** The car, the SO-101, and the sim twin all implement `read() -> Observation` and `write(Action)`.
-- **Lessons in `samples/`, reused code in `firmware/` and `src/`.** Each reused piece has a check in CI: a pytest for Python, a compile for C++.
+- **Lessons in `samples/`, reused code in `vnelab` and `src/`.** Each reused piece has a check in CI: a pytest for Python, a compile and a GoogleTest for C++.
 
 ## Where the first circuit fits
 
 `samples/01_arduino/00_blink` touches three layers on day one:
 
-- **Layer 1, electrical.** The `A2` LED is the robot's first output channel and becomes the status lamp above. The resistor is the first safety part. `src/vertexnova/lab/circuit.py` enforces it in code: a current above 20 mA is an `overcurrent` fault. The current depends on the supply and the LED drop, so the cutoff is not a fixed resistance (about 150 ohm for a red LED on 5 V).
+- **Layer 1, electrical.** The `A2` LED is the robot's first output channel and becomes the status lamp above. The resistor is the first safety part: with 1 kohm, about (5 - 2) / 1000 = 3 mA flows, far below the 20 mA a pin should source. The current depends on the supply and the LED drop, so the smallest safe resistor is not a fixed value (about 150 ohm for a red LED on 5 V).
 - **Layer 2, firmware.** The sketch shape (pins as named constants from the pin map, safe outputs in `setup`, work in `loop`) is the shape of every later sketch. Task 05 replaces `delay` with a fixed-rate loop, and the 1 Hz blink becomes the heartbeat.
-- **Layer 5, lab services.** `main.py` runs diagnostics on `configs/bench.yaml`. The rail voltage you measure goes into `supply_measured_v`. The same supply check (`BROWNOUT_RATIO` in `src/vertexnova/lab/diagnostics.py`) compares that stored value with 85 percent of `supply_nominal_v`. It checks a number you recorded; it does not monitor the supply live. A reading taken under load (the SO-101 later) is only as good as when you took it.
+- **Layer 5, lab services.** `vnelab-diagnose configs/bench.yaml` runs diagnostics on the bench file. The rail voltage you measure goes into `supply_measured_v`. The same supply check (`BROWNOUT_RATIO` in `src/vertexnova/lab/diagnostics.py`) compares that stored value with 85 percent of `supply_nominal_v`. It checks a number you recorded; it does not monitor the supply live. A reading taken under load (the SO-101 later) is only as good as when you took it.

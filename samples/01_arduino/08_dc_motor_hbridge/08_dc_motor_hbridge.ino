@@ -1,3 +1,14 @@
+/* ---------------------------------------------------------------------
+ * Copyright (c) 2026 Ajeet Singh Yadav. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License")
+ *
+ * Author:    Ajeet Singh Yadav
+ * Created:   December 2026
+ *
+ * Autodoc:   yes
+ * ----------------------------------------------------------------------
+ */
+
 // 08_dc_motor_hbridge: one DC motor on an L298N, run forward, brake, reverse, brake, under the latched estop of 06.
 // The Uno also samples the motor pack's voltage, to catch the sag when the motor pulls current.
 //
@@ -31,27 +42,16 @@
 // There is no command timeout: the cycle runs on this board, so there is no host to go quiet.
 // The timeout arrives with a host, in 02_raspberry_pi/04.
 
-#include <VneLab.h>
+#include <vnelab.h>
 
-// Pins come from the track pin map in ../README.md.
-constexpr uint8_t kEstopPin = 2;  // Interrupt 0.
-constexpr uint8_t kStartPin = 4;
-constexpr uint8_t kEnablePin = 5;  // ENA, PWM on Timer0: it shares the timer with millis(), so its rate stays as it is.
-constexpr uint8_t kIn1Pin = 7;
-constexpr uint8_t kIn2Pin = 8;
-constexpr uint8_t kSupplyPin = A1;
-constexpr uint8_t kLampPin = A2;
-constexpr uint8_t kResetPin = A3;
-// Every motor pin of the map, motor B included. Nothing is wired to motor B, but its pins stay low.
-constexpr uint8_t kMotorPins[] = {5, 6, 7, 8, 10, 11};
-constexpr uint8_t kMotorPinCount = sizeof(kMotorPins) / sizeof(kMotorPins[0]);
+namespace pins = vne::lab::pins;  // The track pin map in ../README.md.
 
 constexpr bool kEstopNormallyClosed = true;
 constexpr unsigned long kRateHz = 50;
 constexpr unsigned long kDebounceMs = 20;
 constexpr unsigned long kResetHoldMs = 1000;
 
-// The cycle, in whole numbers so vertexnova.lab.motor can repeat it exactly.
+// The cycle, in whole numbers.
 constexpr unsigned long kPhaseMs = 1500;
 constexpr int kRunPwm = 160;     // About 63 percent duty. Not 255: the first run should be gentle.
 constexpr int kRampStepPwm = 8;  // Per tick: 0 to 160 in 0.4 s, so the start does not slam the supply.
@@ -60,115 +60,69 @@ static_assert(kRampStepPwm > 0, "the speed must be able to change");
 static_assert(kRunPwm > 0 && kRunPwm <= 255, "analogWrite takes 0 to 255");
 
 // What the `ph` channel means. The four run phases go in order and wrap; forward and reverse never touch.
-constexpr uint8_t kForward = 0;
-constexpr uint8_t kBrakeAfterForward = 1;
-constexpr uint8_t kReverse = 2;
-constexpr uint8_t kBrakeAfterReverse = 3;
-constexpr uint8_t kIdle = 4;
-constexpr uint8_t kStopped = 5;
+enum class Phase : uint8_t {
+    eForward = 0,
+    eBrakeAfterForward = 1,
+    eReverse = 2,
+    eBrakeAfterReverse = 3,
+    eIdle = 4,
+    eStopped = 5,
+};
+constexpr uint8_t kRunPhaseCount = 4;
 
-// Runs from the estop interrupt: no delay(), I2C or Serial. The enable goes first, so the bridge stops driving
-// before anything else changes. digitalWrite() on D5 also disconnects the PWM from the pin.
-void makeSafe() {
-    for (uint8_t i = 0; i < kMotorPinCount; ++i) {
-        digitalWrite(kMotorPins[i], LOW);
-    }
-}
+// The estop interrupt calls pins::motorPinsLow(): the enables go first, so the bridge stops driving before anything
+// else changes. digitalWrite() on D5 also disconnects the PWM from the pin.
+vne::lab::Estop g_estop(pins::kEstop, kEstopNormallyClosed, kResetHoldMs, pins::motorPinsLow);
+vne::lab::Button g_reset(pins::kReset, kDebounceMs);
+vne::lab::Button g_start(pins::kButton, kDebounceMs);
+vne::lab::StatusLamp g_lamp(pins::kLamp);
+vne::lab::RateLoop g_rate(kRateHz);
+vne::lab::SupplyMonitor g_supply(pins::kProbe);  // The pack divider on A1.
+// Motor A. ENA on D5 is PWM on Timer0: it shares the timer with millis(), so its rate stays as it is. Release and
+// brake, and the enable off before a change of direction, are in libraries/vnelab/src/arduino/hbridge_motor.h.
+vne::lab::HBridgeMotor g_motor(pins::kMotorAEnable, pins::kMotorAIn1, pins::kMotorAIn2);
 
-vne::lab::Estop gEstop(kEstopPin, kEstopNormallyClosed, kResetHoldMs, makeSafe);
-vne::lab::Button gReset(kResetPin, kDebounceMs);
-vne::lab::Button gStart(kStartPin, kDebounceMs);
-vne::lab::StatusLamp gLamp(kLampPin);
-vne::lab::RateLoop gRate(kRateHz);
+Phase g_phase = Phase::eIdle;
+unsigned long g_phase_start_ms = 0;
+int g_pwm = 0;               // The duty written to ENA.
+bool g_was_latched = false;  // The stop was latched on the previous tick.
 
-uint8_t gPhase = kIdle;
-unsigned long gPhaseStartMs = 0;
-int gPwm = 0;              // The duty written to ENA.
-bool gWasLatched = false;  // The stop was latched on the previous tick.
-
-// The supply samples of the window that is running.
-int gSupplyLow = 1023;
-unsigned long gSupplySum = 0;
-unsigned int gSupplyCount = 0;
-
-void sampleSupply() {
-    const int counts = analogRead(kSupplyPin);
-    if (counts < gSupplyLow) {
-        gSupplyLow = counts;
-    }
-    gSupplySum += counts;
-    ++gSupplyCount;
-}
-
-// The four things the bridge can be told. A change of direction pins happens with the enable off: after a brake
-// the enable is fully on, and the new direction would otherwise get full duty until the ramped duty is written.
-void release() {
-    digitalWrite(kEnablePin, LOW);
-    digitalWrite(kIn1Pin, LOW);
-    digitalWrite(kIn2Pin, LOW);
-}
-
-void setDirection(uint8_t in1, uint8_t in2) {
-    if (digitalRead(kIn1Pin) != in1 || digitalRead(kIn2Pin) != in2) {
-        digitalWrite(kEnablePin, LOW);
-    }
-    digitalWrite(kIn1Pin, in1);
-    digitalWrite(kIn2Pin, in2);
-}
-
-void driveForward(int pwm) {
-    setDirection(HIGH, LOW);
-    analogWrite(kEnablePin, pwm);
-}
-
-void driveReverse(int pwm) {
-    setDirection(LOW, HIGH);
-    analogWrite(kEnablePin, pwm);
-}
-
-void brake() {
-    digitalWrite(kIn1Pin, HIGH);
-    digitalWrite(kIn2Pin, HIGH);
-    digitalWrite(kEnablePin, HIGH);
-}
-
-// One tick of the speed command: toward the target by at most kRampStepPwm.
-int rampPwm(int current, int target) {
-    return current + constrain(target - current, -kRampStepPwm, kRampStepPwm);
+Phase nextRunPhase(Phase phase) {
+    return static_cast<Phase>((static_cast<uint8_t>(phase) + 1) % kRunPhaseCount);
 }
 
 // One tick of the cycle, with interrupts off and the stop not latched.
-void stepCycle(unsigned long now_ms, bool start_pressed) {
-    if (gPhase == kIdle) {
+void stepCycle(unsigned long now_ms, bool has_start_press) {
+    if (g_phase == Phase::eIdle) {
         // A start counts only on the tick after the re-arm: a reset alone never moves the motor.
-        if (start_pressed && !gWasLatched) {
-            gPhase = kForward;
-            gPhaseStartMs = now_ms;
-            gPwm = 0;
+        if (has_start_press && !g_was_latched) {
+            g_phase = Phase::eForward;
+            g_phase_start_ms = now_ms;
+            g_pwm = 0;
         }
-    } else if (now_ms - gPhaseStartMs >= kPhaseMs) {
-        gPhase = (gPhase + 1) % 4;
-        gPhaseStartMs = now_ms;
-        gPwm = 0;  // A fresh run phase starts from zero: never from the brake's 255.
+    } else if (now_ms - g_phase_start_ms >= kPhaseMs) {
+        g_phase = nextRunPhase(g_phase);
+        g_phase_start_ms = now_ms;
+        g_pwm = 0;  // A fresh run phase starts from zero: never from the brake's 255.
     }
 
-    switch (gPhase) {
-        case kForward:
-            gPwm = rampPwm(gPwm, kRunPwm);
-            driveForward(gPwm);
+    switch (g_phase) {
+        case Phase::eForward:
+            g_pwm = vne::lab::rampToward(g_pwm, kRunPwm, kRampStepPwm);
+            g_motor.forward(g_pwm);
             break;
-        case kReverse:
-            gPwm = rampPwm(gPwm, kRunPwm);
-            driveReverse(gPwm);
+        case Phase::eReverse:
+            g_pwm = vne::lab::rampToward(g_pwm, kRunPwm, kRampStepPwm);
+            g_motor.reverse(g_pwm);
             break;
-        case kBrakeAfterForward:
-        case kBrakeAfterReverse:
-            gPwm = kBrakePwm;
-            brake();
+        case Phase::eBrakeAfterForward:
+        case Phase::eBrakeAfterReverse:
+            g_pwm = kBrakePwm;
+            g_motor.brake();
             break;
         default:
-            gPwm = 0;
-            release();
+            g_pwm = 0;
+            g_motor.release();
             break;
     }
 }
@@ -176,63 +130,55 @@ void stepCycle(unsigned long now_ms, bool start_pressed) {
 // Runs once after power-on or reset.
 void setup() {
     // Outputs first, in a safe state, then the inputs.
-    for (uint8_t i = 0; i < kMotorPinCount; ++i) {
-        pinMode(kMotorPins[i], OUTPUT);
-    }
-    makeSafe();
-    gLamp.begin();
-    gReset.begin();
-    gStart.begin();
-    gEstop.begin();
+    pins::motorPinsBegin();
+    g_motor.begin();
+    g_lamp.begin();
+    g_reset.begin();
+    g_start.begin();
+    g_estop.begin();
     Serial.begin(115200);
-    gRate.begin();
+    g_rate.begin(micros());
 }
 
 // Runs forever after setup(). The stop does not depend on anything below: the interrupt has already acted.
 void loop() {
-    if (!gRate.due()) {
-        sampleSupply();  // Between ticks, watch the pack as fast as the ADC allows.
+    if (!g_rate.tryTick(micros())) {
+        g_supply.sample();  // Between ticks, watch the pack as fast as the ADC allows.
         return;
     }
     const unsigned long now_ms = millis();
-    if (gSupplyCount == 0) {
-        sampleSupply();
-    }
-    const int supply_low = gSupplyLow;
-    const int supply_mean = static_cast<int>(gSupplySum / gSupplyCount);
-    gSupplyLow = 1023;
-    gSupplySum = 0;
-    gSupplyCount = 0;
+    const vne::lab::MinMeanWindow::Window supply = g_supply.take();
 
-    gReset.update(now_ms);
-    gStart.update(now_ms);
-    gEstop.update(now_ms, gReset.pressed());
+    g_reset.update(now_ms);
+    g_start.update(now_ms);
+    g_estop.update(now_ms, g_reset.isPressed());
 
     // Check the latch and drive the bridge with interrupts off: a stop that lands in between would be undone.
     noInterrupts();
-    const vne::lab::Estop::Snapshot stop = gEstop.snapshot();
-    if (stop.latched) {
-        gPhase = kIdle;  // After a re-arm the motor waits for D4.
-        gPwm = 0;
+    const vne::lab::Estop::Snapshot stop = g_estop.snapshot();
+    if (stop.is_latched) {
+        g_phase = Phase::eIdle;  // After a re-arm the motor waits for D4.
+        g_pwm = 0;
     } else {
-        stepCycle(now_ms, gStart.pressedEdge());
+        stepCycle(now_ms, g_start.hasPressEdge());
     }
-    gWasLatched = stop.latched;
-    const uint8_t phase = stop.latched ? kStopped : gPhase;
-    const bool in1 = digitalRead(kIn1Pin) == HIGH;
-    const bool in2 = digitalRead(kIn2Pin) == HIGH;
-    const int duty = gPwm;
+    g_was_latched = stop.is_latched;
+    const Phase phase = stop.is_latched ? Phase::eStopped : g_phase;
+    const bool is_in1_high = g_motor.isIn1High();
+    const bool is_in2_high = g_motor.isIn2High();
+    const int duty = g_pwm;
     interrupts();
 
-    gLamp.setPattern(stop.latched ? vne::lab::StatusLamp::kStop : vne::lab::StatusLamp::kHeartbeat);
-    gLamp.update(now_ms);
+    g_lamp.setPattern(stop.is_latched ? vne::lab::StatusLamp::Pattern::eStop
+                                      : vne::lab::StatusLamp::Pattern::eHeartbeat);
+    g_lamp.update(now_ms);
 
     vne::lab::TelemetryLine line(Serial);
-    line.add(F("t"), static_cast<long>(now_ms)).add(F("st"), stop.latched ? 1L : 0L);
-    line.add(F("es"), stop.active ? 1L : 0L).add(F("rs"), gReset.pressed() ? 1L : 0L);
+    line.add(F("t"), static_cast<long>(now_ms)).add(F("st"), stop.is_latched ? 1L : 0L);
+    line.add(F("es"), stop.is_active ? 1L : 0L).add(F("rs"), g_reset.isPressed() ? 1L : 0L);
     line.add(F("ed"), static_cast<long>(stop.edges)).add(F("ph"), static_cast<long>(phase));
-    line.add(F("d1"), in1 ? 1L : 0L).add(F("d2"), in2 ? 1L : 0L).add(F("en"), static_cast<long>(duty));
-    line.add(F("bt"), gStart.pressed() ? 1L : 0L).add(F("lo"), static_cast<long>(supply_low));
-    line.add(F("av"), static_cast<long>(supply_mean));
+    line.add(F("d1"), is_in1_high ? 1L : 0L).add(F("d2"), is_in2_high ? 1L : 0L).add(F("en"), static_cast<long>(duty));
+    line.add(F("bt"), g_start.isPressed() ? 1L : 0L).add(F("lo"), static_cast<long>(supply.low));
+    line.add(F("av"), static_cast<long>(supply.mean));
     line.end();
 }

@@ -1,3 +1,11 @@
+# ----------------------------------------------------------------------
+# Copyright (c) 2026 Ajeet Singh Yadav. All rights reserved.
+# Licensed under the Apache License, Version 2.0 (the "License")
+#
+# Author:    Ajeet Singh Yadav
+# Created:   December 2026
+# ----------------------------------------------------------------------
+
 """``vnelab-diagnose`` prints one line per check."""
 
 from __future__ import annotations

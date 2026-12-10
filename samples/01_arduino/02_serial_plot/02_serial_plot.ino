@@ -1,17 +1,29 @@
+/* ---------------------------------------------------------------------
+ * Copyright (c) 2026 Ajeet Singh Yadav. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License")
+ *
+ * Author:    Ajeet Singh Yadav
+ * Created:   December 2026
+ *
+ * Autodoc:   yes
+ * ----------------------------------------------------------------------
+ */
+
 // 02_serial_plot: print four numbers 50 times a second as `label:value,label:value` lines.
 //
 // This is the format the Arduino Serial Plotter reads (colon after the label, comma between parts, no space
 // after the colon) and the format vnelab's host logger parses. Example line:
 //   sine:0.59,button:0,a1_v:2.51,vcc_v:4.88
+// vne::lab::TelemetryLine writes it (libraries/vnelab/src/arduino/telemetry.h): label, ':', value, ',' between parts,
+// and a newline from end().
 //
 // Circuit: the 00 lamp and the 01 button stay as wired (D4 to GND, INPUT_PULLUP). One extra jumper goes on A1:
 // leave it open, or move it to the GND rail (0 V), the Uno 3V3 pin (3.3 V) or the 5V rail (5 V). Never wire A1
 // to an output pin.
 
-// Pins come from the track pin map in ../README.md.
-constexpr int kButtonPin = 4;
-constexpr int kProbePin = A1;
-constexpr int kLampPin = A2;
+#include <vnelab.h>
+
+namespace pins = vne::lab::pins;  // The track pin map in ../README.md.
 
 // 20 ms is 50 lines a second. At 115200 baud, 10 bits per character, a line of 42 characters takes about
 // 3.7 ms on the wire, so the link tops out near 270 lines a second. Try 1 ms and the real rate drops to that.
@@ -42,10 +54,10 @@ float readSupplyV() {
 // Runs once after power-on or reset.
 void setup() {
     // Outputs first, in a safe state, then the inputs.
-    pinMode(kLampPin, OUTPUT);
-    digitalWrite(kLampPin, LOW);
-    pinMode(kButtonPin, INPUT_PULLUP);
-    pinMode(kProbePin, INPUT);  // No pull-up: an open A1 floats and reads noise.
+    pinMode(pins::kLamp, OUTPUT);
+    digitalWrite(pins::kLamp, LOW);
+    pinMode(pins::kButton, INPUT_PULLUP);
+    pinMode(pins::kProbe, INPUT);  // No pull-up: an open A1 floats and reads noise.
 
     Serial.begin(115200);
 }
@@ -53,36 +65,32 @@ void setup() {
 // Runs forever after setup(). Printing is scheduled from the clock, not from delay(). The only delay in
 // the program is the 2 ms in readSupplyV(), once a second.
 void loop() {
-    static unsigned long last_print_ms = 0;
-    static unsigned long lines = 0;
-    static float supply_v = 0.0f;
+    static unsigned long s_last_print_ms = 0;
+    static unsigned long s_lines = 0;
+    static float s_supply_v = 0.0f;
 
     const unsigned long now_ms = millis();
     // Unsigned subtraction stays correct when millis() wraps. Adding the period, not now_ms, keeps the
     // average rate exact even when one pass is late.
-    if (now_ms - last_print_ms < kPeriodMs) {
+    if (now_ms - s_last_print_ms < kPeriodMs) {
         return;
     }
-    last_print_ms += kPeriodMs;
+    s_last_print_ms += kPeriodMs;
 
-    if (lines % kSupplyEveryLines == 0) {
-        supply_v = readSupplyV();
+    if (s_lines % kSupplyEveryLines == 0) {
+        s_supply_v = readSupplyV();
     }
-    ++lines;
+    ++s_lines;
 
     // Use the position inside one period so the float never loses precision as millis() grows.
     const float phase = static_cast<float>(now_ms % kSinePeriodMs) / static_cast<float>(kSinePeriodMs);
     const float sine = sinf(2.0f * PI * phase);
-    const int pressed = (digitalRead(kButtonPin) == LOW) ? 1 : 0;  // Raw, not debounced. See 01_button.
-    const float a1_v = static_cast<float>(analogRead(kProbePin)) * kAdcRefV / 1023.0f;
+    const long pressed = (digitalRead(pins::kButton) == LOW) ? 1 : 0;  // Raw, not debounced. See 01_button.
+    const float a1_v = static_cast<float>(analogRead(pins::kProbe)) * kAdcRefV / 1023.0f;
 
-    // F("...") keeps the constant strings in flash instead of the Uno's 2 KB of RAM.
-    Serial.print(F("sine:"));
-    Serial.print(sine, 2);
-    Serial.print(F(",button:"));
-    Serial.print(pressed);
-    Serial.print(F(",a1_v:"));
-    Serial.print(a1_v, 2);
-    Serial.print(F(",vcc_v:"));
-    Serial.println(supply_v, 2);
+    // F("...") keeps the labels in flash instead of the Uno's 2 KB of RAM.
+    vne::lab::TelemetryLine line(Serial);
+    line.add(F("sine"), sine, 2).add(F("button"), pressed);
+    line.add(F("a1_v"), a1_v, 2).add(F("vcc_v"), s_supply_v, 2);
+    line.end();
 }

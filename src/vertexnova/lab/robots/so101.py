@@ -1,3 +1,11 @@
+# ----------------------------------------------------------------------
+# Copyright (c) 2026 Ajeet Singh Yadav. All rights reserved.
+# Licensed under the Apache License, Version 2.0 (the "License")
+#
+# Author:    Ajeet Singh Yadav
+# Created:   December 2026
+# ----------------------------------------------------------------------
+
 """LeRobot command lines built only from the hardware and the task.
 
 The lab does not reimplement the SO-101 driver. These argv lists are the

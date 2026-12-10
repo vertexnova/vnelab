@@ -7,19 +7,10 @@ The package `vertexnova.lab` is the layer around the robots. LeRobot drives the 
 | Module | Job |
 |---|---|
 | `hardware` | Ports, joint limits, cameras, supply voltage, and a fingerprint of all of it |
-| `circuit` | LED rules: current from Ohm's law, short, missing resistor, supply range, overcurrent, dim |
-| `debounce` | Button rule: a level must hold for a stable time before it counts, one press per push |
 | `telemetry` | Telemetry lines (`label:value,label:value`): parse a line, rate from timestamps, per-channel stats, read a logged CSV |
-| `analog` | ADC rules: counts to volts, two-point calibration from counts to degrees, a hysteresis band, and noise helpers |
-| `pwm` | PWM rules: duty from an `analogWrite` value, the Timer2 frequency, average volts, and the ripple of an RC filter |
-| `timing` | Loop timing: interval statistics (mean, spread, jitter), the drift trend of the error from an ideal grid, and rate and period conversions |
 | `safety.latch` | The latched stop rule of `06_estop_lcd`: a trip latches, releasing does not clear it, and the estop closed plus reset held for the full time does. `LatchTracker` replays a board's log against it |
-| `servo` | The command rule of `07_servo`: pulse from the knob, a slew limit with a deadband, nominal degrees, and the servo supply from a divider reading |
-| `motor` | The bridge rules of `08_dc_motor_hbridge`: what an L298N does for the pin levels (forward, reverse, brake, coast), the ramp rule for the duty, and estimates of motor volts behind the bridge drop and of stall current |
-| `filters` | Filters for noisy readings in the exact form the sketches use: the median and the mean of the valid readings in a window, where 0 means no reading (from `09_ultrasonic`) |
-| `ultrasonic` | Time of flight for `09_ultrasonic`: the speed of sound from the temperature, echo time to millimetres, the board's integer rule, the near/clear LED band with hysteresis that fails safe on no reading, and a least-squares fit of the speed and the module's offset from tape-measured marks |
 | `serial_log` | The host logger behind `vnelab-log`: `log` takes a port name, opens it with pyserial itself, and writes a CSV. Tests replace the `serial` module with a fake. The reading loop, `telemetry.collect`, takes a read function instead |
-| `plot` | `plot_channels`: one stacked plot of a logged run, with matplotlib loaded only when called |
+| `plot` | `vnelab-plot`: checks a logged run (lines, rate, per-channel minimum, maximum, mean) and draws it with `plot_channels`, one stacked panel per channel. matplotlib is loaded only to draw |
 | `diagnostics` | Names the missing wire, port, or file before a run |
 | `robots` | The `Robot` protocol (`connect`, `read`, `write`, `close`), the simulator stub, the serial joint, and the SO-101 command lines |
 | `observation` | `Observation` (images, joints) and `Action` (joint targets), shared by every robot |
@@ -37,4 +28,4 @@ Every robot implements `Robot` ([`robots/base.py`](../../../src/vertexnova/lab/r
 
 ## Where code comes from
 
-Lessons live in `samples/<NN_track>/<NN_task>/`. When a sample's code is needed again, it moves into this package with a test, and the sample imports it. Samples that run without hardware are listed in `SAMPLES` in `tests/test_lab.py`, and the test suite runs each one in CI. A listed sample loads the configuration it names (`configs/bench.yaml`, `configs/so101_sim.yaml`) or none.
+Lessons live in `samples/<NN_track>/<NN_task>/`. When a sample's code is needed again, it moves into this package with a test, and the sample imports it. Board-side rules go to the C++ library instead: the 01_arduino rules (debounce, fixed-rate loop, estop latch, ramp, supply window, H-bridge, range filter) live in `samples/01_arduino/libraries/vnelab`, tested in `tests/cpp/`, with no Python copy. Samples that run without hardware are listed in `SAMPLES` in `tests/test_lab.py`, and the test suite runs each one in CI. A listed sample loads the configuration it names (`configs/bench.yaml`, `configs/so101_sim.yaml`) or none.

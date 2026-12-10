@@ -28,9 +28,11 @@ One folder per task, in order. Run and understand a sample before the next folde
 
 Tool install for macOS, Linux (including the DGX Spark), and Windows is in [setup.md](setup.md). Each sketch lives in `samples/01_arduino/<folder>/<folder>.ino`. The folder name and the `.ino` name must match.
 
+Code the sketches share is the [`vnelab` Arduino library](libraries/vnelab/README.md), beside them in `libraries/` (compile with `--library samples/01_arduino/libraries/vnelab`, or point the IDE sketchbook at this folder). A run is logged with `vnelab-log` into the sample's `data/run.csv` and checked and drawn with `vnelab-plot`.
+
 ## Pins
 
-One map for the whole track, so a later sketch never fights an earlier wire. Motor A and motor B are the two kit motors. In `11_smart_car` they are the left and right wheels.
+One map for the whole track, so a later sketch never fights an earlier wire. In code it is `vne::lab::pins` in [`pin_map.h`](libraries/vnelab/src/arduino/pin_map.h), which mirrors this table. Motor A and motor B are the two kit motors. In `11_smart_car` they are the left and right wheels.
 
 | Pin | Function | From task |
 |---|---|---|
@@ -45,7 +47,7 @@ One map for the whole track, so a later sketch never fights an earlier wire. Mot
 | D12, D13 | Ultrasonic trigger, echo | 09 |
 | A0 | Potentiometer wiper. In 09, with no pot wired, the green LED through 1k | 03 (09) |
 | A1 | Telemetry analog probe: open, or a jumper to GND, 3V3, or 5V. In 04 it is the PWM loopback input from D11. In 09 the red LED through 1k | 02 (04, 09) |
-| A2 | Status lamp: heartbeat and status patterns ([contract](../../firmware/README.md#status-lamp-contract)), through 220 ohm to 1 kohm; compute the current first | 00 |
+| A2 | Status lamp: heartbeat and status patterns ([contract](libraries/vnelab/README.md#status-lamp-contract)), through 220 ohm to 1 kohm; compute the current first | 00 |
 | A3 | Reset button to ground | 06 |
 | A4, A5 | I2C SDA, SCL for the LCD | 06 |
 
@@ -53,7 +55,7 @@ The Servo library takes Timer1, so D9 and D10 lose `analogWrite`. D10 is only a 
 
 ## Rules for every sketch
 
-- A sketch that does not mean to move a motor still drives the H-bridge pins low in `setup`. A floating input can spin a motor.
+- From 06 on, a sketch that does not mean to move a motor still drives the H-bridge pins low in `setup` (`pins::motorPinsBegin()`). A floating input can spin a motor.
 - Motors run from the motor pack or the bench supply, never the Uno 5 V pin. Tie the grounds.
 - Serial runs at 115200.
 - No long `delay()` once a motor is wired. An estop press must act at once.

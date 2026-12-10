@@ -1,3 +1,14 @@
+/* ---------------------------------------------------------------------
+ * Copyright (c) 2026 Ajeet Singh Yadav. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License")
+ *
+ * Author:    Ajeet Singh Yadav
+ * Created:   December 2026
+ *
+ * Autodoc:   yes
+ * ----------------------------------------------------------------------
+ */
+
 // 04_pwm: ramp a PWM pin up and down and measure what it really does, 4 times a second.
 //
 //   pwm:120,duty:0.471,freq_hz:489.9,high_us:961,low_us:1080
@@ -18,13 +29,13 @@
 // The frequency is 16 MHz / (prescaler x 510). Do not use D5 or D6 for this: they run on Timer0, which also
 // keeps millis(), so changing its clock would change every delay and timeout in the sketch.
 
-#include <VneLab.h>
+#include <vnelab.h>
 
-// Pins come from the track pin map in ../README.md.
-constexpr int kPwmPin = 11;
-constexpr int kLoopbackPin = A1;
-constexpr int kLampPin = A2;   // The lamp moved to D11. A2 stays driven LOW.
-constexpr int kButtonPin = 4;  // Unused here. Pulled up so a button left wired does not float.
+namespace pins = vne::lab::pins;  // The track pin map in ../README.md.
+
+// D11 is motor B's IN2 from task 08. Until a bridge is wired it is free, and it is the one Timer2 PWM pin.
+constexpr uint8_t kPwmPin = pins::kMotorBIn2;
+constexpr uint8_t kLoopbackPin = pins::kProbe;  // A1.
 
 constexpr int kPrescaler = 64;  // Try 1024 (30.6 Hz, a visible flicker) or 8 (3.9 kHz).
 // -1 runs the staircase. 0 to 255 holds that one analogWrite value for as long as the board is powered, so a
@@ -66,10 +77,10 @@ void setup() {
     // Outputs first, in a safe state, then the inputs.
     pinMode(kPwmPin, OUTPUT);
     digitalWrite(kPwmPin, LOW);
-    pinMode(kLampPin, OUTPUT);
-    digitalWrite(kLampPin, LOW);
-    pinMode(kButtonPin, INPUT_PULLUP);
-    pinMode(kLoopbackPin, INPUT);  // No pull-up: the PWM pin drives it.
+    pinMode(pins::kLamp, OUTPUT);  // The lamp moved to D11. A2 stays driven LOW.
+    digitalWrite(pins::kLamp, LOW);
+    pinMode(pins::kButton, INPUT_PULLUP);  // Unused here. Pulled up so a button left wired does not float.
+    pinMode(kLoopbackPin, INPUT);          // No pull-up: the PWM pin drives it.
 
     // The Arduino startup code already put Timer2 in phase-correct PWM at prescaler 64. Change only the clock.
     TCCR2B = (TCCR2B & ~0x07) | prescalerBits(kPrescaler);
@@ -84,19 +95,20 @@ void setup() {
 // Runs forever after setup(). Printing is scheduled from the clock. The only blocking calls are the two
 // pulseIn() reads, which end after a few PWM periods at most.
 void loop() {
-    static unsigned long last_tick_ms = 0;
-    static unsigned long ticks = 0;
+    static unsigned long s_last_tick_ms = 0;
+    static unsigned long s_ticks = 0;
 
     const unsigned long now_ms = millis();
     // Unsigned subtraction stays correct when millis() wraps. Adding the period, not now_ms, keeps the
     // average rate exact even when one pass is late.
-    if (now_ms - last_tick_ms < kPeriodMs) {
+    if (now_ms - s_last_tick_ms < kPeriodMs) {
         return;
     }
-    last_tick_ms += kPeriodMs;
+    s_last_tick_ms += kPeriodMs;
 
     // The value for this tick was written at the end of the one before, so the pin has long settled.
-    const int value = (kHoldValue >= 0) ? kHoldValue : levelValue(static_cast<int>((ticks / kTicksPerLevel) % kLevels));
+    const int value =
+        (kHoldValue >= 0) ? kHoldValue : levelValue(static_cast<int>((s_ticks / kTicksPerLevel) % kLevels));
 
     // analogWrite(0) and analogWrite(255) hold the pin low or high, so there is nothing to time.
     unsigned long high_us = 0;
@@ -122,8 +134,8 @@ void loop() {
 
     // Apply the next tick's value now, not just before measuring it: a new compare value only takes effect at
     // the next timer cycle, and a pulse measured across the change would mix the old duty with the new.
-    ++ticks;
-    if (kHoldValue < 0 && ticks % kTicksPerLevel == 0) {
-        analogWrite(kPwmPin, levelValue(static_cast<int>((ticks / kTicksPerLevel) % kLevels)));
+    ++s_ticks;
+    if (kHoldValue < 0 && s_ticks % kTicksPerLevel == 0) {
+        analogWrite(kPwmPin, levelValue(static_cast<int>((s_ticks / kTicksPerLevel) % kLevels)));
     }
 }

@@ -13,12 +13,12 @@ Full text: `CODING_GUIDELINES.md` section 2. This is the checklist to apply whil
 
 ## Before you write
 
-- Is there already a function in `src/vertexnova/lab/` that does this? Reuse it. Check `hardware.py`, `diagnostics.py`, `circuit.py`, `safety/limits.py`, `robots/base.py` first.
+- Is there already a function in `src/vertexnova/lab/` that does this? Reuse it. Check `hardware.py`, `diagnostics.py`, `telemetry.py`, `safety/limits.py`, `robots/base.py` first.
 - Is this code needed by a second sample? If not, keep it in the sample's `main.py`.
 
 ## Checklist
 
-1. Module starts with a one-line docstring and `from __future__ import annotations`.
+1. Module starts with the copyright banner (`#` form, after any shebang; copy it from a neighbour, `CODING_GUIDELINES.md` section 6), then a one-line docstring and `from __future__ import annotations`. `tests/test_copyright.py` checks it.
 2. PEP 8 names. The unit is in the name: `supply_v`, `resistor_ohms`, `episode_s`, `angle_rad`.
 3. Data is a `@dataclass(frozen=True)`. Interfaces are a `Protocol` (see `Robot`).
 4. Every signature is typed. `X | None`, not `Optional[X]`.

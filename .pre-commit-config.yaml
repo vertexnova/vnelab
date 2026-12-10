@@ -17,7 +17,7 @@ repos:
         language: system
         types: [python]
 
-  # Arduino sketches and firmware: vne C++ style (.clang-format), clang-format 17.
+  # Arduino sketches, the vnelab library and its tests: vne C++ style (.clang-format), clang-format 17.
   - repo: https://github.com/pre-commit/mirrors-clang-format
     rev: v17.0.6
     hooks:

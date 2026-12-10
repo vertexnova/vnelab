@@ -1,3 +1,11 @@
+# ----------------------------------------------------------------------
+# Copyright (c) 2026 Ajeet Singh Yadav. All rights reserved.
+# Licensed under the Apache License, Version 2.0 (the "License")
+#
+# Author:    Ajeet Singh Yadav
+# Created:   December 2026
+# ----------------------------------------------------------------------
+
 """The stop rule of the 06_estop_lcd sketch: a trip latches, and only a deliberate reset clears it.
 
 A model of the rule, for checking a logged run. It says nothing about how a real contact bounces or how fast the

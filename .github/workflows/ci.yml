@@ -55,7 +55,7 @@ jobs:
       - name: Find sketches
         id: find
         run: |
-          sketches=$( (find samples firmware -name '*.ino' -exec dirname {} \; 2>/dev/null || true) | sort -u | tr '\n' ' ')
+          sketches=$( (find samples -name '*.ino' -exec dirname {} \; 2>/dev/null || true) | sort -u | tr '\n' ' ')
           echo "sketches=$sketches" >> "$GITHUB_OUTPUT"
           echo "Sketches: ${sketches:-none}"
       - name: Install arduino-cli
@@ -71,12 +71,27 @@ jobs:
         if: steps.find.outputs.sketches != ''
         run: |
           lib_flag=""
-          if [ -d firmware/libraries/VneLab ]; then lib_flag="--library firmware/libraries/VneLab"; fi
+          if [ -d samples/01_arduino/libraries/vnelab ]; then lib_flag="--library samples/01_arduino/libraries/vnelab"; fi
           for dir in ${{ steps.find.outputs.sketches }}; do
             echo "::group::$dir"
             arduino-cli compile --fqbn arduino:avr:uno $lib_flag "$dir"
             echo "::endgroup::"
           done
+
+  cpp-tests:
+    name: vnelab library tests (GoogleTest, host) + clang-tidy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Configure
+        run: cmake -S tests/cpp -B build/cpp
+      - name: Build
+        run: cmake --build build/cpp -j 4
+      - name: Test
+        run: ctest --test-dir build/cpp --output-on-failure
+      - name: clang-tidy
+        run: uvx --from clang-tidy==20.1.0 clang-tidy -p build/cpp --quiet samples/01_arduino/libraries/vnelab/src/*/*.cpp
 
   clang-format:
     name: Sketch format (clang-format 17)
@@ -86,6 +101,6 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Check
         run: |
-          files=$(find samples firmware \( -name '*.ino' -o -name '*.cpp' -o -name '*.h' \) 2>/dev/null || true)
+          files=$(find samples tests \( -name '*.ino' -o -name '*.cpp' -o -name '*.h' \) 2>/dev/null || true)
           if [ -z "$files" ]; then echo "No sketches yet."; exit 0; fi
           uvx --from clang-format==17.0.6 clang-format --dry-run --Werror $files

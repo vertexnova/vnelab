@@ -12,8 +12,8 @@ Start with [ROADMAP.md](ROADMAP.md). The current task is named at the top of the
 |---|---|
 | [`ROADMAP.md`](ROADMAP.md) | Tracks, task checkboxes, current task, parts, reading |
 | [`samples/`](samples/README.md) | The curriculum: `NN_track/NN_task/`, numbered from `00` |
+| [`samples/01_arduino/libraries/vnelab/`](samples/01_arduino/libraries/vnelab/README.md) | The Arduino library the sketches share |
 | `src/vertexnova/lab/` | The library: code that graduated from samples |
-| [`firmware/`](firmware/README.md) | Microcontroller C++ reused across samples |
 | [`hardware/`](hardware/README.md) | Parts list, wiring, CAD, operator note |
 | [`robots/`](robots/README.md) | URDF, MJCF, and USD robot descriptions |
 | `configs/` | Hardware and task files the code reads |
@@ -29,7 +29,7 @@ Install [uv](https://docs.astral.sh/uv/) (`brew install uv` on the Mac), then fr
 ```bash
 uv sync                      # Python 3.12, the package, and the dev tools
 scripts/test.sh              # ruff, mypy, pytest
-uv run python samples/01_arduino/00_blink/main.py
+uv run vnelab-plot samples/01_arduino/02_serial_plot/data/run.csv   # check a logged run
 uv run python -m vertexnova.lab configs/so101_sim.yaml
 ```
 
@@ -43,7 +43,7 @@ GitHub Actions in [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
 
 - Lint and types: `ruff check`, `ruff format --check`, `mypy`.
 - Tests: `pytest` on Linux and macOS, Python 3.10 and 3.12. No hardware needed.
-- Arduino: every sketch under `samples/` and `firmware/` compiles for the Uno.
+- Arduino: every sketch and library example under `samples/` compiles for the Uno.
 - Sketch format: `clang-format` 17 with the VertexNova style.
 
 ## License

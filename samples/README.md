@@ -21,18 +21,23 @@ The curriculum, in order. Ten tracks, one folder per task, numbered from `00` wi
 NN_task/
   README.md     the sample: what it shows, how to build and run it
   NN_task.ino   Arduino sketch, when the sample has one (name matches the folder)
-  main.py       Python, when the sample has one
+  main.py       Python, when the sample has one (not in 01_arduino)
+  data/run.csv  a run logged with vnelab-log, for an Arduino sample
   images/       photos and schematics the README uses
 ```
 
 Each README follows the VertexNova sample format, as in `vneevents/examples/` and `vnetestbed/samples/`:
 
-- **What This Sample Shows**: the one idea, as a short numbered list, and how it links to physical AI.
-- **Circuit and Output**: the schematic, then a photo of the result, each with a caption, when there is hardware.
-- **Hardware** and **Wiring**: what is on the bench and where it connects.
-- **Building**, **Uploading**, **Running**, **Expected Output**: the commands and what you should see.
-- **Try It**: a checklist of predict, change one thing, measure, explain the gap.
-- **Key Concepts**, **Code Structure**, **Troubleshooting**, **Where This Goes**.
+- **What This Sample Shows**: up to 5 numbered items; the last is the **Physical AI step**.
+- **Circuit and Output**: the schematic, then a photo or a plot of the result, each with a caption, when there is hardware.
+- **Hardware and Wiring**: the parts in a few lines, the wiring figure, a From/To table, and the safety checks in full.
+- **Building, Uploading, Running**: one command block from the repo root (compile, board list, upload, `vnelab-log`, `vnelab-plot`).
+- **Expected Output**: what the board does and the real output, at most about 10 lines of it.
+- **Try It**: 3 items of predict, change one thing, measure, explain the gap.
+- **Key Concepts**: two short lists, **Arduino** and **Circuit 101**, 3 to 5 bullets each, a formula where one fits.
+- **Code Structure** (the sketch, the library modules it uses, their tests), **Troubleshooting** (3 rows), **Where This Goes** (one line, then Next).
+
+Aim for 100 to 120 lines, so a README can be revised in one sitting. Safety checks are never trimmed.
 
 A README that says "Not started" is a placeholder. The full one is written when that task begins. Notes are optional: add a `notes.md` to a task folder if you want one.
 
@@ -43,17 +48,18 @@ From the repo root:
 ```bash
 uv sync                                    # once, and after pyproject changes
 uv run python samples/<track>/<task>/main.py
+uv run vnelab-plot samples/<track>/<task>/data/run.csv    # an Arduino sample's logged run
 arduino-cli compile --fqbn arduino:avr:uno samples/<track>/<task>
 scripts/test.sh                            # lint, types, tests
 ```
 
-A `main.py` that runs without hardware goes into `SAMPLES` in [`tests/test_lab.py`](../tests/test_lab.py) so CI runs it.
+A `main.py` that runs without hardware goes into `SAMPLES` in [`tests/test_lab.py`](../tests/test_lab.py) so CI runs it. A committed `data/run.csv` is loaded by [`tests/test_plot.py`](../tests/test_plot.py).
 
 ## When code graduates
 
 Code that works and is needed again moves out of `samples/`:
 
 - Python into `src/vertexnova/lab/`, with a test in `tests/`.
-- Arduino C++ into `firmware/`.
+- Arduino C++ into [`01_arduino/libraries/vnelab/`](01_arduino/libraries/vnelab/README.md), with a host test in `tests/cpp/`.
 
 The sample then imports it, so the lesson stays readable and the library stays tested.
