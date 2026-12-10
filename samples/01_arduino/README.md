@@ -38,7 +38,7 @@ One map for the whole track, so a later sketch never fights an earlier wire. Mot
 |---|---|---|
 | D2 | Estop button to ground (interrupt 0) | 06 |
 | D3 | Encoder channel (interrupt 1) | 11 |
-| D4 | Button to ground | 01 |
+| D4 | Button to ground. In 08 it starts the motor cycle | 01 (08) |
 | D5 | Motor A enable, PWM | 08 |
 | D6 | Motor B enable, PWM | 08 |
 | D7, D8 | Motor A direction | 08 |

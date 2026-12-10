@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <title>08_dc_motor_hbridge schematic: the Uno drives an L298N that drives one DC motor from a separate pack, grounds joined, the pack sensed through a divider to A1</title>
+  <rect width="900" height="600" fill="#ffffff"/>
+  <rect x="20" y="30" width="220" height="420" rx="8" fill="#f2f8fb" stroke="#7fa7b5" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="32" y="50" font-size="12" fill="#555555" text-anchor="start">Arduino Uno (USB power)</text>
+  <circle cx="240" cy="100" r="5.5" fill="#e67e22" stroke="none" stroke-width="1"/>
+  <text x="230" y="104" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">D5</text>
+  <circle cx="240" cy="140" r="5.5" fill="#2d9d5a" stroke="none" stroke-width="1"/>
+  <text x="230" y="144" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">D7</text>
+  <circle cx="240" cy="180" r="5.5" fill="#00a8a8" stroke="none" stroke-width="1"/>
+  <text x="230" y="184" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">D8</text>
+  <circle cx="240" cy="220" r="5.5" fill="#7f8c8d" stroke="none" stroke-width="1"/>
+  <text x="230" y="224" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">D6</text>
+  <circle cx="240" cy="330" r="5.5" fill="#8e44ad" stroke="none" stroke-width="1"/>
+  <text x="230" y="334" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">A1</text>
+  <circle cx="240" cy="430" r="5.5" fill="#2d3436" stroke="none" stroke-width="1"/>
+  <text x="230" y="434" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">GND</text>
+  <circle cx="240" cy="360" r="5.5" fill="#222222" stroke="none" stroke-width="1"/>
+  <text x="230" y="364" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">D2</text>
+  <circle cx="240" cy="380" r="5.5" fill="#222222" stroke="none" stroke-width="1"/>
+  <text x="230" y="384" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">D4</text>
+  <circle cx="240" cy="400" r="5.5" fill="#222222" stroke="none" stroke-width="1"/>
+  <text x="230" y="404" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">A3</text>
+  <text x="32" y="372" font-size="12" fill="#555555" text-anchor="start">estop, start, reset:</text>
+  <text x="32" y="388" font-size="12" fill="#555555" text-anchor="start">to GND, as in 06 and 01</text>
+  <text x="32" y="444" font-size="12" fill="#555555" text-anchor="start">lamp on A2: as in 00</text>
+  <rect x="380" y="60" width="260" height="240" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+  <text x="510" y="82" font-size="14" fill="#222222" text-anchor="middle" font-weight="bold">L298N bridge</text>
+  <text x="510" y="282" font-size="11" fill="#555555" text-anchor="middle">(red board: flyback diodes are on it)</text>
+  <path d="M240 100 H380" fill="none" stroke="#e67e22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="380" cy="100" r="5" fill="#e67e22" stroke="none" stroke-width="1"/>
+  <text x="392" y="104" font-size="13" fill="#222222" text-anchor="start" font-weight="bold">ENA</text>
+  <path d="M240 140 H380" fill="none" stroke="#2d9d5a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="380" cy="140" r="5" fill="#2d9d5a" stroke="none" stroke-width="1"/>
+  <text x="392" y="144" font-size="13" fill="#222222" text-anchor="start" font-weight="bold">IN1</text>
+  <path d="M240 180 H380" fill="none" stroke="#00a8a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="380" cy="180" r="5" fill="#00a8a8" stroke="none" stroke-width="1"/>
+  <text x="392" y="184" font-size="13" fill="#222222" text-anchor="start" font-weight="bold">IN2</text>
+  <path d="M240 220 H380" fill="none" stroke="#7f8c8d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="380" cy="220" r="5" fill="#7f8c8d" stroke="none" stroke-width="1"/>
+  <text x="392" y="224" font-size="13" fill="#222222" text-anchor="start" font-weight="bold">ENB</text>
+  <text x="392" y="240" font-size="11" fill="#555555" text-anchor="start">held low, motor B unused</text>
+  <circle cx="640" cy="130" r="5" fill="#222222" stroke="none" stroke-width="1"/>
+  <text x="628" y="134" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">OUT1</text>
+  <circle cx="640" cy="170" r="5" fill="#222222" stroke="none" stroke-width="1"/>
+  <text x="628" y="174" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">OUT2</text>
+  <path d="M640 130 H760" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M640 170 H760" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="780" cy="150" r="30" fill="#dfe6e9" stroke="#222222" stroke-width="2"/>
+  <text x="780" y="156" font-size="20" fill="#222222" text-anchor="middle" font-weight="bold">M</text>
+  <text x="780" y="200" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold">DC motor</text>
+  <text x="780" y="216" font-size="11" fill="#555555" text-anchor="middle">gear motor of the kit</text>
+  <circle cx="450" cy="300" r="5.5" fill="#d63031" stroke="none" stroke-width="1"/>
+  <text x="450" y="292" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold">12V</text>
+  <circle cx="570" cy="300" r="5.5" fill="#2d3436" stroke="none" stroke-width="1"/>
+  <text x="570" y="292" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold">GND</text>
+  <path d="M450 300 V350" fill="none" stroke="#d63031" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M450 350 H800" fill="none" stroke="#d63031" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="800" y="342" font-size="13" fill="#d63031" text-anchor="end" font-weight="bold">motor pack +</text>
+  <text x="800" y="366" font-size="12" fill="#555555" text-anchor="end">(under 9 V)</text>
+  <path d="M570 300 V540" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M270 540 H820" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="820" y="558" font-size="13" fill="#222222" text-anchor="end" font-weight="bold">motor pack -  and  common ground</text>
+  <path d="M240 430 H270 V540" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="650" cy="350" r="4" fill="#d63031" stroke="none" stroke-width="1"/>
+  <line x1="650" y1="350" x2="650" y2="440" stroke="#888888" stroke-width="2" stroke-linecap="round"/>
+  <rect x="643" y="380.0" width="14" height="30" rx="4" fill="#f5e6c8" stroke="#222222" stroke-width="1.5"/>
+  <rect x="643" y="385.0" width="14" height="3" rx="0" fill="#a52a2a" stroke="none" stroke-width="1.5"/>
+  <rect x="643" y="393.0" width="14" height="3" rx="0" fill="#000000" stroke="none" stroke-width="1.5"/>
+  <rect x="643" y="401.0" width="14" height="3" rx="0" fill="#e67e22" stroke="none" stroke-width="1.5"/>
+  <text x="666" y="392" font-size="12" fill="#555555" text-anchor="start">10k</text>
+  <circle cx="650" cy="440" r="4" fill="#8e44ad" stroke="none" stroke-width="1"/>
+  <line x1="650" y1="440" x2="650" y2="540" stroke="#888888" stroke-width="2" stroke-linecap="round"/>
+  <rect x="643" y="475.0" width="14" height="30" rx="4" fill="#f5e6c8" stroke="#222222" stroke-width="1.5"/>
+  <rect x="643" y="480.0" width="14" height="3" rx="0" fill="#a52a2a" stroke="none" stroke-width="1.5"/>
+  <rect x="643" y="488.0" width="14" height="3" rx="0" fill="#000000" stroke="none" stroke-width="1.5"/>
+  <rect x="643" y="496.0" width="14" height="3" rx="0" fill="#e67e22" stroke="none" stroke-width="1.5"/>
+  <text x="666" y="490" font-size="12" fill="#555555" text-anchor="start">10k</text>
+  <circle cx="650" cy="540" r="4" fill="#2d3436" stroke="none" stroke-width="1"/>
+  <path d="M650 440 H300 V330 H240" fill="none" stroke="#8e44ad" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="300" y="432" font-size="12" fill="#8e44ad" text-anchor="start" font-weight="bold">A1 sees half the pack voltage</text>
+  <circle cx="730" cy="350" r="4" fill="#d63031" stroke="none" stroke-width="1"/>
+  <path d="M730 350 V420" fill="none" stroke="#d63031" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="714" y1="420" x2="746" y2="420" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+  <line x1="714" y1="436" x2="746" y2="436" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+  <text x="752" y="416" font-size="14" fill="#222222" text-anchor="start" font-weight="bold">+</text>
+  <path d="M730 436 V540" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="730" cy="540" r="4" fill="#2d3436" stroke="none" stroke-width="1"/>
+  <text x="752" y="446" font-size="12" fill="#555555" text-anchor="start">100 uF</text>
+  <circle cx="860" cy="350" r="4" fill="#d63031" stroke="none" stroke-width="1"/>
+  <path d="M860 350 H800" fill="none" stroke="#d63031" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M860 350 V410" fill="none" stroke="#d63031" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="842" y1="410" x2="878" y2="410" stroke="#222222" stroke-width="4" stroke-linecap="round"/>
+  <line x1="851" y1="424" x2="869" y2="424" stroke="#222222" stroke-width="4" stroke-linecap="round"/>
+  <path d="M860 424 V540" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M860 540 H820" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="832" y="408" font-size="14" fill="#222222" text-anchor="end" font-weight="bold">+</text>
+  <text x="832" y="468" font-size="12" fill="#555555" text-anchor="end">pack</text>
+  <text x="30" y="570" font-size="14" fill="#d63031" text-anchor="start" font-weight="bold">The Uno 5V pin never feeds the motor. Only the grounds are shared.</text>
+  <text x="30" y="588" font-size="12" fill="#555555" text-anchor="start">Power on: USB first, then the pack. Power off: pack first. The ENA and ENB jumper caps are removed.</text>
+</svg>

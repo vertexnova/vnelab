@@ -15,6 +15,7 @@ The package `vertexnova.lab` is the layer around the robots. LeRobot drives the 
 | `timing` | Loop timing: interval statistics (mean, spread, jitter), the drift trend of the error from an ideal grid, and rate and period conversions |
 | `safety.latch` | The latched stop rule of `06_estop_lcd`: a trip latches, releasing does not clear it, and the estop closed plus reset held for the full time does. `LatchTracker` replays a board's log against it |
 | `servo` | The command rule of `07_servo`: pulse from the knob, a slew limit with a deadband, nominal degrees, and the servo supply from a divider reading |
+| `motor` | The bridge rules of `08_dc_motor_hbridge`: what an L298N does for the pin levels (forward, reverse, brake, coast), the ramp rule for the duty, and estimates of motor volts behind the bridge drop and of stall current |
 | `serial_log` | The host logger behind `vnelab-log`: `log` takes a port name, opens it with pyserial itself, and writes a CSV. Tests replace the `serial` module with a fake. The reading loop, `telemetry.collect`, takes a read function instead |
 | `plot` | `plot_channels`: one stacked plot of a logged run, with matplotlib loaded only when called |
 | `diagnostics` | Names the missing wire, port, or file before a run |
