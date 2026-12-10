@@ -151,7 +151,7 @@ void setup() {
         gLcd->backlight();
     }
 
-    gRate.begin();
+    gRate.begin(micros());
 }
 
 // Runs forever after setup(). The stop does not depend on anything below: the interrupt has already latched it.
@@ -161,7 +161,7 @@ void loop() {
     static bool holding = false;
     static unsigned long hold_start_ms = 0;
 
-    if (!gRate.due()) {
+    if (!gRate.tryTick(micros())) {
         return;
     }
     const unsigned long now_ms = millis();
@@ -183,7 +183,7 @@ void loop() {
 
     // Clearing: estop closed, then reset held kResetHoldMs. The hold counts only while both are true, so a reset
     // held down before the estop was released does not count.
-    const bool want_clear = latched && !estop_active && gReset.pressed();
+    const bool want_clear = latched && !estop_active && gReset.isPressed();
     if (want_clear) {
         if (!holding) {
             holding = true;
@@ -212,7 +212,7 @@ void loop() {
     const unsigned long stops = gStops;
     interrupts();
 
-    gLamp.setPattern(latched ? vne::lab::StatusLamp::kStop : vne::lab::StatusLamp::kHeartbeat);
+    gLamp.setPattern(latched ? vne::lab::StatusLamp::Pattern::eStop : vne::lab::StatusLamp::Pattern::eHeartbeat);
     gLamp.update(now_ms);
 
     // Redraw only when the screen changes.
@@ -229,7 +229,7 @@ void loop() {
 
     vne::lab::TelemetryLine line(Serial);
     line.add(F("t_ms"), static_cast<long>(now_ms)).add(F("state"), latched ? 1L : 0L);
-    line.add(F("estop"), estop_active ? 1L : 0L).add(F("reset"), gReset.pressed() ? 1L : 0L);
+    line.add(F("estop"), estop_active ? 1L : 0L).add(F("reset"), gReset.isPressed() ? 1L : 0L);
     line.add(F("stops"), static_cast<long>(stops)).add(F("lcd_us"), static_cast<long>(lcd_us));
     line.add(F("lcd_addr"), static_cast<long>(gLcdAddress));
     line.end();

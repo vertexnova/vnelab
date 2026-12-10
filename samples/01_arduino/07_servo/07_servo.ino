@@ -122,12 +122,12 @@ void setup() {
     // Start the command where the knob is. The servo moves there at once: it reports no position, so there is
     // nowhere better to start from.
     gCommandUs = targetUs(analogRead(kPotPin));
-    gRate.begin();
+    gRate.begin(micros());
 }
 
 // Runs forever after setup(). The stop does not depend on anything below: the interrupt has already acted.
 void loop() {
-    if (!gRate.due()) {
+    if (!gRate.tryTick(micros())) {
         sampleSupply();  // Between ticks, watch the supply as fast as the ADC allows.
         return;
     }
@@ -145,11 +145,11 @@ void loop() {
     analogRead(kSupplyPin);  // The first read after changing ADC channel carries some of the last one: discard it.
 
     gReset.update(now_ms);
-    gEstop.update(now_ms, gReset.pressed());
+    gEstop.update(now_ms, gReset.isPressed());
 
     // Check the latch and drive the servo with interrupts off: a stop that lands in between would be undone.
     noInterrupts();
-    if (!gEstop.latched()) {
+    if (!gEstop.isLatched()) {
         gCommandUs = slewUs(gCommandUs, targetUs(pot));
         gServo.writeMicroseconds(gCommandUs);
         if (!gServo.attached()) {
@@ -160,12 +160,13 @@ void loop() {
     const vne::lab::Estop::Snapshot stop = gEstop.snapshot();
     interrupts();
 
-    gLamp.setPattern(stop.latched ? vne::lab::StatusLamp::kStop : vne::lab::StatusLamp::kHeartbeat);
+    gLamp.setPattern(stop.is_latched ? vne::lab::StatusLamp::Pattern::eStop
+                                     : vne::lab::StatusLamp::Pattern::eHeartbeat);
     gLamp.update(now_ms);
 
     vne::lab::TelemetryLine line(Serial);
-    line.add(F("t"), static_cast<long>(now_ms)).add(F("st"), stop.latched ? 1L : 0L);
-    line.add(F("es"), stop.active ? 1L : 0L).add(F("rs"), gReset.pressed() ? 1L : 0L);
+    line.add(F("t"), static_cast<long>(now_ms)).add(F("st"), stop.is_latched ? 1L : 0L);
+    line.add(F("es"), stop.is_active ? 1L : 0L).add(F("rs"), gReset.isPressed() ? 1L : 0L);
     line.add(F("n"), static_cast<long>(stop.stops)).add(F("ed"), static_cast<long>(stop.edges));
     line.add(F("pot"), static_cast<long>(pot)).add(F("us"), static_cast<long>(gCommandUs));
     line.add(F("on"), pulses_on ? 1L : 0L).add(F("lo"), static_cast<long>(supply_low));

@@ -185,12 +185,12 @@ void setup() {
     gStart.begin();
     gEstop.begin();
     Serial.begin(115200);
-    gRate.begin();
+    gRate.begin(micros());
 }
 
 // Runs forever after setup(). The stop does not depend on anything below: the interrupt has already acted.
 void loop() {
-    if (!gRate.due()) {
+    if (!gRate.tryTick(micros())) {
         sampleSupply();  // Between ticks, watch the pack as fast as the ADC allows.
         return;
     }
@@ -206,33 +206,34 @@ void loop() {
 
     gReset.update(now_ms);
     gStart.update(now_ms);
-    gEstop.update(now_ms, gReset.pressed());
+    gEstop.update(now_ms, gReset.isPressed());
 
     // Check the latch and drive the bridge with interrupts off: a stop that lands in between would be undone.
     noInterrupts();
     const vne::lab::Estop::Snapshot stop = gEstop.snapshot();
-    if (stop.latched) {
+    if (stop.is_latched) {
         gPhase = kIdle;  // After a re-arm the motor waits for D4.
         gPwm = 0;
     } else {
-        stepCycle(now_ms, gStart.pressedEdge());
+        stepCycle(now_ms, gStart.hasPressEdge());
     }
-    gWasLatched = stop.latched;
-    const uint8_t phase = stop.latched ? kStopped : gPhase;
+    gWasLatched = stop.is_latched;
+    const uint8_t phase = stop.is_latched ? kStopped : gPhase;
     const bool in1 = digitalRead(kIn1Pin) == HIGH;
     const bool in2 = digitalRead(kIn2Pin) == HIGH;
     const int duty = gPwm;
     interrupts();
 
-    gLamp.setPattern(stop.latched ? vne::lab::StatusLamp::kStop : vne::lab::StatusLamp::kHeartbeat);
+    gLamp.setPattern(stop.is_latched ? vne::lab::StatusLamp::Pattern::eStop
+                                     : vne::lab::StatusLamp::Pattern::eHeartbeat);
     gLamp.update(now_ms);
 
     vne::lab::TelemetryLine line(Serial);
-    line.add(F("t"), static_cast<long>(now_ms)).add(F("st"), stop.latched ? 1L : 0L);
-    line.add(F("es"), stop.active ? 1L : 0L).add(F("rs"), gReset.pressed() ? 1L : 0L);
+    line.add(F("t"), static_cast<long>(now_ms)).add(F("st"), stop.is_latched ? 1L : 0L);
+    line.add(F("es"), stop.is_active ? 1L : 0L).add(F("rs"), gReset.isPressed() ? 1L : 0L);
     line.add(F("ed"), static_cast<long>(stop.edges)).add(F("ph"), static_cast<long>(phase));
     line.add(F("d1"), in1 ? 1L : 0L).add(F("d2"), in2 ? 1L : 0L).add(F("en"), static_cast<long>(duty));
-    line.add(F("bt"), gStart.pressed() ? 1L : 0L).add(F("lo"), static_cast<long>(supply_low));
+    line.add(F("bt"), gStart.isPressed() ? 1L : 0L).add(F("lo"), static_cast<long>(supply_low));
     line.add(F("av"), static_cast<long>(supply_mean));
     line.end();
 }

@@ -1,20 +1,36 @@
 # vnelab
 
-The Arduino library of the `01_arduino` track: small, heap-free C++ that more than one sketch uses. It runs on the Uno only (`architectures=avr`). The Pi and the SO-101 tracks are Python.
+The Arduino library of the `01_arduino` track: small, heap-free C++ that more than one sketch uses. When a second sketch needs a piece of a first sketch's code, that piece moves here, gets a host test in [`tests/cpp/`](../../../../tests/cpp/), and later sketches include it with `#include <vnelab.h>`.
 
-When a second sketch needs a piece of a first sketch's code, that piece moves here, gets a host test in [`tests/arduino/`](../../../../tests/arduino/), and later sketches include it.
+## Two layers
+
+| Folder | What it holds | Depends on |
+|---|---|---|
+| [`src/core/`](src/core/) | The rules: debounce, fixed-rate loop, ramp, median and min-mean windows, time of flight | nothing (plain C++11) |
+| [`src/arduino/`](src/arduino/) | The board: pin map, buttons, estop, lamp, telemetry, H-bridge, range sensor, supply monitor | `Arduino.h` |
+
+`core/` takes times and readings as arguments, so it builds and tests anywhere, and could run on another microcontroller. `arduino/` reads pins and calls `core/`. This is the split every robot firmware has: logic you can test on a laptop, and a thin layer that touches the hardware.
 
 ## Modules
 
-| Module | What it does | Born in |
-|---|---|---|
-| `TelemetryLine` | one `label:value,label:value` line on any `Print` | 02 |
-| `Button` | debounced button to GND, press and release edges | 01 |
-| `StatusLamp` | heartbeat and stop patterns on the `A2` lamp | 00, 05 |
-| `RateLoop` | fixed-rate tick on `micros()`, no drift | 05 |
-| `Estop` | latched stop on an interrupt, cleared by a held reset | 06 |
+| Module | Layer | What it does | Born in |
+|---|---|---|---|
+| `Debouncer` | core | a level counts only after it holds for the debounce time | 01 |
+| `RateLoop` | core | fixed-rate tick on a `micros()` grid, no drift | 05 |
+| `rampToward` | core | move a command toward its target by a limited step | 07, 08 |
+| `MinMeanWindow` | core | lowest and mean sample since the last take | 07 |
+| `MedianWindow` | core | median of the valid readings among the last 5 | 09 |
+| `echoUsToMm` | core | echo time to millimetres at 343 m/s | 09 |
+| `pins` | arduino | the track pin map, and every H-bridge pin low | all |
+| `Button` | arduino | a button to GND with the pull-up, through `Debouncer` | 01 |
+| `StatusLamp` | arduino | heartbeat and stop patterns on the `A2` lamp | 00, 05 |
+| `TelemetryLine` | arduino | one `label:value,label:value` line on any `Print` | 02 |
+| `Estop` | arduino | latched stop on an interrupt, cleared by a held reset | 06 |
+| `SupplyMonitor` | arduino | `MinMeanWindow` fed from `analogRead()` | 07 |
+| `HBridgeMotor` | arduino | one L298N channel: forward, reverse, brake, release | 08 |
+| `RangeSensor` | arduino | HC-SR04 ping, through `MedianWindow` | 09 |
 
-Numbers are `samples/01_arduino` tasks. Planned: `ServoJoint` (task 10) and `LineProtocol` (`02_raspberry_pi/04`).
+Numbers are `samples/01_arduino` tasks. Each module has one example in [`examples/`](examples/). Planned: `ServoJoint` (task 10) and `LineProtocol` (`02_raspberry_pi/04`).
 
 ## Layout
 
@@ -22,19 +38,31 @@ Numbers are `samples/01_arduino` tasks. Planned: `ServoJoint` (task 10) and `Lin
 samples/01_arduino/
   libraries/vnelab/
     library.properties
+    CMakeLists.txt               host build for the tests (the Arduino tools ignore it)
     src/vnelab.h                 includes every module
-    src/<module>.h, .cpp         one pair per module
+    src/core/<module>.h, .cpp
+    src/arduino/<module>.h, .cpp
     examples/<module>/<module>.ino
   NN_task/NN_task.ino            the sketches that use it
 ```
 
-`samples/01_arduino` is laid out as an Arduino sketchbook: sketch folders beside a `libraries/` folder. In the IDE, set **File > Preferences > Sketchbook location** to `samples/01_arduino` and `vnelab` is found with no flag. From the command line:
+The Arduino tools compile everything under `src/` and put `src/` on the include path, so a module includes another as `"core/debouncer.h"`.
+
+`samples/01_arduino` is an Arduino sketchbook: sketch folders beside a `libraries/` folder. In the IDE, set **File > Preferences > Sketchbook location** to `samples/01_arduino` and `vnelab` is found with no flag. From the command line:
 
 ```bash
 arduino-cli compile --fqbn arduino:avr:uno --warnings all --library samples/01_arduino/libraries/vnelab samples/01_arduino/06_estop_lcd
 ```
 
 CI passes the same flag and compiles every example.
+
+## Tests
+
+```bash
+cmake -S tests/cpp -B build/cpp && cmake --build build/cpp && ctest --test-dir build/cpp --output-on-failure
+```
+
+GoogleTest on the host. `core/` builds with no Arduino at all. `arduino/` builds against a small fake core in [`tests/cpp/fake/`](../../../../tests/cpp/fake/), where the test sets pins and moves the clock.
 
 ## Status lamp contract
 
@@ -49,4 +77,4 @@ The LED on `A2` from `00_blink`. Every sketch from task 05 on keeps it.
 
 ## Rules
 
-The VertexNova C++ style with the Uno's limits: see [`CODING_GUIDELINES.md`](../../../../CODING_GUIDELINES.md) section 3. In short: `gnu++11`, 2 KB of RAM, no STL and no heap, `F("...")` for constant strings, and a sketch that drives an actuator sets its outputs safe in `setup` and has an estop path.
+The VertexNova C++ style with the Uno's limits: see [`CODING_GUIDELINES.md`](../../../../CODING_GUIDELINES.md) section 3. In short: `gnu++11`, 2 KB of RAM, no STL and no heap, `F("...")` for constant strings, nothing in `core/` includes `Arduino.h`, and a sketch that drives an actuator sets its outputs safe in `setup` and has an estop path.

@@ -108,12 +108,12 @@ void setup() {
     digitalWrite(kGreenPin, LOW);
     pinMode(kEchoPin, INPUT);
     Serial.begin(115200);
-    gRate.begin();
+    gRate.begin(micros());
 }
 
 // Runs forever after setup(): one ping, the filter, the LEDs and one telemetry line per tick.
 void loop() {
-    if (!gRate.due()) {
+    if (!gRate.tryTick(micros())) {
         return;
     }
     const unsigned long now_ms = millis();
