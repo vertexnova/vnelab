@@ -1,4 +1,4 @@
-"""plot_channels without matplotlib installed (CI does not install the `plot` extra): a fake stands in."""
+"""vnelab-plot and plot_channels. CI has no matplotlib (the `plot` extra), so a fake stands in."""
 
 from __future__ import annotations
 
@@ -8,7 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from vertexnova.lab.plot import MIN_SPAN, plot_channels
+from vertexnova.lab.plot import MIN_SPAN, main, plot_channels, plot_file
+from vertexnova.lab.telemetry import format_csv
+
+ROOT = Path(__file__).resolve().parents[1]
+SAMPLE_RUNS = sorted((ROOT / "samples").glob("*/*/data/run.csv"))
 
 ROWS = [{"flat": 5.0, "moving": float(i)} for i in range(10)]
 TIMES_S = [i * 0.02 for i in range(10)]
@@ -49,13 +53,14 @@ class FakePlt(types.ModuleType):
     def __init__(self) -> None:
         super().__init__("matplotlib.pyplot")
         self.axes: list[FakeAxis] = []
+        self.titles: list[str] = []
         self.shown = False
         self.closed: list[object] = []
 
     def subplots(self, count: int, columns: int, **kwargs: object) -> tuple[object, FakeGrid]:
         self.axes = [FakeAxis() for _ in range(count)]
         figure = types.SimpleNamespace(
-            suptitle=lambda title: None,
+            suptitle=self.titles.append,
             tight_layout=lambda: None,
             savefig=lambda path, dpi: Path(path).write_bytes(b"fake png"),
         )
@@ -132,3 +137,94 @@ def test_plot_channels_gives_explicit_limits_only_to_spans_below_the_minimum(
     assert below_axis.ylim == (middle - MIN_SPAN / 2, middle + MIN_SPAN / 2)
     assert equal_axis.ylim is None  # A span of exactly MIN_SPAN is already wide enough.
     assert above_axis.ylim is None
+
+
+# ---- vnelab-plot -------------------------------------------------------------------------------------------------
+
+
+def _write_run(tmp_path: Path) -> Path:
+    path = tmp_path / "run.csv"
+    path.write_text(format_csv(TIMES_S, ROWS), encoding="ascii")
+    return path
+
+
+def test_main_prints_the_summary_of_a_good_run(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main([str(_write_run(tmp_path))]) == 0
+    out = capsys.readouterr().out
+    assert "run.csv: 10 lines over 0.2 s, 50.0 lines/s" in out
+    assert "  flat     min      5.00  max      5.00  mean      5.00" in out
+    assert "  moving   min      0.00  max      9.00  mean      4.50" in out
+
+
+def test_main_keeps_only_the_named_channels_in_their_order(
+    fake_matplotlib: tuple[types.ModuleType, FakePlt], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, plt = fake_matplotlib
+    out = tmp_path / "run.png"
+    assert main([str(_write_run(tmp_path)), "--channels", "moving, flat", "--save", str(out)]) == 0
+    assert [axis.label for axis in plt.axes] == ["moving", "flat"]
+    printed = capsys.readouterr().out
+    assert printed.index("  moving") < printed.index("  flat")
+
+
+def test_main_rejects_a_channel_the_run_does_not_carry(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main([str(_write_run(tmp_path)), "--channels", "moving,speed"]) == 1
+    assert "no channel 'speed'. It has: flat, moving" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("channels", ["moving,,flat", "moving,moving", " "])
+def test_main_rejects_empty_or_repeated_channel_names_as_bad_arguments(tmp_path: Path, channels: str) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        main([str(_write_run(tmp_path)), "--channels", channels])
+    assert exit_info.value.code == 2
+
+
+def test_main_exits_2_for_a_missing_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main([str(tmp_path / "none.csv")]) == 2
+    assert "Record a run first with vnelab-log" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        b"time,x\n0,1\n0.02,2\n",  # No host_s column.
+        b"host_s,x\n0,1\n",  # One line: no rate.
+        b"host_s,x\n0.04,1\n0.02,2\n",  # Time went backwards.
+        b"host_s,x\n0,1\n0.02,\xe9\n",  # Not ASCII.
+    ],
+    ids=["no-time-column", "one-line", "backwards", "not-ascii"],
+)
+def test_main_exits_1_for_a_file_that_is_not_a_good_run(tmp_path: Path, content: bytes) -> None:
+    path = tmp_path / "run.csv"
+    path.write_bytes(content)
+    assert main([str(path)]) == 1
+
+
+def test_main_saves_a_plot_with_the_given_title_or_the_path(
+    fake_matplotlib: tuple[types.ModuleType, FakePlt], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, plt = fake_matplotlib
+    csv = _write_run(tmp_path)
+    out = tmp_path / "run.png"
+    assert main([str(csv), "--save", str(out), "--title", "one run"]) == 0
+    assert out.read_bytes() == b"fake png"
+    assert f"wrote {out}" in capsys.readouterr().out
+    assert main([str(csv), "--save", str(out)]) == 0
+    assert plt.titles == ["one run", str(csv)]
+
+
+def test_main_needs_matplotlib_only_to_draw(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setitem(sys.modules, "matplotlib", None)  # An import of None raises ImportError.
+    csv = _write_run(tmp_path)
+    assert main([str(csv)]) == 0
+    assert main([str(csv), "--save", str(tmp_path / "run.png")]) == 2
+    assert not (tmp_path / "run.png").exists()
+
+
+def test_the_samples_have_committed_runs() -> None:
+    assert len(SAMPLE_RUNS) >= 7  # 01_arduino 02 to 08. Add a run when a sample records one.
+
+
+@pytest.mark.parametrize("csv", SAMPLE_RUNS, ids=lambda path: path.parent.parent.name)
+def test_every_committed_sample_run_is_a_good_run(csv: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert plot_file(csv) == 0

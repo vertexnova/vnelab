@@ -29,7 +29,7 @@ Install [uv](https://docs.astral.sh/uv/) (`brew install uv` on the Mac), then fr
 ```bash
 uv sync                      # Python 3.12, the package, and the dev tools
 scripts/test.sh              # ruff, mypy, pytest
-uv run python samples/01_arduino/00_blink/main.py
+uv run vnelab-plot samples/01_arduino/02_serial_plot/data/run.csv   # check a logged run
 uv run python -m vertexnova.lab configs/so101_sim.yaml
 ```
 

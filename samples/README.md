@@ -21,7 +21,8 @@ The curriculum, in order. Ten tracks, one folder per task, numbered from `00` wi
 NN_task/
   README.md     the sample: what it shows, how to build and run it
   NN_task.ino   Arduino sketch, when the sample has one (name matches the folder)
-  main.py       Python, when the sample has one
+  main.py       Python, when the sample has one (not in 01_arduino)
+  data/run.csv  a run logged with vnelab-log, for an Arduino sample
   images/       photos and schematics the README uses
 ```
 
@@ -43,11 +44,12 @@ From the repo root:
 ```bash
 uv sync                                    # once, and after pyproject changes
 uv run python samples/<track>/<task>/main.py
+uv run vnelab-plot samples/<track>/<task>/data/run.csv    # an Arduino sample's logged run
 arduino-cli compile --fqbn arduino:avr:uno samples/<track>/<task>
 scripts/test.sh                            # lint, types, tests
 ```
 
-A `main.py` that runs without hardware goes into `SAMPLES` in [`tests/test_lab.py`](../tests/test_lab.py) so CI runs it.
+A `main.py` that runs without hardware goes into `SAMPLES` in [`tests/test_lab.py`](../tests/test_lab.py) so CI runs it. A committed `data/run.csv` is loaded by [`tests/test_plot.py`](../tests/test_plot.py).
 
 ## When code graduates
 

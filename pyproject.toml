@@ -25,6 +25,7 @@ dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13", "types-PyYAML", "types-pyserial"]
 [project.scripts]
 vnelab-diagnose = "vertexnova.lab.cli:main"
 vnelab-log = "vertexnova.lab.serial_log:main"
+vnelab-plot = "vertexnova.lab.plot:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

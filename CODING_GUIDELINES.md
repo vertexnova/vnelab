@@ -59,7 +59,7 @@ Say why, not what. Keep a docstring to one line unless the behavior is surprisin
 - Every behavior in `src/` has a test in `tests/`. A bug fix ships with a test that fails without it.
 - Tests are deterministic, fast, and need no hardware. Real-hardware checks are not in CI.
 - A sample whose `main.py` runs without hardware is added to `SAMPLES` in `tests/test_lab.py`.
-- Test the boundary values, not only the middle: the 149 ohm and 150 ohm cases in `circuit.py`, not only 220.
+- Test the boundary values, not only the middle: a supply just under and just at `BROWNOUT_RATIO` of nominal in `diagnostics.py`, not only a flat battery.
 
 ## 3. Arduino C++
 
@@ -138,6 +138,7 @@ These hold in every sample, and the README of any sample that touches them repea
 - One folder per sample under `samples/NN_track/NN_task/`, numbered from `00` with no gaps. `README.md` follows the sample format in [samples/README.md](samples/README.md).
 - A `main.py` exposes `run() -> int` (0 means pass, with defaults so a test can call `run()`), finds the repo with `ROOT = Path(__file__).resolve().parents[3]`, prints one line per check, and ends with `raise SystemExit(run(...))`. Values that describe the user's build (a resistor, a measured voltage) come from `configs/*.yaml` or a command-line argument, never from a literal.
 - A `main.py` and its README state what it verifies. If the check uses hard-coded values or a model, say so. Do not claim hardware proof from a simulation.
+- An Arduino sample has no `main.py`. Its run is logged with `vnelab-log` into `data/run.csv` and checked with `vnelab-plot` (`tests/test_plot.py` loads every committed run). Its rules live in the sketch or in `libraries/vnelab`, tested in `tests/cpp/`; there is no Python copy of them.
 - Figures are SVG when drawn (they diff and render on GitHub), JPEG or PNG for photos. Render a diagram and look at it before committing it.
 
 ## 6. Text
