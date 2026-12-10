@@ -31,8 +31,9 @@ from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
+from vertexnova.lab.diagnostics import check_run
 from vertexnova.lab.log import setup_logging
-from vertexnova.lab.telemetry import BOARD_CLOCK, Run, channel_stats, collect, format_csv, rate_hz
+from vertexnova.lab.telemetry import Run, channel_stats, collect, format_csv
 
 BAUD = 115200
 RESET_WAIT_S = 2.0  # Opening the port toggles DTR, which resets an Uno and runs its bootloader.
@@ -116,7 +117,7 @@ def status_every(period_s: float) -> OnRow:
 
 
 def log(port: str, seconds: float, out: Path, baud: int = BAUD, reset_wait_s: float = RESET_WAIT_S) -> int:
-    """Log `seconds` of lines from `port` (or `-` for stdin) into the CSV `out`, and print a summary."""
+    """Log `seconds` of lines from `port` (or `-` for stdin) into the CSV `out`, print a summary and the checks."""
 
     try:
         run = read_board(port, seconds, baud, reset_wait_s, on_row=status_every(STATUS_EVERY_S))
@@ -136,42 +137,48 @@ def log(port: str, seconds: float, out: Path, baud: int = BAUD, reset_wait_s: fl
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="ascii")
 
-    print(f"lines: {len(run.rows)}, bad: {run.bad_lines}")
-    print(f"rate: {_rate(run)}")
+    print(f"wrote {out}: {len(run.rows)} lines")
     for label, stats in channel_stats(run.rows).items():
-        print(f"  {label:8} min {stats.minimum:7.2f}  max {stats.maximum:7.2f}  mean {stats.mean:7.2f}")
-    print(f"wrote {out}")
+        print(f"  {label:8} min {stats.minimum:9.2f}  max {stats.maximum:9.2f}  mean {stats.mean:9.2f}")
+    for check in check_run(run):
+        print(check)
     return 0
 
 
-def _rate(run: Run) -> str:
-    """Lines per second on the board's clock when it sends one, else as the host saw them."""
+def add_board_arguments(parser: argparse.ArgumentParser, seconds: float) -> None:
+    """`--seconds`, `--baud` and `--reset-wait`, for a command that reads a board."""
 
-    if len(run.rows) < 2:
-        return "needs two lines"
-    if BOARD_CLOCK in run.labels:
-        try:
-            return f"{rate_hz(run.clock_s()):.1f} lines/s on the board clock ({BOARD_CLOCK})"
-        except ValueError as exc:  # The board clock went backwards: the board restarted during the run.
-            return f"{rate_hz(run.times_s):.1f} lines/s as seen by the host ({BOARD_CLOCK}: {exc})"
-    return f"{rate_hz(run.times_s):.1f} lines/s as seen by the host (no {BOARD_CLOCK})"
+    parser.add_argument("--seconds", type=_positive, default=seconds, help=f"how long to read (default {seconds:g})")
+    parser.add_argument("--baud", type=int, default=BAUD, help="baud rate (default 115200, what the sketches use)")
+    parser.add_argument(
+        "--reset-wait",
+        type=_zero_or_more,
+        default=RESET_WAIT_S,
+        help="seconds for the board to reset after the port opens (default 2; 0 if it does not reset)",
+    )
+
+
+def _positive(text: str) -> float:
+    value = float(text)
+    if not (math.isfinite(value) and value > 0):
+        raise argparse.ArgumentTypeError("must be a finite number above 0")
+    return value
+
+
+def _zero_or_more(text: str) -> float:
+    value = float(text)
+    if not (math.isfinite(value) and value >= 0):
+        raise argparse.ArgumentTypeError("must be a finite number, 0 or more")
+    return value
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Record a board's telemetry lines into a CSV.")
     parser.add_argument("port", help="serial port, for example /dev/cu.usbmodem1101 (arduino-cli board list), or -")
-    parser.add_argument("--seconds", type=float, default=20.0, help="how long to log (default 20)")
     parser.add_argument("--out", type=Path, default=Path("run.csv"), help="CSV to write (default run.csv)")
-    parser.add_argument("--baud", type=int, default=BAUD, help="baud rate (default 115200, what the sketches use)")
-    parser.add_argument(
-        "--reset-wait", type=float, default=RESET_WAIT_S, help="seconds to wait for the board to reset (default 2)"
-    )
+    add_board_arguments(parser, seconds=20.0)
     parser.add_argument("-v", "--verbose", action="store_true", help="show debug messages")
     args = parser.parse_args(argv)
-    if not (math.isfinite(args.seconds) and args.seconds > 0):
-        parser.error("--seconds must be a finite number above 0")
-    if not (math.isfinite(args.reset_wait) and args.reset_wait >= 0):
-        parser.error("--reset-wait must be a finite number, 0 or more")
     setup_logging(args.verbose)
     return log(args.port, args.seconds, args.out, args.baud, args.reset_wait)
 

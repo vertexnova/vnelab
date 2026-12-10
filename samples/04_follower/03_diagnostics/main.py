@@ -32,7 +32,7 @@ def run() -> int:
 
 def _print(checks) -> None:
     for check in checks:
-        print(f"  {'ok' if check.ok else 'FAIL':4} {check.name}: {check.detail}")
+        print(f"  {check}")
 
 
 if __name__ == "__main__":

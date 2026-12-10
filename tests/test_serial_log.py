@@ -74,8 +74,9 @@ def test_logs_a_board_to_a_csv_and_prints_the_summary(
     run = load_csv(out.read_text(encoding="ascii"))
     assert run.column("v") == [1.0, 2.0, 3.0, 4.0, 5.0]  # The first line is dropped.
     printed = capsys.readouterr().out
-    assert "lines: 5, bad: 0" in printed
-    assert "rate: 50.0 lines/s on the board clock (t_ms)" in printed
+    assert f"wrote {out}: 5 lines" in printed
+    assert "ok   bad_lines: none" in printed
+    assert "ok   rate: 50.0 lines/s, one every 20.0 ms (board clock t_ms)" in printed
     assert board.closed
     assert board.slept == [serial_log.RESET_WAIT_S]
 
@@ -102,7 +103,7 @@ def test_reads_any_program_from_stdin(
     out = tmp_path / "run.csv"
     assert serial_log.log("-", 30.0, out) == 0  # Ends when the pipe does, not after 30 s.
     assert load_csv(out.read_text(encoding="ascii")).column("v") == [1.5, 2.5]
-    assert "as seen by the host (no t_ms)" in capsys.readouterr().out
+    assert "warn clock: no t_ms" in capsys.readouterr().out
 
 
 def test_exits_1_when_a_label_cannot_be_written(
