@@ -14,6 +14,7 @@ from vertexnova.lab import serial_log
 from vertexnova.lab.cli import main
 from vertexnova.lab.diagnostics import diagnose, failed
 from vertexnova.lab.eval.run import evaluate
+from vertexnova.lab.filters import median_of_valid
 from vertexnova.lab.hardware import Hardware, JointLimit, load_hardware
 from vertexnova.lab.motor import ramp_pwm
 from vertexnova.lab.observation import Action, Image
@@ -27,6 +28,7 @@ from vertexnova.lab.sensors.cube_detector import detect_red
 from vertexnova.lab.servo import slew_us, target_us_from_counts
 from vertexnova.lab.tasks.spec import Task, load_task
 from vertexnova.lab.telemetry import format_csv
+from vertexnova.lab.ultrasonic import board_mm, obstacle_near
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -133,6 +135,10 @@ SAMPLES = [
     "01_arduino/06_estop_lcd",
     "01_arduino/07_servo",
     "01_arduino/08_dc_motor_hbridge",
+    # Disabled for now: 09 has no data/run.csv yet, because no session with tape-measured holds has been recorded.
+    # Record one (see its README), commit it with the plot and main.py's output, then uncomment this line. Until
+    # then its replay rules are still tested below on synthetic sessions (the test_range_replay_* tests).
+    # "01_arduino/09_ultrasonic",
     "04_perception/02_color_segmentation",
     "05_follower/03_diagnostics",
     "05_follower/04_calibrate",
@@ -889,6 +895,159 @@ def test_motor_replay_requires_each_case_and_good_files(tmp_path: Path, capsys: 
     assert module.run(good, phase_ms=0.0) == 2
     assert module.run(good, ramp_step=0) == 2
     assert module.run(good, run_pwm=300) == 2
+
+
+RANGE_MARKS_MM = (100, 250, 400, 600, 800, 250)
+
+
+def _range_run(
+    marks_mm: tuple[int, ...] = RANGE_MARKS_MM,
+    hold_ms: int = 3000,
+    move_ms: int = 500,
+    spikes_ms: tuple[int, ...] = (1500, 5000, 8500),
+    silent_ms: tuple[int, int] = (21500, 23500),
+    total_ms: int = 24000,
+):
+    """A 16 Hz session of the 09_ultrasonic sketch: the target holds each mark for `hold_ms` and moves to the next in
+    `move_ms`. Sound at 343 m/s, a 20 us module offset, a few microseconds of noise, one spike at each of `spikes_ms`,
+    and no echo at all in `silent_ms`. The LEDs follow the sketch's band."""
+
+    knots: list[tuple[float, float]] = []
+    for k, mark in enumerate(marks_mm):
+        knots += [(k * (hold_ms + move_ms), mark), (k * (hold_ms + move_ms) + hold_ms, mark)]
+    noise = (0, 3, -2, 1, -1, 2)
+    ring = [0] * 5
+    near = True
+    times_s: list[float] = []
+    rows: list[dict[str, float]] = []
+    for tick in range(int(total_ms / 62.5)):
+        now_ms = int(tick * 62.5)
+        if now_ms >= knots[-1][0]:
+            distance = knots[-1][1]
+        else:
+            (t0, d0), (t1, d1) = next((a, b) for a, b in zip(knots, knots[1:], strict=False) if a[0] <= now_ms <= b[0])
+            distance = d0 + (d1 - d0) * (now_ms - t0) / (t1 - t0)
+        echo = round(distance * 2000 / 343 + 20) + noise[tick % len(noise)]
+        if any(spike <= now_ms < spike + 62 for spike in spikes_ms):
+            echo += 700  # A late echo from something else in the room.
+        if silent_ms[0] <= now_ms < silent_ms[1]:
+            echo = 0
+        ring[tick % 5] = echo
+        median = median_of_valid(ring)
+        near = obstacle_near(near, median)
+        times_s.append(tick * 0.0625)
+        rows.append(
+            {
+                "t": float(now_ms),
+                "us": float(echo),
+                "md": float(median),
+                "mm": float(board_mm(median)),
+                "rd": float(near),
+                "gn": float(not near),
+            }
+        )
+    return times_s, rows
+
+
+def test_range_replay_accepts_a_good_session_and_reports_the_fit(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    module = _load_sample("01_arduino/09_ultrasonic")
+    good = tmp_path / "good.csv"
+    good.write_text(format_csv(*_range_run()))
+    assert module.run(good) == 0
+    out = capsys.readouterr().out
+    for rule in ("median filter", "mm rule", "LED band"):
+        assert f"the log keeps the {rule}" in out
+    assert "fit: sound at 343.0 m/s and an offset of +21 us" in out  # 20 us, and the noise pattern's mean of 0.5.
+    assert "crossed halfway 2, 2, 2, 2, 2 ticks after the raw reading" in out  # The median of 5 lags 2 pings.
+    assert "red to green once, at 309 mm" in out and "green to red once, at no reading" in out
+    rows_250 = [line for line in out.splitlines() if line.strip().startswith("250 mm")]
+    assert [line.split()[-1] for line in rows_250] == ["red", "green"]  # Same distance, from near and from far.
+    assert module.run(good, temp_c=30.0) == 0  # The temperature changes the comparison, not the verdict.
+    capsys.readouterr()
+    backwards = (80.0, 60.0, 40.0, 25.0, 10.0, 60.0)  # Farther marks with shorter echoes: no line can fit them.
+    assert module.run(good, marks_cm=backwards) == 0  # The fit is a report: its failure does not fail the session.
+    assert "fit: not available (the echo time must grow with distance" in capsys.readouterr().out
+
+
+def test_range_replay_rejects_a_board_that_breaks_the_filter_the_arithmetic_or_the_leds(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/09_ultrasonic")
+
+    def check(name: str, times_s: list[float], rows: list[dict[str, float]]) -> int:
+        path = tmp_path / name
+        path.write_text(format_csv(times_s, rows))
+        return module.run(path)
+
+    times_s, rows = _range_run()
+    rows[40]["md"] += 1  # Off by one microsecond, with mm still consistent with it: only the filter is wrong.
+    rows[40]["mm"] = float(board_mm(int(rows[40]["md"])))
+    assert check("off_by_one.csv", times_s, rows) == 1
+    times_s, rows = _range_run(spikes_ms=())
+    rows[20]["us"] += 700  # A spike that the board let through to md.
+    rows[20]["md"] = rows[20]["us"]
+    rows[20]["mm"] = float(board_mm(int(rows[20]["md"])))
+    assert check("spike_through.csv", times_s, rows) == 1
+    times_s, rows = _range_run()
+    rows[50]["mm"] += 1  # Rounded up, not down.
+    assert check("rounded_up.csv", times_s, rows) == 1
+    times_s, rows = _range_run()
+    green = next(i for i in range(1, len(rows)) if rows[i - 1]["rd"] == 0 and rows[i]["rd"] == 0)
+    rows[green].update(rd=1.0, gn=0.0)  # Red with a clear reading above the band: a flicker.
+    assert check("flicker.csv", times_s, rows) == 1
+    times_s, rows = _range_run()
+    silent = next(i for i, row in enumerate(rows) if row["md"] == 0 and i > 100)
+    rows[silent].update(rd=0.0, gn=1.0)  # Green with no reading: not fail-safe.
+    assert check("green_on_no_reading.csv", times_s, rows) == 1
+
+
+def test_range_replay_needs_a_hold_per_mark_and_both_led_turns(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    module = _load_sample("01_arduino/09_ultrasonic")
+
+    def check(name: str, times_s: list[float], rows: list[dict[str, float]], **options: object) -> int:
+        path = tmp_path / name
+        path.write_text(format_csv(times_s, rows))
+        return module.run(path, **options)
+
+    assert check("five_marks.csv", *_range_run(), marks_cm=(10.0, 25.0, 40.0, 60.0, 80.0)) == 1
+    assert "found 6 holds for 5 marks" in capsys.readouterr().out
+    assert check("short_holds.csv", *_range_run(hold_ms=1500)) == 1
+    assert "found 1 hold for 6 marks: 253 mm at 10.1 s" in capsys.readouterr().out  # Only the last, which never ends.
+    assert check("still_target.csv", *_range_run(marks_mm=(400,) * 6)) == 1
+    assert "found 1 hold for 6 marks" in capsys.readouterr().out
+    assert check("no_silence.csv", *_range_run(silent_ms=(30000, 30000))) == 1
+    assert "the session never showed the LEDs turn from green to red" in capsys.readouterr().out
+    assert check("silent_mark.csv", *_range_run(silent_ms=(17500, 21000), total_ms=21000)) == 1
+    assert "found 5 holds for 6 marks" in capsys.readouterr().out
+
+
+def test_range_replay_rejects_bad_files_and_options(tmp_path: Path) -> None:
+    module = _load_sample("01_arduino/09_ultrasonic")
+    times_s, rows = _range_run()
+    for label, value in (("rd", 2.0), ("gn", 1.0), ("us", -1.0), ("md", 30001.0), ("mm", 1.5), ("t", 0.0)):
+        bad = [dict(r) for r in rows]
+        bad[5][label] = value
+        path = tmp_path / f"bad_{label}.csv"
+        path.write_text(format_csv(times_s, bad))
+        assert module.run(path) == 1
+    no_gn = tmp_path / "no_gn.csv"
+    no_gn.write_text(format_csv(times_s, [{k: v for k, v in r.items() if k != "gn"} for r in rows]))
+    assert module.run(no_gn) == 1
+    short = tmp_path / "short.csv"
+    short.write_text(format_csv(times_s[:3], rows[:3]))
+    assert module.run(short) == 1
+    good = tmp_path / "good.csv"
+    good.write_text(format_csv(times_s, rows))
+    assert module.run(tmp_path / "missing.csv") == 2
+    assert module.run(good, temp_c=100.0) == 2
+    assert module.run(good, window=2) == 2
+    assert module.run(good, marks_cm=(10.0, 10.0)) == 2
+    assert module.run(good, marks_cm=(10.0, -5.0)) == 2
+    assert module._marks("10,20.5") == (10.0, 20.5)
+    with pytest.raises(argparse.ArgumentTypeError):
+        module._marks("10,a")
 
 
 def test_serial_logger_exits_1_when_a_label_cannot_be_written(

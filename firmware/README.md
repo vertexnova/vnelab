@@ -15,7 +15,8 @@ One Arduino library, `VneLab`, grown one module at a time.
 | `Estop` (latched, interrupt) | 06 | 07 (done) |
 | `ServoJoint` | 07 | `02_smart_car/03` |
 | `HBridgeMotor` | 08 (in the sketch for now) | 12 |
-| `RangeSensor`, `Imu`, `Encoder` | 09, 10, 11 | `02_smart_car` |
+| `RangeSensor` | 09 (in the sketch for now) | `02_smart_car` |
+| `Imu`, `Encoder` | 10, 11 | `02_smart_car` |
 | `Pid` | 12 | `02_smart_car/05` |
 | `LineProtocol` (commands, replies, timeout) | 13 | `02_smart_car/02` |
 

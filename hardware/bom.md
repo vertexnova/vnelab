@@ -20,6 +20,7 @@ Fill in the kit list at `samples/01_arduino/00_blink`. A task asks you to buy a 
 ## Breadboard parts
 
 - [x] Breadboard, jumper wires, LED (blue), resistors 1k, 10k, 220k
+- [x] A red LED and a green LED (`01_arduino/09_ultrasonic`)
 - [ ] A second 10k resistor, for the supply divider of `01_arduino/07_servo`
 - [ ] SG90 servo (`01_arduino/07_servo`)
 - [ ] A second breadboard, and a 5 V breadboard power module if there is no bench supply for the servo
@@ -39,7 +40,7 @@ Model: ___
 | DC gear motors | | |
 | H-bridge (model) | 1 | L298N red board (`01_arduino/08_dc_motor_hbridge`). Remove the ENA and ENB jumper caps |
 | Servo (SG90?) | | |
-| Ultrasonic (HC-SR04?) | | |
+| Ultrasonic | 1 | HC-SR04, 4 pins, 5 V (`01_arduino/09_ultrasonic`) |
 | Line sensors | | |
 | IMU (MPU6050?) | | |
 | Wheel encoders or speed discs | | |

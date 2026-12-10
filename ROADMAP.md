@@ -2,7 +2,7 @@
 
 From a blinking LED to a robot that learns. One task at a time, in order. Each task is a folder under `samples/`.
 
-Current task: [`samples/01_arduino/04_pwm`](samples/01_arduino/04_pwm/README.md)
+Current task: [`samples/01_arduino/09_ultrasonic`](samples/01_arduino/09_ultrasonic/README.md)
 
 ## How we work
 
@@ -31,7 +31,7 @@ The long-term picture (layers, loops, firmware growth, invariants) is in [docs/a
 - [ ] [`01_arduino/05_fixed_rate_loop`](samples/01_arduino/05_fixed_rate_loop/README.md) Fixed-rate loop: millis() scheduling without delay(), loop jitter
 - [ ] [`01_arduino/06_estop_lcd`](samples/01_arduino/06_estop_lcd/README.md) Estop and LCD: interrupt, latch, I2C bus, LCD
 - [x] [`01_arduino/07_servo`](samples/01_arduino/07_servo/README.md) Servo: hobby servo pulses, position loop inside the servo, supply dip
-- [ ] [`01_arduino/08_dc_motor_hbridge`](samples/01_arduino/08_dc_motor_hbridge/README.md) DC motor and H-bridge: direction, speed, brake vs coast, stall current, flyback, shared ground
+- [x] [`01_arduino/08_dc_motor_hbridge`](samples/01_arduino/08_dc_motor_hbridge/README.md) DC motor and H-bridge: direction, speed, brake vs coast, stall current, flyback, shared ground
 - [ ] [`01_arduino/09_ultrasonic`](samples/01_arduino/09_ultrasonic/README.md) Ultrasonic range: time of flight, speed of sound, median filter
 - [ ] [`01_arduino/10_imu`](samples/01_arduino/10_imu/README.md) IMU: I2C sensor, accelerometer and gyro, complementary filter for tilt
 - [ ] [`01_arduino/11_encoder`](samples/01_arduino/11_encoder/README.md) Encoder: interrupts, counts per revolution, RPM
