@@ -962,6 +962,10 @@ def test_range_replay_accepts_a_good_session_and_reports_the_fit(
     rows_250 = [line for line in out.splitlines() if line.strip().startswith("250 mm")]
     assert [line.split()[-1] for line in rows_250] == ["red", "green"]  # Same distance, from near and from far.
     assert module.run(good, temp_c=30.0) == 0  # The temperature changes the comparison, not the verdict.
+    capsys.readouterr()
+    backwards = (80.0, 60.0, 40.0, 25.0, 10.0, 60.0)  # Farther marks with shorter echoes: no line can fit them.
+    assert module.run(good, marks_cm=backwards) == 0  # The fit is a report: its failure does not fail the session.
+    assert "fit: not available (the echo time must grow with distance" in capsys.readouterr().out
 
 
 def test_range_replay_rejects_a_board_that_breaks_the_filter_the_arithmetic_or_the_leds(tmp_path: Path) -> None:

@@ -37,6 +37,8 @@ constexpr uint8_t kMotorPinCount = sizeof(kMotorPins) / sizeof(kMotorPins[0]);
 // otherwise come back during this one and read as a close target.
 constexpr unsigned long kRateHz = 16;
 constexpr unsigned long kEchoTimeoutUs = 30000;  // About 5 m of round trip. The module is rated to about 4 m.
+constexpr unsigned int kTriggerSettleUs = 2;     // Trig low first, so the pulse has a clean rising edge.
+constexpr unsigned int kTriggerPulseUs = 10;     // The HC-SR04 needs at least 10 us high to start a ping.
 static_assert(kEchoTimeoutUs < 1000000UL / kRateHz, "the wait for an echo must fit inside one tick");
 
 // The filter, in whole numbers so vertexnova.lab.filters can repeat it exactly.
@@ -59,9 +61,9 @@ bool gNear = true;                 // The LED state: red until a reading says th
 // One ping: a 10 us pulse on Trig starts a burst of 40 kHz sound, and Echo stays high for the round trip.
 unsigned int ping() {
     digitalWrite(kTriggerPin, LOW);
-    delayMicroseconds(2);
+    delayMicroseconds(kTriggerSettleUs);
     digitalWrite(kTriggerPin, HIGH);
-    delayMicroseconds(10);
+    delayMicroseconds(kTriggerPulseUs);
     digitalWrite(kTriggerPin, LOW);
     // The timeout covers the wait for the rising edge too. It returns 0 when nothing came back in time.
     return static_cast<unsigned int>(pulseIn(kEchoPin, HIGH, kEchoTimeoutUs));

@@ -257,13 +257,18 @@ def run(
         fit_d_m.append(mark / 100)
         fit_us.append(statistics.median(valid))
 
+    # The fit is a report, not a rule: if it cannot be made (marks passed in the wrong order, say), say why and go on.
     if len(set(fit_d_m)) >= 2:
-        fit = fit_speed_and_offset(fit_d_m, fit_us)
-        print(
-            f"fit: sound at {fit.speed_m_s:.1f} m/s and an offset of {fit.offset_us:+.0f} us, "
-            f"the marks sit {fit.rms_mm:.1f} mm (rms) off the line"
-        )
-        print(f"  at {temp_c:g} C the air rule gives {room_speed:.1f} m/s; the board assumes {BOARD_SPEED_M_S} m/s")
+        try:
+            fit = fit_speed_and_offset(fit_d_m, fit_us)
+        except ValueError as exc:
+            print(f"fit: not available ({exc}); check that --marks-cm is in the order you held them")
+        else:
+            print(
+                f"fit: sound at {fit.speed_m_s:.1f} m/s and an offset of {fit.offset_us:+.0f} us, "
+                f"the marks sit {fit.rms_mm:.1f} mm (rms) off the line"
+            )
+            print(f"  at {temp_c:g} C the air rule gives {room_speed:.1f} m/s; the board assumes {BOARD_SPEED_M_S} m/s")
 
     # Each move between holds: how many ticks the median trailed the raw reading across the halfway level. A raw
     # reading counts once it and the next one are both past halfway, so a single spike does not start the clock.
