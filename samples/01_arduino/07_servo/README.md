@@ -198,7 +198,7 @@ What it says:
 ## Where This Goes
 
 - **Firmware.** `Estop` graduated into [`VneLab`](../../../firmware/README.md) in this task. Later sketches keep the same latch.
-- **Joints.** Task 12 closes a loop on a motor and pot. The SO-101 and the follower tracks replace the SG90 with bus servos that report position.
+- **Joints.** [`10_two_joint_arm`](../10_two_joint_arm/README.md) puts two of these servos in series as shoulder and elbow, and turns a target point into two angles. The SO-101 and the follower tracks replace the SG90 with bus servos that report position.
 - **Safety.** A stop that cuts the actuator and holds the last command is the pattern under every learned policy.
 
 Next: [`08_dc_motor_hbridge`](../08_dc_motor_hbridge/README.md).

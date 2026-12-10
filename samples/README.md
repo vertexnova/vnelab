@@ -1,20 +1,19 @@
 # Samples
 
-The curriculum, in order. Eleven tracks, one folder per task, numbered from `00` with no gaps. [ROADMAP.md](../ROADMAP.md) has the checkboxes and the current task.
+The curriculum, in order. Ten tracks, one folder per task, numbered from `00` with no gaps. [ROADMAP.md](../ROADMAP.md) has the checkboxes and the current task.
 
 | Track | What you build |
 |---|---|
-| [`01_arduino`](01_arduino/README.md) | Electronics and embedded control on the Uno |
-| [`02_smart_car`](02_smart_car/README.md) | A mobile robot: drive, safety, state machines, estimation |
-| [`03_raspberry_pi`](03_raspberry_pi/README.md) | The robot computer, the camera, and a behavior-cloned car |
-| [`04_perception`](04_perception/README.md) | Cameras as measuring instruments |
-| [`05_follower`](05_follower/README.md) | The SO-101 follower arm, programmed directly |
-| [`06_teleop`](06_teleop/README.md) | The leader arm and demonstrations |
-| [`07_imitation`](07_imitation/README.md) | Learned policies from your own data |
-| [`08_sim`](08_sim/README.md) | A MuJoCo twin and the sim-to-real gap |
-| [`09_rl`](09_rl/README.md) | Reinforcement learning, then Isaac Lab on the Spark |
-| [`10_vla`](10_vla/README.md) | Vision-language-action models |
-| [`11_capstone`](11_capstone/README.md) | A meaningful robot of your own |
+| [`01_arduino`](01_arduino/README.md) | Electronics and embedded control on the Uno, ending in a two-joint arm and the smart car |
+| [`02_raspberry_pi`](02_raspberry_pi/README.md) | The robot computer, the camera, and a behavior-cloned car |
+| [`03_perception`](03_perception/README.md) | Cameras as measuring instruments |
+| [`04_follower`](04_follower/README.md) | The SO-101 follower arm, programmed directly |
+| [`05_teleop`](05_teleop/README.md) | The leader arm and demonstrations |
+| [`06_imitation`](06_imitation/README.md) | Learned policies from your own data |
+| [`07_sim`](07_sim/README.md) | A MuJoCo twin and the sim-to-real gap |
+| [`08_rl`](08_rl/README.md) | Reinforcement learning, then Isaac Lab on the Spark |
+| [`09_vla`](09_vla/README.md) | Vision-language-action models |
+| [`10_capstone`](10_capstone/README.md) | A meaningful robot of your own |
 
 ## A task folder
 

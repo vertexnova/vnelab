@@ -200,7 +200,7 @@ What it says:
 
 ## Code Structure
 
-- [`08_dc_motor_hbridge.ino`](08_dc_motor_hbridge.ino): the sketch. `ENA` on `D5`, `IN1` and `IN2` on `D7` and `D8`, motor B held low, pack on `A1`, estop, reset and lamp as in 06, start on `D4`. The bridge functions stay here until task 12, where `HBridgeMotor` joins [`VneLab`](../../../firmware/README.md).
+- [`08_dc_motor_hbridge.ino`](08_dc_motor_hbridge.ino): the sketch. `ENA` on `D5`, `IN1` and `IN2` on `D7` and `D8`, motor B held low, pack on `A1`, estop, reset and lamp as in 06, start on `D4`. The bridge functions stay here until task 11, where `HBridgeMotor` joins [`VneLab`](../../../firmware/README.md).
 - [`main.py`](main.py): replays `data/run.csv` and checks it against `LatchTracker` and `vertexnova.lab.motor`. Run it with `--csv` for another file.
 - [`motor.py`](../../../src/vertexnova/lab/motor.py): the bridge table, the ramp, motor volts and stall current.
 - [`serial_log.py`](../../../src/vertexnova/lab/serial_log.py) and [`plot.py`](../../../src/vertexnova/lab/plot.py): the logger and plotter from earlier samples.
@@ -224,8 +224,8 @@ What it says:
 
 ## Where This Goes
 
-- **Firmware.** The bridge functions graduate into [`VneLab`](../../../firmware/README.md) as `HBridgeMotor` in task 12, where a pot closes a position loop around this motor.
-- **The car.** In [`02_smart_car`](../../02_smart_car/README.md) two of these bridges become the left and right wheels, and a (v, w) command becomes two duties.
+- **Firmware.** The bridge functions graduate into [`VneLab`](../../../firmware/README.md) as `HBridgeMotor` in task 11, when a second motor needs them.
+- **The car.** In [`11_smart_car`](../11_smart_car/README.md) the two channels of this bridge become the left and right wheels, and a (v, w) command becomes two duties.
 - **Safety.** A stop that frees the actuator, and a restart that needs a fresh command, are the pattern under every learned policy.
 
 Next: [`09_ultrasonic`](../09_ultrasonic/README.md).

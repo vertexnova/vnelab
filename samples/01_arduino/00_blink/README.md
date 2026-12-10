@@ -155,7 +155,7 @@ Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/0
 
 This circuit is the first piece of three layers in [docs/architecture.md](../../../docs/architecture.md):
 
-- **Electrical.** The `A2` LED stays on the bench through task 13 as the status lamp: 1 Hz means the loop is alive, a 5 Hz blink means STOP, and a lamp stuck on or off means the loop hung.
+- **Electrical.** The `A2` LED stays on the bench through the whole Arduino track as the status lamp: 1 Hz means the loop is alive, a 5 Hz blink means STOP, and a lamp stuck on or off means the loop hung.
 - **Firmware.** Named pins, safe outputs in `setup`, work in `loop`: every later sketch has this shape. Task 05 turns this blink into the heartbeat of a fixed-rate loop.
 - **Lab services.** The voltage you measured lives in a hardware file that diagnostics checks before a run. Every robot after this works the same way.
 

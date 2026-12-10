@@ -1,6 +1,6 @@
 # 01 Arduino
 
-Electronics and embedded control on the Uno, with the smart car kit's motors, H-bridge, servo, and ultrasonic on a breadboard. Every later robot rests on these skills.
+Electronics and embedded control on the Uno, with the smart car kit's motors, H-bridge, servo, and ultrasonic on a breadboard. The track ends with two small robots: a two-joint arm and the smart car. Every later robot rests on these skills.
 
 - Hardware: Uno, breadboard, kit parts, multimeter, bench supply. Host: Mac or DGX Spark.
 - Back to Engineering nodes: Electronics Fundamentals, Circuits, Blink an LED, Soldering (https://www.backtoengineering.com/)
@@ -21,10 +21,8 @@ One folder per task, in order. Run and understand a sample before the next folde
 | [`07_servo`](07_servo/README.md) Servo | hobby servo pulses, position loop inside the servo, supply dip | SO-101 joints are smart servos; this is the simple version |
 | [`08_dc_motor_hbridge`](08_dc_motor_hbridge/README.md) DC motor and H-bridge | direction, speed, brake vs coast, stall current, flyback, shared ground | torque is current; the motor is where actions meet physics |
 | [`09_ultrasonic`](09_ultrasonic/README.md) Ultrasonic range | time of flight, speed of sound, median filter | real sensors are noisy; filtering trades noise for latency |
-| [`10_imu`](10_imu/README.md) IMU | I2C sensor, accelerometer and gyro, complementary filter for tilt | state estimation: fuse two imperfect sensors into one good estimate |
-| [`11_encoder`](11_encoder/README.md) Encoder | interrupts, counts per revolution, RPM | velocity feedback and the start of odometry |
-| [`12_closed_loop_joint`](12_closed_loop_joint/README.md) Closed-loop joint | P then PID on a motor + pot, step response plotted in Python, printed coupler | the inner loop that runs under every learned policy |
-| [`13_serial_protocol`](13_serial_protocol/README.md) Serial protocol | host command line, reply, timeout | the action/observation wire between the policy (host) and the body (MCU) |
+| [`10_two_joint_arm`](10_two_joint_arm/README.md) Two-joint arm | two servos as shoulder and elbow, joint limits, forward and inverse kinematics, smooth moves | the SO-101 is this arm with more joints; IK turns a target point into joint angles |
+| [`11_smart_car`](11_smart_car/README.md) Smart car | both bridge channels as wheels, (v, w) to wheel duties, ultrasonic obstacle stop, estop | the first whole robot: sense, decide, act, with a stop the driver cannot override |
 
 ## Setup
 
@@ -32,26 +30,26 @@ Tool install for macOS, Linux (including the DGX Spark), and Windows is in [setu
 
 ## Pins
 
-One map for the whole track, so a later sketch never fights an earlier wire. Motor A and motor B are the two kit motors. In tasks 12 and 13 motor A drives the joint, named `shoulder`. In `02_smart_car` they are the left and right wheels.
+One map for the whole track, so a later sketch never fights an earlier wire. Motor A and motor B are the two kit motors. In `11_smart_car` they are the left and right wheels.
 
 | Pin | Function | From task |
 |---|---|---|
 | D2 | Estop button to ground (interrupt 0) | 06 |
-| D3 | Encoder channel (interrupt 1) | 11 |
+| D3 | Elbow servo signal | 10 |
 | D4 | Button to ground. In 08 it starts the motor cycle | 01 (08) |
 | D5 | Motor A enable, PWM | 08 |
 | D6 | Motor B enable, PWM | 08 |
 | D7, D8 | Motor A direction | 08 |
-| D9 | Servo signal | 07 |
+| D9 | Servo signal. In 10 the shoulder servo | 07 (10) |
 | D10, D11 | Motor B direction. D11 is also the PWM test output of 04, on Timer2 | 08 (04) |
 | D12, D13 | Ultrasonic trigger, echo | 09 |
 | A0 | Potentiometer wiper. In 09, with no pot wired, the green LED through 1k | 03 (09) |
 | A1 | Telemetry analog probe: open, or a jumper to GND, 3V3, or 5V. In 04 it is the PWM loopback input from D11. In 09 the red LED through 1k | 02 (04, 09) |
 | A2 | Status lamp: heartbeat and status patterns ([contract](../../firmware/README.md#status-lamp-contract)), through 220 ohm to 1 kohm; compute the current first | 00 |
 | A3 | Reset button to ground | 06 |
-| A4, A5 | I2C SDA, SCL: LCD and IMU share the bus | 06, 10 |
+| A4, A5 | I2C SDA, SCL for the LCD | 06 |
 
-The Servo library takes Timer1, so D9 and D10 lose `analogWrite`. D10 is only a direction pin here, so nothing breaks.
+The Servo library takes Timer1, so D9 and D10 lose `analogWrite`. D10 is only a direction pin here, so nothing breaks. The same timer drives both servos in 10, whatever pins they use.
 
 ## Rules for every sketch
 
@@ -62,7 +60,7 @@ The Servo library takes Timer1, so D9 and D10 lose `analogWrite`. D10 is only a 
 
 ## Host contract
 
-[`serial_joint.py`](../../src/vertexnova/lab/robots/serial_joint.py) sends `shoulder 90.00` at 115200 and reads one number back. Task 13 speaks that line. Later, the car and the SO-101 use the same `Robot` interface on the host side.
+[`serial_joint.py`](../../src/vertexnova/lab/robots/serial_joint.py) sends `shoulder 90.00` at 115200 and reads one number back. No sketch in this track speaks that line: every task here runs on the board alone. The host command line and its timeout arrive in [`02_raspberry_pi/04_pi_drives_car`](../02_raspberry_pi/04_pi_drives_car/README.md). Later, the car and the SO-101 use the same `Robot` interface on the host side.
 
 ## Habits from Arduino Project Hub
 

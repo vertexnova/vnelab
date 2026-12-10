@@ -13,7 +13,7 @@ An Arduino Uno runs the same fake control step at 50 Hz under four different sch
 7. **Logging costs loop time**: a line of about 42 bytes takes about 3.6 ms to send at 115200 baud, so a loop that prints every tick cannot run much above 270 Hz.
 8. **A heartbeat you can see**: the lamp on `A2` toggles every 25 ticks. It blinks at 1 Hz when the loop keeps its rate and slower when it does not.
 9. **A model in Python**: [`timing.py`](../../../src/vertexnova/lab/timing.py) gives the interval statistics and the drift trend. `main.py` replays a logged run and checks that each scheduler did what its rule says.
-10. **Link to physical AI**: a controller and a policy both assume a fixed time step. A PID in [`12_closed_loop_joint`](../12_closed_loop_joint/README.md) multiplies and divides by `dt`, so jitter is noise in `dt` and drift changes its effective gains. A recorded episode is a list of observations and actions at one rate, and a policy trained on it expects that rate.
+10. **Link to physical AI**: a controller and a policy both assume a fixed time step. A PID multiplies and divides by `dt`, so jitter is noise in `dt` and drift changes its effective gains. A recorded episode is a list of observations and actions at one rate, and a policy trained on it expects that rate.
 
 ## Circuit and Output
 
@@ -198,7 +198,7 @@ Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/0
 - **The status lamp.** The heartbeat here is the lamp contract in [`firmware/README.md`](../../../firmware/README.md): 1 Hz means the loop is alive and on rate. Every sketch from here on keeps it.
 - **A stop that cannot wait.** [`06_estop_lcd`](../06_estop_lcd/README.md) uses an interrupt. A polled check is only as quick as the longest tick, 30 ms in the long-tick case here. This is why.
 - **Servos.** [`07_servo`](../07_servo/README.md) needs a pulse every 20 ms, which is this 50 Hz loop.
-- **A controller.** [`12_closed_loop_joint`](../12_closed_loop_joint/README.md) runs a PID on this loop. Its `dt` is the period, and the plots there are only as good as the loop's.
-- **Linux.** The Raspberry Pi in [`03_raspberry_pi/01_gpio_jitter`](../../03_raspberry_pi/01_gpio_jitter/README.md) has an operating system between the code and the pin, and its jitter is measured against the Uno's.
+- **Smooth moves.** [`10_two_joint_arm`](../10_two_joint_arm/README.md) moves two joints a small step per tick, so the speed of a move is set by this loop's rate, and jitter shows up as uneven motion.
+- **Linux.** The Raspberry Pi in [`02_raspberry_pi/01_gpio_jitter`](../../02_raspberry_pi/01_gpio_jitter/README.md) has an operating system between the code and the pin, and its jitter is measured against the Uno's.
 
 Next: [`06_estop_lcd`](../06_estop_lcd/README.md).

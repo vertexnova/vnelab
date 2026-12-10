@@ -39,7 +39,7 @@ Model: ___
 |---|---|---|
 | DC gear motors | | |
 | H-bridge (model) | 1 | L298N red board (`01_arduino/08_dc_motor_hbridge`). Remove the ENA and ENB jumper caps |
-| Servo (SG90?) | | |
+| Servo (SG90?) | | `01_arduino/07_servo`; two, as shoulder and elbow, in `01_arduino/10_two_joint_arm` |
 | Ultrasonic | 1 | HC-SR04, 4 pins, 5 V (`01_arduino/09_ultrasonic`) |
 | Line sensors | | |
 | IMU (MPU6050?) | | |
@@ -61,9 +61,8 @@ Buy only when the task comes up and the kit lacks it.
 
 | Part | For task |
 |---|---|
-| MPU6050 IMU | `01_arduino/10_imu` |
+| MPU6050 IMU | `02_raspberry_pi/02_i2c_imu` |
 | Two-axis input (a dual-knob part or joystick module) | teleop and the smart car |
-| Wheel encoders or encoder motors | `01_arduino/11_encoder`, `02_smart_car/06_odometry` |
-| VL53L0X ToF sensor | `04_perception/05_depth` |
+| VL53L0X ToF sensor | `03_perception/05_depth` |
 | INA219 current sensor | `01_arduino/08_dc_motor_hbridge` (optional) |
-| Printed checkerboard and ArUco markers | `04_perception/01`, `03` |
+| Printed checkerboard and ArUco markers | `03_perception/01`, `03` |

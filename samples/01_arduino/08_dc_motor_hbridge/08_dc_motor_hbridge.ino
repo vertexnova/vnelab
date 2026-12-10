@@ -28,7 +28,8 @@
 // Release and brake are different. Release is the enable off: nothing drives and the shaft turns freely. Brake is
 // both inputs high with the enable on: the motor's own terminals are shorted and it stops fast.
 // A reset only re-arms. The motor stays released until the D4 button starts the cycle.
-// There is no command timeout: the cycle runs on this board, so there is no host to go quiet. Task 13 adds it.
+// There is no command timeout: the cycle runs on this board, so there is no host to go quiet.
+// The timeout arrives with a host, in 02_raspberry_pi/04.
 
 #include <VneLab.h>
 

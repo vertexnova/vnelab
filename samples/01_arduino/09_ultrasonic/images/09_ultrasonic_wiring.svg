@@ -149,6 +149,6 @@
   <text x="40" y="870" font-size="13" fill="#d63031" text-anchor="start" font-weight="bold">USB unplugged while wiring. The 08 motor pack stays disconnected; its bridge wires may stay (the sketch holds them low).</text>
   <text x="40" y="892" font-size="12" fill="#555555" text-anchor="start">The sensor hangs on female-to-male wires so it can sit at the table edge. No such wires: push its pins into a spare breadboard row and jumper from there.</text>
   <text x="40" y="910" font-size="12" fill="#555555" text-anchor="start">Use the Uno GND pin beside D13 for the sensor. The buttons and the lamp from 08 are off board A: this sketch uses neither.</text>
-  <text x="40" y="946" font-size="12" fill="#d63031" text-anchor="start">A1 drives the red LED here: unplug the 08 divider wire from A1 first. Take both LEDs off before 12, which puts the pot back on A0.</text>
+  <text x="40" y="946" font-size="12" fill="#d63031" text-anchor="start">A1 drives the red LED here: unplug the 08 divider wire from A1 first. The LEDs stay for 11, where the same band stops the car.</text>
   <text x="40" y="928" font-size="12" fill="#555555" text-anchor="start">Nothing within the cone: a table top or a cable close to the axis returns an early echo.</text>
 </svg>

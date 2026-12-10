@@ -12,7 +12,7 @@ An Arduino Uno reads a potentiometer on `A0` and prints one line 50 times a seco
 6. **Ratiometric reading**: the ADC compares the wiper with the supply. With the knob still, a change in the supply moves the wiper voltage in proportion, so the counts stay put. `volts` is computed as `avg * 5 / 1023` with a fixed 5 V, so it does not follow the supply and becomes inaccurate when the supply is not 5 V.
 7. **A first firmware library**: the line comes from `TelemetryLine` in [`firmware/libraries/VneLab`](../../../firmware/libraries/VneLab/src/telemetry.h), the module that graduated out of 02 now that two sketches print telemetry.
 8. **A replay in Python**: [`main.py`](main.py) reads a logged run and reports the end counts, the stillest second, and what averaging and hysteresis bought. It checks a recording, not your pot.
-9. **Link to physical AI**: a robot joint reports its angle through a sensor like this one. Turning counts into degrees with two measured points is the calibration the SO-101 needs in [`05_follower/04_calibrate`](../../05_follower/04_calibrate/README.md).
+9. **Link to physical AI**: a robot joint reports its angle through a sensor like this one. Turning counts into degrees with two measured points is the calibration the SO-101 needs in [`04_follower/04_calibrate`](../../04_follower/04_calibrate/README.md).
 
 ## Circuit and Output
 
@@ -230,8 +230,8 @@ Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/0
 ## Where This Goes
 
 - **Firmware.** `TelemetryLine` is the first module of the [`VneLab` library](../../../firmware/README.md). Every later sketch that prints numbers uses it.
-- **Closed loop.** In [`12_closed_loop_joint`](../12_closed_loop_joint/README.md) this pot is coupled to a motor and read as the joint angle, the feedback of a PID.
-- **Calibration.** The two-point map here is the idea behind [`05_follower/04_calibrate`](../../05_follower/04_calibrate/README.md): find the counts at known angles, then convert.
-- **Observation.** A noisy, quantized, ratiometric reading is typical of every sensor a robot has. Averaging, hysteresis and calibration come back for the IMU, the ultrasonic sensor and the encoder.
+- **Inside a servo.** The SG90 in [`07_servo`](../07_servo/README.md) and [`10_two_joint_arm`](../10_two_joint_arm/README.md) has a pot like this one on its output shaft. Its own controller reads it as the joint angle and closes the loop.
+- **Calibration.** The two-point map here is the idea behind [`04_follower/04_calibrate`](../../04_follower/04_calibrate/README.md): find the counts at known angles, then convert.
+- **Observation.** A noisy, quantized, ratiometric reading is typical of every sensor a robot has. Filtering, hysteresis and calibration come back for the ultrasonic sensor in 09 and the IMU on the Pi.
 
 Next: [`04_pwm`](../04_pwm/README.md).

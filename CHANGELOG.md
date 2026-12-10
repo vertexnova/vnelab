@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- Restructure into `samples/<NN_track>/<NN_task>/`: eleven tracks from Arduino to VLAs, 85 tasks numbered from `00` with no gaps, and a `ROADMAP.md`.
-- The twelve Python examples move into their tracks (`01_arduino`, `04_perception`, `05_follower`, `06_teleop`, `07_imitation`) and import the installed package; `examples/_boot.py` is gone.
-- The DIY two-joint Arduino arm tasks are retired. Homing, IK reach, and the pick phases move to the SO-101 follower track.
+- Restructure into `samples/<NN_track>/<NN_task>/`: ten tracks from Arduino to VLAs, 75 tasks numbered from `00` with no gaps, and a `ROADMAP.md`.
+- The twelve Python examples move into their tracks (`01_arduino`, `03_perception`, `04_follower`, `05_teleop`, `06_imitation`) and import the installed package; `examples/_boot.py` is gone.
+- The old DIY Arduino arm tasks are retired. Homing and the pick phases move to the SO-101 follower track; `01_arduino/10_two_joint_arm` keeps a small two-servo arm for forward and inverse kinematics.
 - New top-level folders: `firmware/`, `hardware/` (BOM, operator note), `robots/`.
 - `circuit.led_circuit` now computes the LED current with Ohm's law (overcurrent above 20 mA, dim below 0.5 mA), supports other LED colours through `forward_v`, and rejects bad numbers with `ValueError`. The 00_blink `main.py` checks your measured voltage and `--resistor`.
 - `01_arduino/01_button`: a button on `D4` with `INPUT_PULLUP`, a debounced breadboard LED next to a raw-edge onboard LED, and `vertexnova.lab.debounce.Debouncer` with tests.
@@ -19,6 +19,7 @@
 - Graduation to `VneLab` (0.3.0): `Estop`, the latched interrupt stop, which now counts every activation so that a pulse too short to sample restarts the reset hold. `vertexnova.lab.safety.LatchTracker` replays a board's latch for 06 and 07.
 - `01_arduino/08_dc_motor_hbridge`: one DC motor on an L298N (`D5` enable, `D7` and `D8` direction) runs forward, brake, reverse, brake under the latched estop, with a ramped duty, a release that frees the shaft, a start on the `D4` button after every reset, and the motor pack sampled through a divider on `A1`; `vertexnova.lab.motor` models the bridge table, the ramp, and the motor voltage and stall current, and `main.py` replays a recorded session against it.
 - `01_arduino/09_ultrasonic`: an HC-SR04 (`D12` trigger, `D13` echo) pinged at 16 Hz, a timeout read as no echo, a median of the valid echoes among the last 5 pings (no reading while fewer than 3 are valid), and a red (`A1`) and green (`A0`) LED with a 20 to 30 cm hysteresis band that fails safe to red with no reading; `vertexnova.lab.filters` (median and mean over a window with missing readings) and `vertexnova.lab.ultrasonic` (speed of sound, echo to millimetres, the LED band, a fit of speed and offset) back `main.py`, which repeats the board's filter and LED rule on every line, finds the still holds and matches them to tape marks, and reports each mark, the fitted speed of sound and the filter's lag.
+- A shorter plan: the Arduino IMU, encoder, closed-loop joint and serial protocol tasks are dropped, and the smart car track becomes one task. `01_arduino` ends with `10_two_joint_arm` (two servos as shoulder and elbow, FK and IK) and `11_smart_car` (drive and obstacle stop). The IMU stays on the Pi in `02_raspberry_pi/02_i2c_imu`, the host command line and its timeout move to `02_raspberry_pi/04_pi_drives_car`, and the later tracks are renumbered `02` to `10`. The 09 replay is out of the CI sample list until a tape-measured session is recorded; its rules are still tested on synthetic sessions.
 - `scripts/formatter.py`: one command that formats Python with ruff and sketches and C++ with clang-format 17, with a `--check` mode.
 - Tooling: uv with a lock file, ruff, mypy, pre-commit, `.clang-format` for sketches, and GitHub Actions CI (lint, types, tests on Linux and macOS with Python 3.10 and 3.12, Arduino compile, sketch format).
 

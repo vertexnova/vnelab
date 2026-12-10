@@ -213,7 +213,7 @@ Write each prediction down before you measure it, then compare.
 - **Deliberate reset**: held for a full second, with the estop closed. A bump or a tap cannot re-arm the robot.
 - **An interrupt does the minimum**: it sets the latch and drives the outputs low. I2C and `Serial` use interrupts of their own and take milliseconds, so they stay out of it.
 - **Atomic reads**: a `long` is read in four steps on an 8-bit chip. `loop()` copies the shared flag, the trip count and the pin level with interrupts off, so a line of telemetry never disagrees with itself.
-- **I2C**: a shared bus of two wires. A master addresses a device and the device acknowledges. The LCD backpack uses `0x27` or `0x3F`. The IMU in task 10 will share these two wires. `Wire.setWireTimeout` keeps a stuck bus from freezing the loop for ever.
+- **I2C**: a shared bus of two wires. A master addresses a device and the device acknowledges. The LCD backpack uses `0x27` or `0x3F`. The IMU in `02_raspberry_pi/02_i2c_imu` talks over the same kind of bus. `Wire.setWireTimeout` keeps a stuck bus from freezing the loop for ever.
 - **Software stop vs a real one**: this stop is code. It works while the Uno is running the sketch and the outputs are not written again. A real estop cuts motor power in hardware, which task 08 adds through the H-bridge enable.
 
 ## Code Structure
@@ -250,7 +250,7 @@ Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/0
 - **The lamp contract.** The 5 Hz blink for STOP is in the lamp table in [`firmware/README.md`](../../../firmware/README.md#status-lamp-contract). Every sketch from here keeps it.
 - **A servo.** [`07_servo`](../07_servo/README.md) is the first output. The stop here is the one a servo sketch will be wired under.
 - **A motor.** [`08_dc_motor_hbridge`](../08_dc_motor_hbridge/README.md) turns this into `Estop` in the library, and adds the hardware cut: the H-bridge enable low on a stop, and a latched flag that keeps later code from writing the outputs back.
-- **The shared bus.** [`10_imu`](../10_imu/README.md) puts a second device on `A4` and `A5`. The probe and the timeout here are how it will find and survive its neighbour.
-- **A host timeout.** [`13_serial_protocol`](../13_serial_protocol/README.md) adds a command timeout that latches the same stop when the host goes quiet.
+- **The bus again.** [`02_raspberry_pi/02_i2c_imu`](../../02_raspberry_pi/02_i2c_imu/README.md) reads an IMU over I2C from Python. The probe and the timeout here are how a driver finds a device and survives a missing one.
+- **A host timeout.** [`02_raspberry_pi/04_pi_drives_car`](../../02_raspberry_pi/04_pi_drives_car/README.md) adds a command timeout that latches the same stop when the host goes quiet.
 
 Next: [`07_servo`](../07_servo/README.md).
