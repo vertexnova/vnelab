@@ -1,9 +1,9 @@
-// rate_loop: the VneLab RateLoop module in its smallest form. A 20 Hz loop prints `gap_us:N,late_us:N` for every
+// rate_loop: the vnelab RateLoop module in its smallest form. A 20 Hz loop prints `gap_us:N,late_us:N` for every
 // tick, from the board's own micros() clock.
 //
 // No wiring. Run `vnelab-log <port>` on the host, or open the Serial Plotter at 115200 baud.
 
-#include <VneLab.h>
+#include <vnelab.h>
 
 constexpr unsigned long kRateHz = 20;
 

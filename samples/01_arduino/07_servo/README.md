@@ -97,7 +97,7 @@ Power on: USB first, then the servo supply. Power off: servo supply first. Keep 
 
 ```bash
 arduino-cli lib install Servo
-arduino-cli compile --fqbn arduino:avr:uno --warnings all --library samples/01_arduino/libraries/VneLab samples/01_arduino/07_servo
+arduino-cli compile --fqbn arduino:avr:uno --warnings all --library samples/01_arduino/libraries/vnelab samples/01_arduino/07_servo
 ```
 
 ## Uploading
@@ -178,7 +178,7 @@ What it says:
 
 ## Code Structure
 
-- [`07_servo.ino`](07_servo.ino): the sketch. Pot on `A0`, supply on `A1`, servo on `D9`, estop and reset as in 06. `Estop` is now in `VneLab`.
+- [`07_servo.ino`](07_servo.ino): the sketch. Pot on `A0`, supply on `A1`, servo on `D9`, estop and reset as in 06. `Estop` is now in `vnelab`.
 - [`main.py`](main.py): replays `data/run.csv` and checks it against `LatchTracker` and `vertexnova.lab.servo`. Run it with `--csv` for another file.
 - [`servo.py`](../../../src/vertexnova/lab/servo.py): the pulse map, slew and supply maths.
 - [`serial_log.py`](../../../src/vertexnova/lab/serial_log.py) and [`plot.py`](../../../src/vertexnova/lab/plot.py): the logger and plotter from earlier samples.
@@ -197,7 +197,7 @@ What it says:
 
 ## Where This Goes
 
-- **Firmware.** `Estop` graduated into [`VneLab`](../libraries/VneLab/README.md) in this task. Later sketches keep the same latch.
+- **Firmware.** `Estop` graduated into [`vnelab`](../libraries/vnelab/README.md) in this task. Later sketches keep the same latch.
 - **Joints.** [`10_two_joint_arm`](../10_two_joint_arm/README.md) puts two of these servos in series as shoulder and elbow, and turns a target point into two angles. The SO-101 and the follower tracks replace the SG90 with bus servos that report position.
 - **Safety.** A stop that cuts the actuator and holds the last command is the pattern under every learned policy.
 

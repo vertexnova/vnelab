@@ -22,7 +22,7 @@
 // drawn later, from loop(), and only when the screen changes. Pull the SDA wire: the stop still works.
 
 #include <LiquidCrystal_I2C.h>
-#include <VneLab.h>
+#include <vnelab.h>
 #include <Wire.h>
 
 // Pins come from the track pin map in ../README.md.

@@ -12,7 +12,7 @@
 // GND rails and its middle leg (the wiper) goes to A0. Never put 5V or GND on the wiper: at the end of
 // the travel that joins 5V to GND. The 02 probe wire on A1 can come out.
 
-#include <VneLab.h>
+#include <vnelab.h>
 
 // Pins come from the track pin map in ../README.md.
 constexpr int kPotPin = A0;

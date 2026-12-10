@@ -1,4 +1,4 @@
-// button: the VneLab Button module in its smallest form. A press on D4 prints one telemetry line, and so does the
+// button: the vnelab Button module in its smallest form. A press on D4 prints one telemetry line, and so does the
 // release, with how long it was held. Holding the button does not repeat.
 //
 //   button:1,held_ms:0      pressed
@@ -6,7 +6,7 @@
 //
 // Circuit: a button from D4 to GND. No resistor: the pull-up is inside the chip.
 
-#include <VneLab.h>
+#include <vnelab.h>
 
 constexpr uint8_t kButtonPin = 4;
 constexpr unsigned long kDebounceMs = 20;

@@ -1,4 +1,4 @@
-# VneLab
+# vnelab
 
 The Arduino library of the `01_arduino` track: small, heap-free C++ that more than one sketch uses. It runs on the Uno only (`architectures=avr`). The Pi and the SO-101 tracks are Python.
 
@@ -20,18 +20,18 @@ Numbers are `samples/01_arduino` tasks. Planned: `ServoJoint` (task 10) and `Lin
 
 ```
 samples/01_arduino/
-  libraries/VneLab/
+  libraries/vnelab/
     library.properties
-    src/VneLab.h                 includes every module
+    src/vnelab.h                 includes every module
     src/<module>.h, .cpp         one pair per module
     examples/<module>/<module>.ino
   NN_task/NN_task.ino            the sketches that use it
 ```
 
-`samples/01_arduino` is laid out as an Arduino sketchbook: sketch folders beside a `libraries/` folder. In the IDE, set **File > Preferences > Sketchbook location** to `samples/01_arduino` and `VneLab` is found with no flag. From the command line:
+`samples/01_arduino` is laid out as an Arduino sketchbook: sketch folders beside a `libraries/` folder. In the IDE, set **File > Preferences > Sketchbook location** to `samples/01_arduino` and `vnelab` is found with no flag. From the command line:
 
 ```bash
-arduino-cli compile --fqbn arduino:avr:uno --warnings all --library samples/01_arduino/libraries/VneLab samples/01_arduino/06_estop_lcd
+arduino-cli compile --fqbn arduino:avr:uno --warnings all --library samples/01_arduino/libraries/vnelab samples/01_arduino/06_estop_lcd
 ```
 
 CI passes the same flag and compiles every example.

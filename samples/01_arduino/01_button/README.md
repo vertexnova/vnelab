@@ -144,7 +144,7 @@ Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/0
 
 ## Where This Goes
 
-- **Firmware.** The debounce logic becomes the `Button` module in [`VneLab`](../libraries/VneLab/README.md) (debounce and edges), which later sketches include. The estop in task 06 is a button read through this same rule, then latched.
+- **Firmware.** The debounce logic becomes the `Button` module in [`vnelab`](../libraries/vnelab/README.md) (debounce and edges), which later sketches include. The estop in task 06 is a button read through this same rule, then latched.
 - **Observation.** A press is the first discrete event in the stack. The edge-detection habit reappears for every limit switch and trigger a robot has.
 - **Timing.** `millis()` arithmetic is the first step to the fixed-rate loop of task 05.
 - **Lab services.** The `Debouncer` in `vertexnova.lab` lets Python code process the same signal later, when a host reads button events from a robot.

@@ -21,7 +21,7 @@
 // pulseIn() waits for the echo, so the loop stops for up to kEchoTimeoutUs on each tick. With nothing to move that
 // is harmless. With motors and an estop it is not: RangeSensor will time the echo with an interrupt instead.
 
-#include <VneLab.h>
+#include <vnelab.h>
 
 // Pins come from the track pin map in ../README.md.
 constexpr uint8_t kTriggerPin = 12;

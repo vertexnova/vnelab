@@ -1,9 +1,9 @@
-// status_lamp: the VneLab StatusLamp module in its smallest form. The lamp on A2 blinks at 1 Hz (heartbeat) for
+// status_lamp: the vnelab StatusLamp module in its smallest form. The lamp on A2 blinks at 1 Hz (heartbeat) for
 // 5 s, then at 5 Hz (stop) for 5 s, and repeats.
 //
 // Circuit: the 00_blink lamp. A2 -> LED long leg -> LED short leg -> 1k -> GND.
 
-#include <VneLab.h>
+#include <vnelab.h>
 
 constexpr uint8_t kLampPin = A2;
 constexpr unsigned long kPatternMs = 5000;

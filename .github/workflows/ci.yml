@@ -71,7 +71,7 @@ jobs:
         if: steps.find.outputs.sketches != ''
         run: |
           lib_flag=""
-          if [ -d samples/01_arduino/libraries/VneLab ]; then lib_flag="--library samples/01_arduino/libraries/VneLab"; fi
+          if [ -d samples/01_arduino/libraries/vnelab ]; then lib_flag="--library samples/01_arduino/libraries/vnelab"; fi
           for dir in ${{ steps.find.outputs.sketches }}; do
             echo "::group::$dir"
             arduino-cli compile --fqbn arduino:avr:uno $lib_flag "$dir"

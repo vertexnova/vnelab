@@ -54,6 +54,6 @@ A `main.py` that runs without hardware goes into `SAMPLES` in [`tests/test_lab.p
 Code that works and is needed again moves out of `samples/`:
 
 - Python into `src/vertexnova/lab/`, with a test in `tests/`.
-- Arduino C++ into [`01_arduino/libraries/VneLab/`](01_arduino/libraries/VneLab/README.md), with a host test in `tests/arduino/`.
+- Arduino C++ into [`01_arduino/libraries/vnelab/`](01_arduino/libraries/vnelab/README.md), with a host test in `tests/arduino/`.
 
 The sample then imports it, so the lesson stays readable and the library stays tested.

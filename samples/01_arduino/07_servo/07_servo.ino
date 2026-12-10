@@ -28,7 +28,7 @@
 // The timeout arrives with a host, in 02_raspberry_pi/04.
 
 #include <Servo.h>
-#include <VneLab.h>
+#include <vnelab.h>
 
 // Pins come from the track pin map in ../README.md.
 constexpr uint8_t kEstopPin = 2;  // Interrupt 0.

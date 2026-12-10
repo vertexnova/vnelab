@@ -1,4 +1,4 @@
-// estop: the VneLab Estop module in its smallest form. D5 stands for an actuator: it is high while armed and goes
+// estop: the vnelab Estop module in its smallest form. D5 stands for an actuator: it is high while armed and goes
 // low from the interrupt on a stop. Hold reset for a second, with the estop closed, to arm again.
 //
 //   state:0,estop:0,stops:0,edges:0
@@ -6,7 +6,7 @@
 // Circuit: normally-closed estop from D2 to GND, reset button from A3 to GND (no resistors), lamp on A2 as in
 // samples/01_arduino/00_blink.
 
-#include <VneLab.h>
+#include <vnelab.h>
 
 constexpr uint8_t kEstopPin = 2;
 constexpr uint8_t kOutputPin = 5;

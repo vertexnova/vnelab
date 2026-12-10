@@ -31,7 +31,7 @@
 // There is no command timeout: the cycle runs on this board, so there is no host to go quiet.
 // The timeout arrives with a host, in 02_raspberry_pi/04.
 
-#include <VneLab.h>
+#include <vnelab.h>
 
 // Pins come from the track pin map in ../README.md.
 constexpr uint8_t kEstopPin = 2;  // Interrupt 0.

@@ -14,7 +14,7 @@ Roadmap: `ROADMAP.md`. Layout: `samples/NN_track/NN_task/`, numbered from `00` w
 ## Steps
 
 1. **Read the entry.** Find the sample in `ROADMAP.md` and its placeholder README. Note its concept and its physical-AI link. Check `samples/NN_track/README.md` for the track's parts and the pin map in `samples/01_arduino/README.md` for Arduino work.
-2. **Check what exists.** Reuse code from `src/vertexnova/lab/` and `samples/01_arduino/libraries/VneLab/`. Check `hardware/bom.md` for parts on hand.
+2. **Check what exists.** Reuse code from `src/vertexnova/lab/` and `samples/01_arduino/libraries/vnelab/`. Check `hardware/bom.md` for parts on hand.
 3. **Plan with the user** when the circuit or approach has choices. Say the parts, the wiring, and what they should see, before they build.
 4. **Write the README** in sample format (skill `vnelab-sample-readme`). Replace the placeholder. Do not paste an assignment.
 5. **Write the code.** By default the user types the code and Claude guides; when the user asks Claude to write it, write it with comments that explain why. Sketch rules: skill `vnelab-arduino-sketch`. Python rules: skill `vnelab-python-style`. Before any wiring or power: skill `vnelab-bench-safety`.

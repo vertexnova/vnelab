@@ -1,8 +1,8 @@
-// telemetry: the VneLab Telemetry module in its smallest form. Prints `count:N,half:X` 5 times a second.
+// telemetry: the vnelab Telemetry module in its smallest form. Prints `count:N,half:X` 5 times a second.
 //
 // No wiring. Open the Arduino Serial Plotter at 115200 baud, or run `vnelab-log <port>` on the host.
 
-#include <VneLab.h>
+#include <vnelab.h>
 
 constexpr unsigned long kPeriodMs = 200;
 

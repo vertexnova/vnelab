@@ -16,7 +16,7 @@
 // Every timestamp is taken on the board with micros(). Timestamps made on the host carry USB and operating system
 // jitter, so they cannot tell a 20 us wobble from a 2 ms one.
 
-#include <VneLab.h>
+#include <vnelab.h>
 
 // Pins come from the track pin map in ../README.md.
 constexpr int kLampPin = A2;

@@ -12,7 +12,7 @@ Start with [ROADMAP.md](ROADMAP.md). The current task is named at the top of the
 |---|---|
 | [`ROADMAP.md`](ROADMAP.md) | Tracks, task checkboxes, current task, parts, reading |
 | [`samples/`](samples/README.md) | The curriculum: `NN_track/NN_task/`, numbered from `00` |
-| [`samples/01_arduino/libraries/VneLab/`](samples/01_arduino/libraries/VneLab/README.md) | The Arduino library the sketches share |
+| [`samples/01_arduino/libraries/vnelab/`](samples/01_arduino/libraries/vnelab/README.md) | The Arduino library the sketches share |
 | `src/vertexnova/lab/` | The library: code that graduated from samples |
 | [`hardware/`](hardware/README.md) | Parts list, wiring, CAD, operator note |
 | [`robots/`](robots/README.md) | URDF, MJCF, and USD robot descriptions |

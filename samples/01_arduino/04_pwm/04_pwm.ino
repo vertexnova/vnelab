@@ -18,7 +18,7 @@
 // The frequency is 16 MHz / (prescaler x 510). Do not use D5 or D6 for this: they run on Timer0, which also
 // keeps millis(), so changing its clock would change every delay and timeout in the sketch.
 
-#include <VneLab.h>
+#include <vnelab.h>
 
 // Pins come from the track pin map in ../README.md.
 constexpr int kPwmPin = 11;
