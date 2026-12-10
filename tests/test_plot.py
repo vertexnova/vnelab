@@ -273,3 +273,13 @@ def test_the_samples_have_committed_runs() -> None:
 @pytest.mark.parametrize("csv", SAMPLE_RUNS, ids=lambda path: path.parent.parent.name)
 def test_every_committed_sample_run_is_a_good_run(csv: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert plot_file(csv) == 0
+
+
+def test_main_reports_a_run_with_only_the_board_clock(
+    fake_matplotlib: tuple[types.ModuleType, FakePlt], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "clock.csv"
+    path.write_text("host_s,t_ms\n0,0\n0.02,20\n", encoding="ascii")
+    assert main([str(path), "--save", str(tmp_path / "a.png")]) == 1
+    assert "no channel to draw but t_ms" in capsys.readouterr().err
+    assert main([str(path), "--channels", "t_ms", "--save", str(tmp_path / "b.png")]) == 0  # Asked for: drawn.

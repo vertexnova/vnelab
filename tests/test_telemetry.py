@@ -114,7 +114,7 @@ def test_load_csv() -> None:
     run = load_csv(f"{TIME_COLUMN},a,b\n0.0,1,2\n0.02,3,4\n")
     assert run.times_s == [0.0, 0.02]
     assert run.rows == [{"a": 1.0, "b": 2.0}, {"a": 3.0, "b": 4.0}]
-    assert run.bad_lines == 0
+    assert run.bad_lines is None  # A CSV keeps only the good lines.
 
 
 @pytest.mark.parametrize(
@@ -234,7 +234,7 @@ def test_format_csv_round_trips_through_load_csv() -> None:
     rows = [{"a": 1.0, "b": -0.5}, {"a": 2.25, "b": 0.0}, {"a": 3.0, "b": 1e-3}]
     text = format_csv(Run(times, rows))
     assert text.splitlines()[0] == f"{TIME_COLUMN},a,b"
-    assert load_csv(text) == Run(times, rows)
+    assert load_csv(text) == Run(times, rows, bad_lines=None)
 
 
 def test_format_csv_rejects_mismatched_input() -> None:
@@ -344,3 +344,10 @@ def test_collect_hands_each_good_row_to_on_row() -> None:
     run = collect(port.readline, port.clock, seconds=0.2, on_row=lambda time_s, row: seen.append((time_s, row)))
     assert seen == list(zip(run.times_s, run.rows, strict=True))
     assert [row["a"] for _, row in seen] == [2.0, 3.0]
+
+
+def test_format_line_takes_integers_as_round_gives_them() -> None:
+    # round() returns an int, and int.is_integer() does not exist before Python 3.12.
+    line = format_line({BOARD_CLOCK: round(1234.6), "on": True, "v": 2.5})
+    assert line == "t_ms:1235,on:1,v:2.5"
+    assert parse_line(line) == {BOARD_CLOCK: 1235.0, "on": 1.0, "v": 2.5}

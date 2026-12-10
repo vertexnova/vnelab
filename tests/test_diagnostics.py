@@ -77,6 +77,19 @@ def test_bad_lines_name_the_likely_cause(example: str, hint: str) -> None:
     assert repr(example) in detail
 
 
+def test_a_run_read_from_a_csv_warns_that_bad_lines_were_not_recorded() -> None:
+    run = load_csv("host_s,t_ms,v\n0,0,1\n0.02,20,2\n0.04,40,3\n")
+    bad = _by_name(check_run(run))["bad_lines"]
+    assert bad.level is Level.WARN
+    assert "not recorded" in bad.detail
+
+
+def test_clock_values_too_far_apart_fail_instead_of_crashing() -> None:
+    checks = _by_name(check_run(_board([1e308, -1e308, 1e308])))
+    assert checks["clock"].level is Level.FAIL
+    assert "rate" not in checks
+
+
 def test_a_board_clock_that_goes_back_is_a_reset_not_a_stall() -> None:
     checks = _by_name(check_run(_board([5000, 5020, 5040, 5060, 12, 32, 52, 72])))
     assert checks["resets"].level is Level.FAIL
