@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CLANG_FORMAT_VERSION = "17.0.6"  # Keep in step with .github/workflows/ci.yml and .pre-commit-config.yaml.
 CPP_SUFFIXES = {".ino", ".c", ".cc", ".cpp", ".h", ".hpp"}
-CPP_ROOTS = ("samples", "firmware")
+CPP_ROOTS = ("samples", "tests")
 SKIP_DIRS = {
     ".git",
     ".venv",

@@ -10,7 +10,7 @@ An Arduino Uno reads a potentiometer on `A0` and prints one line 50 times a seco
 4. **Calibration**: `deg` comes from two measured points, the counts at each end of the travel, not from a datasheet. A pot that never reaches 0 or 1023 still maps its real ends to 0 and the full angle.
 5. **Hysteresis**: `shown` holds its value until the angle moves 2 degrees, so a still knob prints one number. The price is a staircase of 2-degree steps on a slow turn.
 6. **Ratiometric reading**: the ADC compares the wiper with the supply. With the knob still, a change in the supply moves the wiper voltage in proportion, so the counts stay put. `volts` is computed as `avg * 5 / 1023` with a fixed 5 V, so it does not follow the supply and becomes inaccurate when the supply is not 5 V.
-7. **A first firmware library**: the line comes from `TelemetryLine` in [`firmware/libraries/VneLab`](../../../firmware/libraries/VneLab/src/telemetry.h), the module that graduated out of 02 now that two sketches print telemetry.
+7. **A first firmware library**: the line comes from `TelemetryLine` in [`libraries/VneLab`](../libraries/VneLab/src/telemetry.h), the module that graduated out of 02 now that two sketches print telemetry.
 8. **A replay in Python**: [`main.py`](main.py) reads a logged run and reports the end counts, the stillest second, and what averaging and hysteresis bought. It checks a recording, not your pot.
 9. **Link to physical AI**: a robot joint reports its angle through a sensor like this one. Turning counts into degrees with two measured points is the calibration the SO-101 needs in [`04_follower/04_calibrate`](../../04_follower/04_calibrate/README.md).
 
@@ -101,7 +101,7 @@ Unplug the USB cable before you move a wire. `A0` is on the ANALOG IN header, ne
 The sketch uses the `VneLab` library from this repo, so compile with `--library`. From the repo root:
 
 ```bash
-arduino-cli compile --fqbn arduino:avr:uno --warnings all --library firmware/libraries/VneLab samples/01_arduino/03_analog_pot
+arduino-cli compile --fqbn arduino:avr:uno --warnings all --library samples/01_arduino/libraries/VneLab samples/01_arduino/03_analog_pot
 ```
 
 Expected: no warnings, and `Sketch uses 4304 bytes (13%) of program storage space` with 209 bytes of global variables.
@@ -209,10 +209,10 @@ Write each prediction down before you measure it, then compare.
 - [`main.py`](main.py): replays `data/run.csv`. Run it with `--csv` for another file.
 - [`analog.py`](../../../src/vertexnova/lab/analog.py): `counts_to_volts`, `PotCalibration`, `Hysteresis`, and the noise helpers: the same rules as the sketch, tested in [`test_analog.py`](../../../tests/test_analog.py).
 - [`serial_log.py`](../../../src/vertexnova/lab/serial_log.py) and [`plot.py`](../../../src/vertexnova/lab/plot.py): the logger and the plotter from 02, now in the package because 03 uses them too. The `vnelab-log` command runs the logger.
-- [`firmware/libraries/VneLab`](../../../firmware/libraries/VneLab/library.properties): the Arduino library with `TelemetryLine`, and a small example.
+- [`libraries/VneLab`](../libraries/VneLab/library.properties): the Arduino library with `TelemetryLine`, and a small example.
 - [`images/`](images/): the schematic and the wiring diagram.
 
-Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/03_analog_pot/03_analog_pot.ino`. CI compiles and format-checks every sketch under `samples/` and `firmware/`, passing `--library firmware/libraries/VneLab`.
+Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/03_analog_pot/03_analog_pot.ino`. CI compiles and format-checks every sketch under `samples/`, passing `--library samples/01_arduino/libraries/VneLab`.
 
 ## Troubleshooting
 
@@ -224,12 +224,12 @@ Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/0
 | `deg` runs backwards | The outer legs are the other way round. Swap them or swap the two calibration counts. |
 | `deg` never reaches 0 or the full angle | The ends are not at 0 and 1023. Measure them and set the calibration. |
 | The angle moves in uneven steps | The pot is audio taper (`A` marking). Use a linear one. |
-| Compile error `VneLab.h: No such file` | Add `--library firmware/libraries/VneLab`. |
+| Compile error `VneLab.h: No such file` | Add `--library samples/01_arduino/libraries/VneLab`. |
 | Upload or port errors | Same as 00_blink: close the serial monitor, run `board list` again. |
 
 ## Where This Goes
 
-- **Firmware.** `TelemetryLine` is the first module of the [`VneLab` library](../../../firmware/README.md). Every later sketch that prints numbers uses it.
+- **Firmware.** `TelemetryLine` is the first module of the [`VneLab` library](../libraries/VneLab/README.md). Every later sketch that prints numbers uses it.
 - **Inside a servo.** The SG90 in [`07_servo`](../07_servo/README.md) and [`10_two_joint_arm`](../10_two_joint_arm/README.md) has a pot like this one on its output shaft. Its own controller reads it as the joint angle and closes the loop.
 - **Calibration.** The two-point map here is the idea behind [`04_follower/04_calibrate`](../../04_follower/04_calibrate/README.md): find the counts at known angles, then convert.
 - **Observation.** A noisy, quantized, ratiometric reading is typical of every sensor a robot has. Filtering, hysteresis and calibration come back for the ultrasonic sensor in 09 and the IMU on the Pi.

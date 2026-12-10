@@ -2,7 +2,7 @@
 
 How code, firmware, samples, and docs are written in vnelab. The tools enforce the formatting. This file covers what they cannot: naming, structure, safety, and what a check is allowed to claim.
 
-Scope: Python in `src/`, `tests/`, and `samples/**/main.py`. Arduino C++ in `samples/**/*.ino` and `firmware/`. Markdown everywhere. C++ libraries elsewhere in VertexNova follow their own `CODING_GUIDELINES.md`; the firmware style here is the same style, cut down for an 8-bit board.
+Scope: Python in `src/`, `tests/`, and `samples/**/main.py`. Arduino C++ in `samples/**/*.ino`, the VneLab library in `samples/01_arduino/libraries/VneLab/`, and its tests in `tests/arduino/`. Markdown everywhere. C++ libraries elsewhere in VertexNova follow their own `CODING_GUIDELINES.md`; the firmware style here is the same style, cut down for an 8-bit board.
 
 ## 1. Principles
 
@@ -10,7 +10,7 @@ Scope: Python in `src/`, `tests/`, and `samples/**/main.py`. Arduino C++ in `sam
 - **Safety before features.** A robot that cannot be stopped is not finished. See section 4.
 - **Measure, then trust.** Real values go into `configs/*.yaml`. Code reads them and refuses a run that does not match.
 - **Honest checks.** A check says what it proves. A function that computes from hard-coded numbers verifies a model, not the hardware, and its output and README must say so.
-- **Keep it small.** No abstraction until a second sample needs it. Samples are lessons; reused code graduates to `src/vertexnova/lab/` or `firmware/` with a test (see [docs/architecture.md](docs/architecture.md)).
+- **Keep it small.** No abstraction until a second sample needs it. Samples are lessons; reused code graduates to `src/vertexnova/lab/` or the VneLab library with a test (see [docs/architecture.md](docs/architecture.md)).
 
 ## 2. Python
 

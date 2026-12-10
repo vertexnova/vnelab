@@ -180,7 +180,7 @@ Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/0
 
 ## Where This Goes
 
-- **Firmware.** The printing code becomes the `Telemetry` module in [`firmware/`](../../../firmware/README.md), which graduates in task 03 when the analog pot is plotted with it.
+- **Firmware.** The printing code becomes the `Telemetry` module in [`VneLab`](../libraries/VneLab/README.md), which graduates in task 03 when the analog pot is plotted with it.
 - **Data.** A logged CSV is the smallest dataset: timestamped rows with named columns. The recorder in `06_imitation` writes the same shape for a robot, and the check that rejects a bad line is the first data-quality gate.
 - **Visualization.** matplotlib is the first viewer. `02_raspberry_pi/05_rerun_telemetry` streams the same kind of lines live into Rerun.
 - **Observation.** The ADC and the supply measurement here are the base of every sensor in the sensor tasks: they all report a count that depends on a reference.

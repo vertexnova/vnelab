@@ -11,8 +11,8 @@ Every robot in vnelab, from the smart car to the capstone, has the same seven la
  6  Policies        scripted -> PID -> behavior cloning / ACT -> RL -> VLA
  5  Lab services    diagnostics, safety clamp, recorder, eval tags     src/vertexnova/lab/
  4  Robot API       read() -> Observation, write(Action)               src/vertexnova/lab/robots/
- 3  Transport       serial line protocol, servo bus, USB cameras       firmware/ + robots/serial_joint.py
- 2  Firmware        fixed-rate loop, drivers, PID, estop, watchdog     samples/01_arduino -> firmware/
+ 3  Transport       serial line protocol, servo bus, USB cameras       VneLab + robots/serial_joint.py
+ 2  Firmware        fixed-rate loop, drivers, PID, estop, watchdog     samples/01_arduino/libraries/VneLab
  1  Electrical      power, signals, actuators, sensors                 hardware/ (BOM, wiring, CAD)
 ```
 
@@ -21,8 +21,8 @@ A layer talks only to its neighbours. A policy never touches a pin, and a sketch
 | Layer | Where it lives | First built in |
 |---|---|---|
 | 1 Electrical | `hardware/` | `01_arduino/00_blink` |
-| 2 Firmware | `samples/01_arduino/` -> `firmware/` | `01_arduino/00_blink` |
-| 3 Transport | `firmware/`, `src/vertexnova/lab/robots/serial_joint.py` | `02_raspberry_pi/04_pi_drives_car` |
+| 2 Firmware | `samples/01_arduino/` -> `samples/01_arduino/libraries/VneLab/` | `01_arduino/00_blink` |
+| 3 Transport | `VneLab`, `src/vertexnova/lab/robots/serial_joint.py` | `02_raspberry_pi/04_pi_drives_car` |
 | 4 Robot API | `src/vertexnova/lab/robots/` | `02_raspberry_pi/04_pi_drives_car` |
 | 5 Lab services | `src/vertexnova/lab/` | `01_arduino/00_blink` (bench diagnostics) |
 | 6 Policies | `src/vertexnova/lab/policies/`, training on the Spark | `01_arduino/11_smart_car` (scripted), `02_raspberry_pi/08_behavior_cloning` (learned) |
@@ -53,7 +53,7 @@ Power: the Uno's logic runs on USB 5 V throughout. Actuators leave USB as they a
 
 ## Firmware: one library, grown module by module
 
-Samples stay as lessons and are never rewritten to match the library. When a second sample needs a piece of a first sample's code, that piece graduates into `firmware/libraries/VneLab/`, and later sketches include it.
+Samples stay as lessons and are never rewritten to match the library. When a second sample needs a piece of a first sample's code, that piece graduates into [`samples/01_arduino/libraries/VneLab/`](../samples/01_arduino/libraries/VneLab/README.md), and later sketches include it.
 
 | Module | Born in | Graduates at |
 |---|---|---|
@@ -94,7 +94,7 @@ These hold at every stage, on every robot.
 - **Safety at every layer.** A resistor in the circuit, an estop in the firmware, a clamp in the lab services, a timeout on the transport. No single layer is trusted to catch everything.
 - **Measure, then trust.** Measured values go into `configs/*.yaml`. Diagnostics check those recorded values for consistency (limits, ids, a supply that is not low against nominal) and that the named ports and folders exist. They do not re-measure the hardware: if the bench changes and the file does not, they cannot tell.
 - **One `Robot` contract.** The car, the SO-101, and the sim twin all implement `read() -> Observation` and `write(Action)`.
-- **Lessons in `samples/`, reused code in `firmware/` and `src/`.** Each reused piece has a check in CI: a pytest for Python, a compile for C++.
+- **Lessons in `samples/`, reused code in `VneLab` and `src/`.** Each reused piece has a check in CI: a pytest for Python, a compile for C++.
 
 ## Where the first circuit fits
 

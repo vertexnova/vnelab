@@ -88,7 +88,7 @@ Then plug in USB: one of the two LEDs is lit, and the Uno's `L` LED flickers fai
 ## Building
 
 ```bash
-arduino-cli compile --fqbn arduino:avr:uno --warnings all --library firmware/libraries/VneLab samples/01_arduino/09_ultrasonic
+arduino-cli compile --fqbn arduino:avr:uno --warnings all --library samples/01_arduino/libraries/VneLab samples/01_arduino/09_ultrasonic
 ```
 
 ## Uploading
@@ -162,7 +162,7 @@ t:12340,us:2917,md:2915,mm:499,rd:0,gn:1
 
 ## Code Structure
 
-- [`09_ultrasonic.ino`](09_ultrasonic.ino): the sketch. `ping()` sends the trigger and times the echo. `medianOfValid()` is the filter. The loop runs at 16 Hz from `RateLoop`, applies the LED band, and writes one telemetry line per ping. The range code stays in the sketch until `RangeSensor` joins [`VneLab`](../../../firmware/README.md) in task 11.
+- [`09_ultrasonic.ino`](09_ultrasonic.ino): the sketch. `ping()` sends the trigger and times the echo. `medianOfValid()` is the filter. The loop runs at 16 Hz from `RateLoop`, applies the LED band, and writes one telemetry line per ping. The range code stays in the sketch until `RangeSensor` joins [`VneLab`](../libraries/VneLab/README.md) in task 11.
 - [`main.py`](main.py): replays `data/run.csv`, checks the filter, the arithmetic and the LEDs on every line, finds the holds, and reports each mark, the fit and the lag. Run it with `--csv` for another file.
 - [`filters.py`](../../../src/vertexnova/lab/filters.py): `median_of_valid` and `mean_of_valid`, the rules for a window with missing readings.
 - [`ultrasonic.py`](../../../src/vertexnova/lab/ultrasonic.py): the speed of sound, echo time to millimetres, the board's integer rule, the LED band (`obstacle_near`) and the fit.
@@ -185,7 +185,7 @@ t:12340,us:2917,md:2915,mm:499,rd:0,gn:1
 
 ## Where This Goes
 
-- **Firmware.** `ping()`, the filter and the band graduate into [`VneLab`](../../../firmware/README.md) as `RangeSensor` in task 11. There it must not block: the echo is timed with a pin-change interrupt while the motors and the estop keep running.
+- **Firmware.** `ping()`, the filter and the band graduate into [`VneLab`](../libraries/VneLab/README.md) as `RangeSensor` in task 11. There it must not block: the echo is timed with a pin-change interrupt while the motors and the estop keep running.
 - **The car.** [`11_smart_car`](../11_smart_car/README.md) turns the red LED into a stop: the same band, with the wheels as the output.
 - **Perception.** `03_perception` adds a VL53L0X time-of-flight sensor that uses light instead of sound: a narrower beam and a much shorter round trip.
 

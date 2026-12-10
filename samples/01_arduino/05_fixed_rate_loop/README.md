@@ -57,7 +57,7 @@ Unplug the USB cable before you move a wire.
 The sketch uses the `VneLab` library, so compile with `--library`. From the repo root:
 
 ```bash
-arduino-cli compile --fqbn arduino:avr:uno --warnings all --library firmware/libraries/VneLab samples/01_arduino/05_fixed_rate_loop
+arduino-cli compile --fqbn arduino:avr:uno --warnings all --library samples/01_arduino/libraries/VneLab samples/01_arduino/05_fixed_rate_loop
 ```
 
 Expected: no warnings, and `Sketch uses 3410 bytes (10%) of program storage space` with 219 bytes of global variables.
@@ -171,13 +171,13 @@ Write each prediction down before you measure it, then compare.
 
 ## Code Structure
 
-- [`05_fixed_rate_loop.ino`](05_fixed_rate_loop.ino): the sketch. `Schedule` and `tickDue()` hold the four schedulers, `doWork()` is the fake step, and `loop()` takes the time stamp, does the work, prints through `TelemetryLine`, and toggles the lamp. The scheduling is kept apart so it can graduate into the `VneLab` library as `RateLoop` (see [`firmware/README.md`](../../../firmware/README.md)).
+- [`05_fixed_rate_loop.ino`](05_fixed_rate_loop.ino): the sketch. `Schedule` and `tickDue()` hold the four schedulers, `doWork()` is the fake step, and `loop()` takes the time stamp, does the work, prints through `TelemetryLine`, and toggles the lamp. The scheduling is kept apart so it can graduate into the `VneLab` library as `RateLoop` (see [`libraries/VneLab/README.md`](../libraries/VneLab/README.md)).
 - [`main.py`](main.py): replays `data/run.csv` and checks it against the model. Run it with `--csv` for another file.
 - [`timing.py`](../../../src/vertexnova/lab/timing.py): `interval_stats`, `drift_us_per_tick`, `percentile` and the rate and period conversions, tested in [`test_timing.py`](../../../tests/test_timing.py).
 - [`serial_log.py`](../../../src/vertexnova/lab/serial_log.py) and [`plot.py`](../../../src/vertexnova/lab/plot.py): the logger and plotter from 02 and 03.
 - [`images/`](images/): the timeline and the logged run. The circuit figures are in [`00_blink/images/`](../00_blink/images/).
 
-Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/05_fixed_rate_loop/05_fixed_rate_loop.ino`. CI compiles and format-checks every sketch under `samples/` and `firmware/`, passing `--library firmware/libraries/VneLab`.
+Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/05_fixed_rate_loop/05_fixed_rate_loop.ino`. CI compiles and format-checks every sketch under `samples/`, passing `--library samples/01_arduino/libraries/VneLab`.
 
 ## Troubleshooting
 
@@ -190,12 +190,12 @@ Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/0
 | `main.py` says fewer than 2 schedulers ran long enough | Record at least 12 s. A stretch under 12 lines after the first 2 is skipped. |
 | `main.py` says the mean gap is not the period | `kRateHz` was changed: pass the same number as `--rate-hz`. |
 | `main.py` says the host and board rates differ | Lines were lost on the way (check `bad`), or the host was busy during the run. Record again. |
-| Compile error `VneLab.h: No such file` | Add `--library firmware/libraries/VneLab`. |
+| Compile error `VneLab.h: No such file` | Add `--library samples/01_arduino/libraries/VneLab`. |
 | Upload or port errors | Same as 00_blink: close the serial monitor, run `board list` again. |
 
 ## Where This Goes
 
-- **The status lamp.** The heartbeat here is the lamp contract in [`firmware/README.md`](../../../firmware/README.md): 1 Hz means the loop is alive and on rate. Every sketch from here on keeps it.
+- **The status lamp.** The heartbeat here is the lamp contract in [`libraries/VneLab/README.md`](../libraries/VneLab/README.md): 1 Hz means the loop is alive and on rate. Every sketch from here on keeps it.
 - **A stop that cannot wait.** [`06_estop_lcd`](../06_estop_lcd/README.md) uses an interrupt. A polled check is only as quick as the longest tick, 30 ms in the long-tick case here. This is why.
 - **Servos.** [`07_servo`](../07_servo/README.md) needs a pulse every 20 ms, which is this 50 Hz loop.
 - **Smooth moves.** [`10_two_joint_arm`](../10_two_joint_arm/README.md) moves two joints a small step per tick, so the speed of a move is set by this loop's rate, and jitter shows up as uneven motion.

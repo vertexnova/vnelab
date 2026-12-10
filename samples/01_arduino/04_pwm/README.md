@@ -55,7 +55,7 @@ Unplug the USB cable before you move a wire. `D11` is on the DIGITAL header, the
 The sketch uses the `VneLab` library, so compile with `--library`. From the repo root:
 
 ```bash
-arduino-cli compile --fqbn arduino:avr:uno --warnings all --library firmware/libraries/VneLab samples/01_arduino/04_pwm
+arduino-cli compile --fqbn arduino:avr:uno --warnings all --library samples/01_arduino/libraries/VneLab samples/01_arduino/04_pwm
 ```
 
 Expected: no warnings, and `Sketch uses 4996 bytes (15%) of program storage space` with 208 bytes of global variables.
@@ -194,7 +194,7 @@ Write each prediction down before you measure it, then compare.
 - [`serial_log.py`](../../../src/vertexnova/lab/serial_log.py) and [`plot.py`](../../../src/vertexnova/lab/plot.py): the logger and plotter from 02 and 03.
 - [`images/`](images/): the schematic and the wiring diagram.
 
-Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/04_pwm/04_pwm.ino`. CI compiles and format-checks every sketch under `samples/` and `firmware/`, passing `--library firmware/libraries/VneLab`.
+Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/04_pwm/04_pwm.ino`. CI compiles and format-checks every sketch under `samples/`, passing `--library samples/01_arduino/libraries/VneLab`.
 
 ## Troubleshooting
 
@@ -206,7 +206,7 @@ Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/0
 | `duty` jumps around | `A1` is floating or on the wrong node. |
 | `freq_hz` far from 490 Hz | `kPrescaler` was changed. Pass the same `--prescaler` to `main.py`. |
 | Meter reads wildly or flickers at 30 Hz | Expected: the meter samples a few times a second. Raise the frequency or add the RC filter. |
-| Compile error `VneLab.h: No such file` | Add `--library firmware/libraries/VneLab`. |
+| Compile error `VneLab.h: No such file` | Add `--library samples/01_arduino/libraries/VneLab`. |
 | Upload or port errors | Same as 00_blink: close the serial monitor, run `board list` again. |
 
 ## Where This Goes

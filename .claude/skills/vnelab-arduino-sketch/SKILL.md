@@ -2,7 +2,7 @@
 name: vnelab-arduino-sketch
 description: >
   Rules for Arduino Uno sketches in vnelab. Use when writing, formatting,
-  compiling, or uploading a .ino under samples/ or firmware/: avr-gcc gnu++11
+  compiling, or uploading a .ino or VneLab library code under samples/: avr-gcc gnu++11
   limits, naming, pin map, safe setup, non-blocking timing, serial format, and
   the arduino-cli commands.
 ---
@@ -34,7 +34,7 @@ arduino-cli compile --fqbn arduino:avr:uno --warnings all samples/01_arduino/NN_
 arduino-cli upload -p <port> --fqbn arduino:avr:uno samples/01_arduino/NN_name
 ```
 
-Compile with `--warnings all` (Arduino hides warnings by default) and fix every one. Check the size line against 32256 bytes of flash and 2048 bytes of RAM. If the library `firmware/libraries/VneLab` exists, add `--library firmware/libraries/VneLab`.
+Compile with `--warnings all` (Arduino hides warnings by default) and fix every one. Check the size line against 32256 bytes of flash and 2048 bytes of RAM. Sketches that include `VneLab.h` need `--library samples/01_arduino/libraries/VneLab`.
 
 ## Before you upload
 
@@ -44,4 +44,4 @@ Compile with `--warnings all` (Arduino hides warnings by default) and fix every 
 
 ## CI
 
-CI compiles every `.ino` under `samples/` and `firmware/` for `arduino:avr:uno` and checks clang-format 17. A sketch that does not build or is not formatted fails the check.
+CI compiles every `.ino` under `samples/` (library examples included) for `arduino:avr:uno` and checks clang-format 17. A sketch that does not build or is not formatted fails the check.

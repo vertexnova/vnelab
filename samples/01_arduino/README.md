@@ -45,7 +45,7 @@ One map for the whole track, so a later sketch never fights an earlier wire. Mot
 | D12, D13 | Ultrasonic trigger, echo | 09 |
 | A0 | Potentiometer wiper. In 09, with no pot wired, the green LED through 1k | 03 (09) |
 | A1 | Telemetry analog probe: open, or a jumper to GND, 3V3, or 5V. In 04 it is the PWM loopback input from D11. In 09 the red LED through 1k | 02 (04, 09) |
-| A2 | Status lamp: heartbeat and status patterns ([contract](../../firmware/README.md#status-lamp-contract)), through 220 ohm to 1 kohm; compute the current first | 00 |
+| A2 | Status lamp: heartbeat and status patterns ([contract](libraries/VneLab/README.md#status-lamp-contract)), through 220 ohm to 1 kohm; compute the current first | 00 |
 | A3 | Reset button to ground | 06 |
 | A4, A5 | I2C SDA, SCL for the LCD | 06 |
 

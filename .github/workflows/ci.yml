@@ -55,7 +55,7 @@ jobs:
       - name: Find sketches
         id: find
         run: |
-          sketches=$( (find samples firmware -name '*.ino' -exec dirname {} \; 2>/dev/null || true) | sort -u | tr '\n' ' ')
+          sketches=$( (find samples -name '*.ino' -exec dirname {} \; 2>/dev/null || true) | sort -u | tr '\n' ' ')
           echo "sketches=$sketches" >> "$GITHUB_OUTPUT"
           echo "Sketches: ${sketches:-none}"
       - name: Install arduino-cli
@@ -71,7 +71,7 @@ jobs:
         if: steps.find.outputs.sketches != ''
         run: |
           lib_flag=""
-          if [ -d firmware/libraries/VneLab ]; then lib_flag="--library firmware/libraries/VneLab"; fi
+          if [ -d samples/01_arduino/libraries/VneLab ]; then lib_flag="--library samples/01_arduino/libraries/VneLab"; fi
           for dir in ${{ steps.find.outputs.sketches }}; do
             echo "::group::$dir"
             arduino-cli compile --fqbn arduino:avr:uno $lib_flag "$dir"
@@ -86,6 +86,6 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Check
         run: |
-          files=$(find samples firmware \( -name '*.ino' -o -name '*.cpp' -o -name '*.h' \) 2>/dev/null || true)
+          files=$(find samples tests \( -name '*.ino' -o -name '*.cpp' -o -name '*.h' \) 2>/dev/null || true)
           if [ -z "$files" ]; then echo "No sketches yet."; exit 0; fi
           uvx --from clang-format==17.0.6 clang-format --dry-run --Werror $files

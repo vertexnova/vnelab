@@ -97,7 +97,7 @@ Power on: USB first, then the servo supply. Power off: servo supply first. Keep 
 
 ```bash
 arduino-cli lib install Servo
-arduino-cli compile --fqbn arduino:avr:uno --warnings all --library firmware/libraries/VneLab samples/01_arduino/07_servo
+arduino-cli compile --fqbn arduino:avr:uno --warnings all --library samples/01_arduino/libraries/VneLab samples/01_arduino/07_servo
 ```
 
 ## Uploading
@@ -197,7 +197,7 @@ What it says:
 
 ## Where This Goes
 
-- **Firmware.** `Estop` graduated into [`VneLab`](../../../firmware/README.md) in this task. Later sketches keep the same latch.
+- **Firmware.** `Estop` graduated into [`VneLab`](../libraries/VneLab/README.md) in this task. Later sketches keep the same latch.
 - **Joints.** [`10_two_joint_arm`](../10_two_joint_arm/README.md) puts two of these servos in series as shoulder and elbow, and turns a target point into two angles. The SO-101 and the follower tracks replace the SG90 with bus servos that report position.
 - **Safety.** A stop that cuts the actuator and holds the last command is the pattern under every learned policy.
 
