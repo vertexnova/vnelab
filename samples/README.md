@@ -28,12 +28,16 @@ NN_task/
 
 Each README follows the VertexNova sample format, as in `vneevents/examples/` and `vnetestbed/samples/`:
 
-- **What This Sample Shows**: the one idea, as a short numbered list, and how it links to physical AI.
-- **Circuit and Output**: the schematic, then a photo of the result, each with a caption, when there is hardware.
-- **Hardware** and **Wiring**: what is on the bench and where it connects.
-- **Building**, **Uploading**, **Running**, **Expected Output**: the commands and what you should see.
-- **Try It**: a checklist of predict, change one thing, measure, explain the gap.
-- **Key Concepts**, **Code Structure**, **Troubleshooting**, **Where This Goes**.
+- **What This Sample Shows**: up to 5 numbered items; the last is the **Physical AI step**.
+- **Circuit and Output**: the schematic, then a photo or a plot of the result, each with a caption, when there is hardware.
+- **Hardware and Wiring**: the parts in a few lines, the wiring figure, a From/To table, and the safety checks in full.
+- **Building, Uploading, Running**: one command block from the repo root (compile, board list, upload, `vnelab-log`, `vnelab-plot`).
+- **Expected Output**: what the board does and the real output, at most about 10 lines of it.
+- **Try It**: 3 items of predict, change one thing, measure, explain the gap.
+- **Key Concepts**: two short lists, **Arduino** and **Circuit 101**, 3 to 5 bullets each, a formula where one fits.
+- **Code Structure** (the sketch, the library modules it uses, their tests), **Troubleshooting** (3 rows), **Where This Goes** (one line, then Next).
+
+Aim for 100 to 120 lines, so a README can be revised in one sitting. Safety checks are never trimmed.
 
 A README that says "Not started" is a placeholder. The full one is written when that task begins. Notes are optional: add a `notes.md` to a task folder if you want one.
 
