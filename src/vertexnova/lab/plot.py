@@ -130,6 +130,9 @@ def plot_file(
     except ImportError:
         logger.error("matplotlib is missing. Run: uv sync --extra plot")
         return 2
+    except ValueError:  # Only the board clock: nothing to draw against it unless --channels asks for it.
+        logger.error("%s has no channel to draw but %s. Pick one with --channels.", csv.name, BOARD_CLOCK)
+        return 1
     if save is not None:
         print(f"wrote {save}")
     return 0

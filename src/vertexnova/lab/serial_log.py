@@ -25,6 +25,8 @@ from __future__ import annotations
 import argparse
 import logging
 import math
+import os
+import select
 import sys
 import time
 from collections.abc import Callable
@@ -38,6 +40,7 @@ from vertexnova.lab.telemetry import Run, channel_stats, collect, format_csv
 BAUD = 115200
 RESET_WAIT_S = 2.0  # Opening the port toggles DTR, which resets an Uno and runs its bootloader.
 STATUS_EVERY_S = 5.0  # A sign of life during a long run.
+PIPE_WAIT_S = 0.1  # How long one read of a pipe waits, so --seconds still ends a run when the pipe goes quiet.
 
 logger = logging.getLogger(__name__)
 OnRow = Callable[[float, dict[str, float]], None]
@@ -57,7 +60,8 @@ def read_board(
 
     if port == "-":
         logger.info("reading lines from stdin for %g s (the first line is dropped)", seconds)
-        return collect(_stdin_line, time.monotonic, seconds, on_row=on_row)
+        readline = _blocking_stdin_line if os.name == "nt" else PipeLines(sys.stdin.fileno())
+        return collect(readline, time.monotonic, seconds, on_row=on_row)
     try:
         import serial
     except ImportError:
@@ -80,8 +84,37 @@ def read_board(
             raise RuntimeError(f"lost the port: {exc}") from None
 
 
-def _stdin_line() -> str | None:
-    """One line from stdin, or None when the program writing to it has finished."""
+class PipeLines:
+    """Lines from a pipe's file descriptor, like a serial port with a read timeout.
+
+    Each call returns one line, an empty string when no full line came within `wait_s`, or None when the program
+    writing to the pipe has finished. A quiet pipe therefore cannot hold `collect` past its deadlines.
+    """
+
+    def __init__(self, fd: int, wait_s: float = PIPE_WAIT_S) -> None:
+        self._fd = fd
+        self._wait_s = wait_s
+        self._pending = b""
+        self._ended = False
+
+    def __call__(self) -> str | None:
+        if b"\n" not in self._pending and not self._ended:
+            ready, _, _ = select.select([self._fd], [], [], self._wait_s)
+            if ready:
+                chunk = os.read(self._fd, 4096)
+                self._pending += chunk
+                self._ended = not chunk  # A read of nothing from a ready pipe: the writer closed it.
+        if b"\n" in self._pending:
+            line, _, self._pending = self._pending.partition(b"\n")
+            return (line + b"\n").decode("ascii", errors="replace")
+        if self._ended:
+            rest, self._pending = self._pending, b""
+            return rest.decode("ascii", errors="replace") if rest else None  # A last line without its newline.
+        return ""
+
+
+def _blocking_stdin_line() -> str | None:
+    """Windows cannot select() on a pipe: wait for each line, so --seconds only ends a run while lines arrive."""
 
     line = sys.stdin.buffer.readline()
     return line.decode("ascii", errors="replace") if line else None

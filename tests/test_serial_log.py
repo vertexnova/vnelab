@@ -10,11 +10,12 @@
 
 from __future__ import annotations
 
-import io
 import logging
+import os
 import sys
+import time
 import types
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -95,15 +96,64 @@ def test_a_board_that_does_not_reset_skips_the_wait(monkeypatch: pytest.MonkeyPa
     assert board.slept == []
 
 
+@pytest.fixture
+def pipe() -> Iterator[tuple[int, int]]:
+    """A real pipe: (read end, write end). The test closes the write end when the writer is done."""
+
+    read_fd, write_fd = os.pipe()
+    yield read_fd, write_fd
+    for fd in (read_fd, write_fd):
+        try:
+            os.close(fd)
+        except OSError:
+            pass  # Already closed by the test.
+
+
+def _stdin_from(monkeypatch: pytest.MonkeyPatch, read_fd: int) -> None:
+    monkeypatch.setattr(sys, "stdin", types.SimpleNamespace(fileno=lambda: read_fd))
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows cannot select() on a pipe; it reads stdin blocking")
 def test_reads_any_program_from_stdin(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str], pipe: tuple[int, int]
 ) -> None:
-    piped = io.TextIOWrapper(io.BytesIO(b"v:0.5\nv:1.5\nv:2.5\n"), encoding="ascii")
-    monkeypatch.setattr(sys, "stdin", piped)
+    read_fd, write_fd = pipe
+    os.write(write_fd, b"v:0.5\nv:1.5\nv:2.5\n")
+    os.close(write_fd)  # The program finished.
+    _stdin_from(monkeypatch, read_fd)
     out = tmp_path / "run.csv"
     assert serial_log.log("-", 30.0, out) == 0  # Ends when the pipe does, not after 30 s.
     assert load_csv(out.read_text(encoding="ascii")).column("v") == [1.5, 2.5]
     assert "warn clock: no t_ms" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows cannot select() on a pipe; it reads stdin blocking")
+def test_a_quiet_pipe_still_ends_at_the_requested_time(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, pipe: tuple[int, int]
+) -> None:
+    read_fd, write_fd = pipe
+    os.write(write_fd, b"v:0.5\nv:1.5\nv:2.5\n")  # Then nothing more, and the pipe stays open.
+    _stdin_from(monkeypatch, read_fd)
+    out = tmp_path / "run.csv"
+    started = time.monotonic()
+    assert serial_log.log("-", 0.3, out) == 0
+    assert time.monotonic() - started < 2.0
+    assert load_csv(out.read_text(encoding="ascii")).column("v") == [1.5, 2.5]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows cannot select() on a pipe")
+def test_pipe_lines_join_pieces_time_out_and_end(pipe: tuple[int, int]) -> None:
+    read_fd, write_fd = pipe
+    lines = serial_log.PipeLines(read_fd, wait_s=0.01)
+    assert lines() == ""  # Nothing yet: a timeout, like a serial port.
+    os.write(write_fd, b"a:1\na:")
+    assert lines() == "a:1\n"
+    assert lines() == ""  # "a:" waits for the rest of its line.
+    os.write(write_fd, b"2\nlast")
+    assert lines() == "a:2\n"
+    os.close(write_fd)
+    assert lines() == "last"  # The last line, without its newline.
+    assert lines() is None
 
 
 def test_exits_1_when_a_label_cannot_be_written(

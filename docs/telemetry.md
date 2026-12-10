@@ -16,7 +16,7 @@ t_ms:12340,pot:512,volts:2.50
 - `t_ms` first: the board's own clock, milliseconds since boot, as an integer (`millis()` on an Arduino). The tools time a run by it. Without it they fall back to host time, which includes USB and operating system buffering: lines sent 20 ms apart can arrive under 1 ms apart.
 - Fit the link. A byte takes 10 bits on a serial line, so bytes per line x lines per second x 10 must stay below the baud rate. At 115200 baud a 60-byte line at 50 Hz uses 30000 of 115200 bits per second.
 
-The host drops the first line after it opens a port (it may start mid-line) and counts any line that breaks a rule as bad, without guessing at it.
+What the host checks: it drops the first line after it opens a port (it may start mid-line), and counts a line as bad, without guessing at it, when it does not parse (a bad label, a value that is not a finite decimal, a missing `:`) or when its labels differ from the first line's. Label order and an integer `t_ms` are rules for the board that the host does not check. `vnelab-log` reports the bad lines as it logs; the CSV keeps only the good ones.
 
 ## Printing it
 

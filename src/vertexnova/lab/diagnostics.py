@@ -16,6 +16,7 @@ A check is ok, warn (worth a look, nothing is broken) or fail (fix it before you
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -70,7 +71,10 @@ def check_run(run: Run) -> list[Check]:
     clock = f"board clock {BOARD_CLOCK}" if has_clock else "host time"
     times_s = run.clock_s()
     # Whole microseconds, so that "twice the usual interval" is exact and not at the mercy of t_ms / 1000.
-    steps_us = [round((later - earlier) * 1e6) for earlier, later in zip(times_s, times_s[1:], strict=False)]
+    raw_us = [(later - earlier) * 1e6 for earlier, later in zip(times_s, times_s[1:], strict=False)]
+    if not all(math.isfinite(step) for step in raw_us):
+        return checks + [Check("clock", Level.FAIL, f"{clock} jumps too far to measure: check the values")]
+    steps_us = [round(step) for step in raw_us]
     if has_clock:
         checks += [Check("clock", Level.OK, clock), _resets(run, steps_us)]
     else:
@@ -93,6 +97,8 @@ def _lines(run: Run) -> Check:
 
 
 def _bad_lines(run: Run) -> Check:
+    if run.bad_lines is None:
+        return Check("bad_lines", Level.WARN, "not recorded: a CSV keeps only good lines (vnelab-log counts them)")
     if run.bad_lines == 0:
         return Check("bad_lines", Level.OK, "none")
     share = run.bad_lines / (run.bad_lines + len(run.rows))

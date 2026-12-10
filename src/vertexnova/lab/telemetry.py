@@ -93,6 +93,8 @@ def _number(value: float) -> str:
     A fixed number of significant digits would round a board clock: `{:g}` writes 1234567 as 1.23457e+06.
     """
 
+    if isinstance(value, int):  # round() gives an int, and int.is_integer() only exists from Python 3.12.
+        return str(int(value))  # int() also turns a bool into 0 or 1.
     if value.is_integer() and abs(value) < 1e15:
         return f"{value:.0f}"  # Exact below 1e15, and keeps the sign of -0.
     return repr(float(value))
@@ -102,12 +104,13 @@ def _number(value: float) -> str:
 class Run:
     """Telemetry from one board: host seconds since the first good line, one row per line, and the bad lines.
 
-    Every row carries the same labels. `bad_examples` holds the first few bad lines as received.
+    Every row carries the same labels. `bad_examples` holds the first few bad lines as received. `bad_lines` is
+    None when nobody counted them: a CSV keeps only the good lines.
     """
 
     times_s: list[float]
     rows: list[dict[str, float]]
-    bad_lines: int = 0
+    bad_lines: int | None = 0
     bad_examples: tuple[str, ...] = ()
 
     @property
@@ -169,14 +172,18 @@ def collect(
     labels: set[str] | None = None
     dropped = False
     skip_tail = False  # The next piece is the tail of a cut-off line.
-    times_s: list[float] = []
-    rows: list[dict[str, float]] = []
-    bad: list[str] = []
+    samples: list[tuple[float, dict[str, float]]] = []  # One append per line, so Ctrl-C cannot split a pair.
+    bad_lines = 0
+    examples: list[str] = []
 
     def count_bad(line: str, reason: str) -> None:
-        bad.append(line.strip()[:80])
-        log = logger.warning if len(bad) <= SHOWN_BAD_LINES else logger.debug
-        log("bad line %r: %s", bad[-1], reason)
+        nonlocal bad_lines
+        bad_lines += 1
+        text = line.strip()[:80]
+        if len(examples) < SHOWN_BAD_LINES:
+            examples.append(text)
+        log = logger.warning if bad_lines <= SHOWN_BAD_LINES else logger.debug
+        log("bad line %r: %s", text, reason)
 
     try:
         while True:
@@ -218,13 +225,12 @@ def collect(
             stamp_s = clock()
             if first_s is None:
                 first_s = stamp_s
-            times_s.append(stamp_s - first_s)
-            rows.append(row)
+            samples.append((stamp_s - first_s, row))
             if on_row is not None:
-                on_row(times_s[-1], row)
+                on_row(*samples[-1])
     except KeyboardInterrupt:
-        logger.info("stopped by Ctrl-C; keeping %d lines", len(rows))
-    return Run(times_s, rows, len(bad), tuple(bad[:SHOWN_BAD_LINES]))
+        logger.info("stopped by Ctrl-C; keeping %d lines", len(samples))
+    return Run([time_s for time_s, _ in samples], [row for _, row in samples], bad_lines, tuple(examples))
 
 
 def rate_hz(times_s: Sequence[float]) -> float:
@@ -292,7 +298,7 @@ def load_csv(text: str) -> Run:
             raise ValueError(f"line {number}: expected {len(header)} columns, got {len(cells)}")
         times_s.append(_finite(cells[0], number))
         rows.append({label: _finite(cell, number) for label, cell in zip(header[1:], cells[1:], strict=True)})
-    return Run(times_s, rows)
+    return Run(times_s, rows, bad_lines=None)
 
 
 def _finite(cell: str, line_number: int) -> float:
