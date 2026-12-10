@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from vertexnova.lab.plot import MIN_SPAN, main, plot_channels, plot_file
-from vertexnova.lab.telemetry import format_csv
+from vertexnova.lab.telemetry import Run, format_csv
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_RUNS = sorted((ROOT / "samples").glob("*/*/data/run.csv"))
@@ -152,7 +152,7 @@ def test_plot_channels_gives_explicit_limits_only_to_spans_below_the_minimum(
 
 def _write_run(tmp_path: Path) -> Path:
     path = tmp_path / "run.csv"
-    path.write_text(format_csv(TIMES_S, ROWS), encoding="ascii")
+    path.write_text(format_csv(Run(TIMES_S, ROWS)), encoding="ascii")
     return path
 
 

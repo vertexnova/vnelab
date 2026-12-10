@@ -72,29 +72,29 @@ def log(port: str, seconds: float, out: Path, baud: int = BAUD) -> int:
             time.sleep(RESET_WAIT_S)
             link.reset_input_buffer()  # Drop lines that arrived before or during the reset.
             logger.info("logging at %d baud for %g s (the first line is dropped)", baud, seconds)
-            capture = collect(lambda: link.readline().decode("ascii", errors="replace"), time.monotonic, seconds)
+            run = collect(lambda: link.readline().decode("ascii", errors="replace"), time.monotonic, seconds)
         except _port_errors(serial) as exc:
             logger.error("lost the port: %s", exc)
             return 2
 
-    if not capture.rows:
+    if not run.rows:
         logger.error(
-            "no good lines, %d bad. Check the port, the baud rate, and the sketch on the board.", capture.bad_lines
+            "no good lines, %d bad. Check the port, the baud rate, and the sketch on the board.", run.bad_lines
         )
         return 1
 
     try:
-        text = format_csv(capture.times_s, capture.rows)
+        text = format_csv(run)
     except ValueError as exc:
         logger.error("cannot write the CSV: %s", exc)
         return 1
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="ascii")
 
-    print(f"lines: {len(capture.rows)}, bad: {capture.bad_lines}")
-    if len(capture.rows) >= 2:
-        print(f"rate: {rate_hz(capture.times_s):.1f} lines/s as seen by the host")
-    for label, stats in channel_stats(capture.rows).items():
+    print(f"lines: {len(run.rows)}, bad: {run.bad_lines}")
+    if len(run.rows) >= 2:
+        print(f"rate: {rate_hz(run.times_s):.1f} lines/s as seen by the host")
+    for label, stats in channel_stats(run.rows).items():
         print(f"  {label:8} min {stats.minimum:7.2f}  max {stats.maximum:7.2f}  mean {stats.mean:7.2f}")
     print(f"wrote {out}")
     return 0

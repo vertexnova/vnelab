@@ -77,15 +77,6 @@ def plot_channels(
     plt.close(figure)
 
 
-def _pick(rows: Sequence[Mapping[str, float]], channels: Sequence[str]) -> list[dict[str, float]]:
-    """The rows cut down to `channels`, in that order. KeyError names the first channel the rows do not carry."""
-
-    for channel in channels:
-        if channel not in rows[0]:
-            raise KeyError(channel)
-    return [{channel: row[channel] for channel in channels} for row in rows]
-
-
 def plot_file(
     csv: Path,
     channels: Sequence[str] = (),
@@ -104,17 +95,18 @@ def plot_file(
         logger.error("%s is not a good run: not ASCII text (%s)", csv.name, exc.reason)
         return 1
     try:
-        times_s, rows = load_csv(text)
-        rate = rate_hz(times_s)
+        run = load_csv(text)
+        rate = rate_hz(run.times_s)
     except ValueError as exc:
         logger.error("%s is not a good run: %s", csv.name, exc)
         return 1
     if channels:
         try:
-            rows = _pick(rows, channels)
+            run = run.select(channels)
         except KeyError as exc:
-            logger.error("%s has no channel %r. It has: %s", csv.name, exc.args[0], ", ".join(rows[0]))
+            logger.error("%s has no channel %r. It has: %s", csv.name, exc.args[0], ", ".join(run.labels))
             return 1
+    times_s, rows = run.times_s, run.rows
 
     print(f"{csv.name}: {len(rows)} lines over {times_s[-1] - times_s[0]:.1f} s, {rate:.1f} lines/s")
     for label, stats in channel_stats(rows).items():
