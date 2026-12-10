@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -20,16 +19,6 @@ from vertexnova.lab import plot
 from vertexnova.lab.log import setup_logging
 
 ROOT = "vertexnova"
-
-
-@pytest.fixture(autouse=True)
-def _clean_logger() -> Iterator[None]:
-    yield
-    logger = logging.getLogger(ROOT)
-    for handler in list(logger.handlers):
-        logger.removeHandler(handler)
-        handler.close()
-    logger.propagate = True
 
 
 def test_info_is_plain_and_problems_are_marked_on_stderr(capsys: pytest.CaptureFixture[str]) -> None:
