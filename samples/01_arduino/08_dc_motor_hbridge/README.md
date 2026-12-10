@@ -192,7 +192,7 @@ What it says:
 
 - **Bridge table**: for the L298N, enable off is coast. Enable on with `IN1` high and `IN2` low is forward, the reverse is reverse, and equal inputs brake. Both low brakes too, through the lower switches, so only the enable gives a real release.
 - **PWM on the enable**: the duty chops the drive. In the off part of each cycle the bridge lets go, so the motor sees an average voltage, less the bridge drop. `D5` runs from Timer0 at about 976 Hz and shares that timer with `millis()`, which is why its frequency is left alone (see 04).
-- **Ramp**: `rampPwm` moves the duty toward its target by at most `kRampStepPwm` per tick. A fresh run phase starts from zero, never from the brake's 255.
+- **Ramp**: `vne::lab::rampToward` moves the duty toward its target by at most `kRampStepPwm` per tick. A fresh run phase starts from zero, never from the brake's 255.
 - **Flyback**: a coil resists a sudden stop of its current with a voltage spike. The diodes on the module give that current a path.
 - **Stall current**: `I = V / R`, limited by the winding, the bridge and the pack. A stall also heats the L298N, so keep it short.
 - **Common ground**: the Uno's logic and the bridge's inputs only mean something against the same zero volts.
@@ -200,7 +200,7 @@ What it says:
 
 ## Code Structure
 
-- [`08_dc_motor_hbridge.ino`](08_dc_motor_hbridge.ino): the sketch. `ENA` on `D5`, `IN1` and `IN2` on `D7` and `D8`, motor B held low, pack on `A1`, estop, reset and lamp as in 06, start on `D4`. The bridge functions stay here until task 11, where `HBridgeMotor` joins [`vnelab`](../libraries/vnelab/README.md).
+- [`08_dc_motor_hbridge.ino`](08_dc_motor_hbridge.ino): the sketch. `ENA` on `D5`, `IN1` and `IN2` on `D7` and `D8`, motor B held low, pack on `A1`, estop, reset and lamp as in 06, start on `D4`. The bridge is `vne::lab::HBridgeMotor` and the pack window is `vne::lab::SupplyMonitor`, both from [`vnelab`](../libraries/vnelab/README.md).
 - [`main.py`](main.py): replays `data/run.csv` and checks it against `LatchTracker` and `vertexnova.lab.motor`. Run it with `--csv` for another file.
 - [`motor.py`](../../../src/vertexnova/lab/motor.py): the bridge table, the ramp, motor volts and stall current.
 - [`serial_log.py`](../../../src/vertexnova/lab/serial_log.py) and [`plot.py`](../../../src/vertexnova/lab/plot.py): the logger and plotter from earlier samples.

@@ -119,11 +119,11 @@ Write each prediction down before you measure it, then compare.
 - **Debounce by stable time**: ignore a change until it has held for `kDebounceMs`. A human tap lasts 50 ms or more, so 20 ms loses nothing. A longer window adds delay and eats fast taps.
 - **Edge vs level**: a level is a state (the button is down); an edge is an event (the button just went down). Controllers and policies want events for commands and levels for state.
 - **`millis()` without `delay()`**: the sketch compares times instead of waiting, so the loop keeps running. `now_ms - raw_changed_ms_` is correct even when the clock wraps around, because the subtraction is unsigned.
-- **Named state**: `raw_pressed_` and `stable_pressed_` are the two levels `Debouncer` tracks: what the pin says now, and what has been steady long enough to trust.
+- **Named state**: `is_raw_pressed_` and `is_stable_pressed_` are the two levels `vne::lab::Debouncer` tracks inside `Button`: what the pin says now, and what has been steady long enough to trust.
 
 ## Code Structure
 
-- [`01_button.ino`](01_button.ino): the sketch. It uses `D4` for the button, `A2` for the lamp, and `LED_BUILTIN` for the raw-edge LED. `Debouncer` holds the bounce state; `loop()` keeps a static instance and toggles each LED from the edges it returns. `setup()` drives both outputs `LOW` before it configures the input.
+- [`01_button.ino`](01_button.ino): the sketch. It uses `D4` for the button, `A2` for the lamp, and `LED_BUILTIN` for the raw-edge LED. `vne::lab::Button` from [`vnelab`](../libraries/vnelab/README.md) does the debounce; the raw edge is a compare with the level on the last pass. `loop()` toggles each LED from its edge. `setup()` drives both outputs `LOW` before it configures the input.
 - [`main.py`](main.py): runs the debounce rule on a synthetic bounce trace.
 - [`debounce.py`](../../../src/vertexnova/lab/debounce.py): `Debouncer`, the same rule as the sketch. One difference: it takes its starting level from the first sample, and the sketch assumes the button is released at power-up. [`test_debounce.py`](../../../tests/test_debounce.py) tests it, including the 19 ms against 20 ms boundary, and CI runs `main.py` through [`tests/test_lab.py`](../../../tests/test_lab.py).
 - [`images/`](images/): the two photos, the schematic, and the wiring diagram.

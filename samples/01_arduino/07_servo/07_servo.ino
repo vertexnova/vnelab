@@ -1,3 +1,14 @@
+/* ---------------------------------------------------------------------
+ * Copyright (c) 2026 Ajeet Singh Yadav. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License")
+ *
+ * Author:    Ajeet Singh Yadav
+ * Created:   December 2026
+ *
+ * Autodoc:   yes
+ * ----------------------------------------------------------------------
+ */
+
 // 07_servo: a pot commands an SG90 servo on D9, under the latched estop of 06. The Uno also samples the servo's
 // supply, to catch the dip when the servo pulls current.
 //
@@ -30,24 +41,15 @@
 #include <Servo.h>
 #include <vnelab.h>
 
-// Pins come from the track pin map in ../README.md.
-constexpr uint8_t kEstopPin = 2;  // Interrupt 0.
-constexpr uint8_t kServoPin = 9;
-constexpr uint8_t kPotPin = A0;
-constexpr uint8_t kSupplyPin = A1;
-constexpr uint8_t kLampPin = A2;
-constexpr uint8_t kResetPin = A3;
-// Motor pins from the pin map (task 08). Nothing is wired to them yet, but a driver plugged in early must not spin.
-constexpr uint8_t kMotorPins[] = {5, 6, 7, 8, 10, 11};
-constexpr uint8_t kMotorPinCount = sizeof(kMotorPins) / sizeof(kMotorPins[0]);
+namespace pins = vne::lab::pins;  // The track pin map in ../README.md.
 
 constexpr bool kEstopNormallyClosed = true;
 constexpr unsigned long kRateHz = 50;  // One command per servo frame.
 constexpr unsigned long kDebounceMs = 20;
 constexpr unsigned long kResetHoldMs = 1000;
 
-// The command rule, in whole microseconds so vertexnova.lab.servo can repeat it exactly. 700 to 2300 us is about
-// 10 to 170 degrees on an SG90: the true ends differ from part to part, and driving past one stalls the motor.
+// The command rule, in whole microseconds. 700 to 2300 us is about 10 to 170 degrees on an SG90: the true ends differ
+// from part to part, and driving past one stalls the motor.
 constexpr int kMinPulseUs = 700;
 constexpr int kMaxPulseUs = 2300;
 constexpr int kMaxStepUs = 36;  // Per tick: about 180 degrees per second.
@@ -61,37 +63,22 @@ static_assert(kMaxStepUs > 0, "the command must be able to move");
 // a new position and jumps to. The Servo library would end the pulse from its Timer1 interrupt, which cannot run
 // inside this one, so wait here for the time it set in OCR1A: kMaxPulseUs at the most. This leans on the AVR library
 // and on there being one servo. Then detach. detach() leaves the pin as it is, so drive it low.
-Servo gServo;
+Servo g_servo;
 void makeSafe() {
-    for (uint8_t i = 0; i < kMotorPinCount; ++i) {
-        digitalWrite(kMotorPins[i], LOW);
+    pins::motorPinsLow();
+    while (g_servo.attached() && digitalRead(pins::kServo) == HIGH && TCNT1 < OCR1A) {
     }
-    while (gServo.attached() && digitalRead(kServoPin) == HIGH && TCNT1 < OCR1A) {
-    }
-    gServo.detach();
-    digitalWrite(kServoPin, LOW);
+    g_servo.detach();
+    digitalWrite(pins::kServo, LOW);
 }
 
-vne::lab::Estop gEstop(kEstopPin, kEstopNormallyClosed, kResetHoldMs, makeSafe);
-vne::lab::Button gReset(kResetPin, kDebounceMs);
-vne::lab::StatusLamp gLamp(kLampPin);
-vne::lab::RateLoop gRate(kRateHz);
+vne::lab::Estop g_estop(pins::kEstop, kEstopNormallyClosed, kResetHoldMs, makeSafe);
+vne::lab::Button g_reset(pins::kReset, kDebounceMs);
+vne::lab::StatusLamp g_lamp(pins::kLamp);
+vne::lab::RateLoop g_rate(kRateHz);
+vne::lab::SupplyMonitor g_supply(pins::kProbe);  // The servo supply divider on A1.
 
-int gCommandUs = kMinPulseUs;  // The last pulse width commanded. Kept through a stop, so re-arming does not jump.
-
-// The supply samples of the window that is running.
-int gSupplyLow = 1023;
-unsigned long gSupplySum = 0;
-unsigned int gSupplyCount = 0;
-
-void sampleSupply() {
-    const int counts = analogRead(kSupplyPin);
-    if (counts < gSupplyLow) {
-        gSupplyLow = counts;
-    }
-    gSupplySum += counts;
-    ++gSupplyCount;
-}
+int g_command_us = kMinPulseUs;  // The last pulse width commanded. Kept through a stop, so re-arming does not jump.
 
 int targetUs(int pot) {
     return kMinPulseUs + static_cast<int>(static_cast<long>(pot) * (kMaxPulseUs - kMinPulseUs) / 1023);
@@ -99,77 +86,67 @@ int targetUs(int pot) {
 
 // One tick of the command: toward the target by at most kMaxStepUs, and not at all inside the deadband.
 int slewUs(int current, int target) {
-    const int error = target - current;
-    if (abs(error) <= kDeadbandUs) {
+    if (abs(target - current) <= kDeadbandUs) {
         return current;
     }
-    return current + constrain(error, -kMaxStepUs, kMaxStepUs);
+    return vne::lab::rampToward(current, target, kMaxStepUs);
 }
 
 // Runs once after power-on or reset.
 void setup() {
     // Outputs first, in a safe state, then the inputs.
-    for (uint8_t i = 0; i < kMotorPinCount; ++i) {
-        pinMode(kMotorPins[i], OUTPUT);
-    }
-    pinMode(kServoPin, OUTPUT);
+    pins::motorPinsBegin();
+    pinMode(pins::kServo, OUTPUT);
     makeSafe();
-    gLamp.begin();
-    gReset.begin();
-    gEstop.begin();
+    g_lamp.begin();
+    g_reset.begin();
+    g_estop.begin();
     Serial.begin(115200);
 
     // Start the command where the knob is. The servo moves there at once: it reports no position, so there is
     // nowhere better to start from.
-    gCommandUs = targetUs(analogRead(kPotPin));
-    gRate.begin(micros());
+    g_command_us = targetUs(analogRead(pins::kPot));
+    g_rate.begin(micros());
 }
 
 // Runs forever after setup(). The stop does not depend on anything below: the interrupt has already acted.
 void loop() {
-    if (!gRate.tryTick(micros())) {
-        sampleSupply();  // Between ticks, watch the supply as fast as the ADC allows.
+    if (!g_rate.tryTick(micros())) {
+        g_supply.sample();  // Between ticks, watch the supply as fast as the ADC allows.
         return;
     }
     const unsigned long now_ms = millis();
-    if (gSupplyCount == 0) {
-        sampleSupply();
-    }
-    const int supply_low = gSupplyLow;
-    const int supply_mean = static_cast<int>(gSupplySum / gSupplyCount);
-    gSupplyLow = 1023;
-    gSupplySum = 0;
-    gSupplyCount = 0;
+    const vne::lab::MinMeanWindow::Window supply = g_supply.take();
 
-    const int pot = analogRead(kPotPin);
-    analogRead(kSupplyPin);  // The first read after changing ADC channel carries some of the last one: discard it.
+    const int pot = analogRead(pins::kPot);
+    analogRead(pins::kProbe);  // The first read after changing ADC channel carries some of the last one: discard it.
 
-    gReset.update(now_ms);
-    gEstop.update(now_ms, gReset.isPressed());
+    g_reset.update(now_ms);
+    g_estop.update(now_ms, g_reset.isPressed());
 
     // Check the latch and drive the servo with interrupts off: a stop that lands in between would be undone.
     noInterrupts();
-    if (!gEstop.isLatched()) {
-        gCommandUs = slewUs(gCommandUs, targetUs(pot));
-        gServo.writeMicroseconds(gCommandUs);
-        if (!gServo.attached()) {
-            gServo.attach(kServoPin);
+    if (!g_estop.isLatched()) {
+        g_command_us = slewUs(g_command_us, targetUs(pot));
+        g_servo.writeMicroseconds(g_command_us);
+        if (!g_servo.attached()) {
+            g_servo.attach(pins::kServo);
         }
     }
-    const bool pulses_on = gServo.attached();
-    const vne::lab::Estop::Snapshot stop = gEstop.snapshot();
+    const bool is_pulsing = g_servo.attached();
+    const vne::lab::Estop::Snapshot stop = g_estop.snapshot();
     interrupts();
 
-    gLamp.setPattern(stop.is_latched ? vne::lab::StatusLamp::Pattern::eStop
-                                     : vne::lab::StatusLamp::Pattern::eHeartbeat);
-    gLamp.update(now_ms);
+    g_lamp.setPattern(stop.is_latched ? vne::lab::StatusLamp::Pattern::eStop
+                                      : vne::lab::StatusLamp::Pattern::eHeartbeat);
+    g_lamp.update(now_ms);
 
     vne::lab::TelemetryLine line(Serial);
     line.add(F("t"), static_cast<long>(now_ms)).add(F("st"), stop.is_latched ? 1L : 0L);
-    line.add(F("es"), stop.is_active ? 1L : 0L).add(F("rs"), gReset.isPressed() ? 1L : 0L);
+    line.add(F("es"), stop.is_active ? 1L : 0L).add(F("rs"), g_reset.isPressed() ? 1L : 0L);
     line.add(F("n"), static_cast<long>(stop.stops)).add(F("ed"), static_cast<long>(stop.edges));
-    line.add(F("pot"), static_cast<long>(pot)).add(F("us"), static_cast<long>(gCommandUs));
-    line.add(F("on"), pulses_on ? 1L : 0L).add(F("lo"), static_cast<long>(supply_low));
-    line.add(F("av"), static_cast<long>(supply_mean));
+    line.add(F("pot"), static_cast<long>(pot)).add(F("us"), static_cast<long>(g_command_us));
+    line.add(F("on"), is_pulsing ? 1L : 0L).add(F("lo"), static_cast<long>(supply.low));
+    line.add(F("av"), static_cast<long>(supply.mean));
     line.end();
 }

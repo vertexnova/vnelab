@@ -48,8 +48,8 @@ constexpr uint8_t kMotorPins[] = {kMotorAEnable, kMotorBEnable, kMotorAIn1, kMot
 constexpr uint8_t kMotorPinCount = sizeof(kMotorPins) / sizeof(kMotorPins[0]);
 
 /**
- * @brief Make every H-bridge pin an output, driven low. Call it first in setup(), in every sketch, even one that
- * moves no motor: a floating bridge input can spin a motor.
+ * @brief Make every H-bridge pin an output, driven low. Call it first in setup(), in every sketch from 06 on, even one
+ * that moves no motor: a floating bridge input can spin a motor.
  */
 void motorPinsBegin() noexcept;
 

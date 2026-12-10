@@ -1,3 +1,14 @@
+/* ---------------------------------------------------------------------
+ * Copyright (c) 2026 Ajeet Singh Yadav. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License")
+ *
+ * Author:    Ajeet Singh Yadav
+ * Created:   December 2026
+ *
+ * Autodoc:   yes
+ * ----------------------------------------------------------------------
+ */
+
 // 03_analog_pot: read a potentiometer on A0 and print what it means, 50 times a second.
 //
 //   raw:512,avg:511.6,volts:2.50,deg:135.0,shown:135.0
@@ -6,7 +17,7 @@
 // avg    the mean of 8 samples taken back to back: the same knob, less noise
 // volts  avg as a voltage, assuming the ADC reference is a 5 V supply
 // deg    avg as a knob angle, from a two-point calibration
-// shown  deg held still until it moves by kHysteresisDeg (same rule as vertexnova.lab.analog.Hysteresis)
+// shown  deg held still until it moves by kHysteresisDeg
 //
 // Circuit: the 00 lamp (A2) and the 01 button (D4) can stay wired. The pot's two outer legs go to the 5V and
 // GND rails and its middle leg (the wiper) goes to A0. Never put 5V or GND on the wiper: at the end of
@@ -14,10 +25,7 @@
 
 #include <vnelab.h>
 
-// Pins come from the track pin map in ../README.md.
-constexpr int kPotPin = A0;
-constexpr int kButtonPin = 4;  // Unused here. Pulled up so a button left wired does not float.
-constexpr int kLampPin = A2;
+namespace pins = vne::lab::pins;  // The track pin map in ../README.md.
 
 constexpr unsigned long kPeriodMs = 20;  // 50 lines a second.
 constexpr int kSamplesPerReading = 8;
@@ -35,49 +43,49 @@ constexpr float kHysteresisDeg = 2.0f;
 // Runs once after power-on or reset.
 void setup() {
     // Outputs first, in a safe state, then the inputs.
-    pinMode(kLampPin, OUTPUT);
-    digitalWrite(kLampPin, LOW);
-    pinMode(kButtonPin, INPUT_PULLUP);
-    pinMode(kPotPin, INPUT);  // No pull-up: the pot drives the pin.
+    pinMode(pins::kLamp, OUTPUT);
+    digitalWrite(pins::kLamp, LOW);
+    pinMode(pins::kButton, INPUT_PULLUP);  // Unused here. Pulled up so a button left wired does not float.
+    pinMode(pins::kPot, INPUT);            // No pull-up: the pot drives the pin.
 
     Serial.begin(115200);
 }
 
 // Runs forever after setup(). Printing is scheduled from the clock, not from delay().
 void loop() {
-    static unsigned long last_print_ms = 0;
-    static bool have_shown = false;
-    static float shown_deg = 0.0f;
+    static unsigned long s_last_print_ms = 0;
+    static bool s_has_shown = false;
+    static float s_shown_deg = 0.0f;
 
     const unsigned long now_ms = millis();
     // Unsigned subtraction stays correct when millis() wraps. Adding the period, not now_ms, keeps the
     // average rate exact even when one pass is late.
-    if (now_ms - last_print_ms < kPeriodMs) {
+    if (now_ms - s_last_print_ms < kPeriodMs) {
         return;
     }
-    last_print_ms += kPeriodMs;
+    s_last_print_ms += kPeriodMs;
 
     // Each analogRead takes about 0.1 ms, so 8 of them cost under 1 ms of the 20 ms period.
-    const int raw = analogRead(kPotPin);
+    const int raw = analogRead(pins::kPot);
     unsigned long sum = static_cast<unsigned long>(raw);
     for (int i = 1; i < kSamplesPerReading; ++i) {
-        sum += static_cast<unsigned long>(analogRead(kPotPin));
+        sum += static_cast<unsigned long>(analogRead(pins::kPot));
     }
     const float avg = static_cast<float>(sum) / static_cast<float>(kSamplesPerReading);
     const float volts = avg * kAdcRefV / 1023.0f;
     const float deg = (avg - kCountsAtZeroDeg) / (kCountsAtFullDeg - kCountsAtZeroDeg) * kFullDeg;
 
-    float moved_deg = deg - shown_deg;
+    float moved_deg = deg - s_shown_deg;
     if (moved_deg < 0.0f) {
         moved_deg = -moved_deg;
     }
-    if (!have_shown || moved_deg >= kHysteresisDeg) {
-        shown_deg = deg;
-        have_shown = true;
+    if (!s_has_shown || moved_deg >= kHysteresisDeg) {
+        s_shown_deg = deg;
+        s_has_shown = true;
     }
 
     vne::lab::TelemetryLine line(Serial);
     line.add(F("raw"), static_cast<long>(raw)).add(F("avg"), avg, 1).add(F("volts"), volts, 2);
-    line.add(F("deg"), deg, 1).add(F("shown"), shown_deg, 1);
+    line.add(F("deg"), deg, 1).add(F("shown"), s_shown_deg, 1);
     line.end();
 }

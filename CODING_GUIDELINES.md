@@ -83,6 +83,7 @@ The VertexNova C++ guidelines apply: [`vnegfx/CODING_GUIDELINES.md`](https://git
 | Private members | `snake_case_` | `last_us_` |
 | Static members | `s_` + `snake_case_` | `s_instance_` |
 | Globals in a sketch | `g_` + `snake_case` | `g_estop`, `g_phase` |
+| Static locals (state kept in `loop()`) | `s_` + `snake_case` | `s_last_print_ms` |
 | Booleans | `is_`, `has_`, `can_`, `should_`; getters `isX()`, `hasX()` | `is_latched_`, `isLatched()` |
 | Public struct members, locals, parameters | `snake_case` | `is_latched`, `now_ms` |
 | Namespaces | lowercase | `vne::lab`, `vne::lab::pins` |
@@ -107,7 +108,7 @@ python3 scripts/formatter.py --file path/to/sketch.ino
 
 - The folder and the `.ino` file share a name: `samples/01_arduino/00_blink/00_blink.ino`.
 - Pins come from `vne::lab::pins` (`src/arduino/pin_map.h`), which the pin table in `samples/01_arduino/README.md` mirrors. Do not move a pin between samples.
-- `setup()` first puts every output in a safe state (`pins::motorPinsBegin()`), then configures the rest. A floating H-bridge input can spin a motor.
+- `setup()` first puts every output in a safe state, then configures the rest. From 06 on that starts with `pins::motorPinsBegin()`: a floating H-bridge input can spin a motor.
 - `loop()` is fixed work per pass. Once an actuator is wired, no `delay()` longer than a few milliseconds. Use `RateLoop`, so an estop press acts at once.
 - Serial runs at 115200. Replies are machine-readable (`label:value,label:value` telemetry through `TelemetryLine`, or one number per line), not prose.
 - Anything that drives an actuator has a command timeout and an estop path.

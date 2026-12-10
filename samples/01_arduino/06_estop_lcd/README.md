@@ -11,7 +11,7 @@ An Arduino Uno latches a stop from an interrupt on `D2`, shows `ARMED` or `STOP`
 5. **An interrupt does the minimum**: the handler drives the motor pins low and sets the flag. It never touches I2C or `Serial`. Pull the `SDA` wire and the stop still works with a dead display.
 6. **I2C**: two wires, `SDA` on `A4` and `SCL` on `A5`, with an address. The sketch tries `0x27`, then `0x3F`, and uses whichever acknowledges. It logs the one it found.
 7. **The display is slow**: one LCD redraw takes about 51.5 ms, longer than the 20 ms tick. The sketch redraws only when the screen changes and times it with `micros()`, so the cost is a number and not a guess.
-8. **Graduations**: `StatusLamp`, `Button` and `RateLoop` move into the [`vnelab`](../libraries/vnelab) library in this task, so every sketch from here on shares them. `Estop` stays in the sketch until task 08.
+8. **Graduations**: `StatusLamp`, `Button` and `RateLoop` move into the [`vnelab`](../libraries/vnelab) library in this task, so every sketch from here on shares them. `Estop` was lifted out of this sketch into the library too, and the sketch now uses it.
 9. **A model in Python**: [`latch.py`](../../../src/vertexnova/lab/safety/latch.py) is the rule as a pure function of the inputs. `main.py` feeds it the logged `estop`, `reset` and trip count and requires the board's state to match on every line.
 10. **Link to physical AI**: a robot that learns needs a stop that the policy cannot override. This stop is the one that sits under every later sample, and its rule is small enough to test.
 
@@ -218,7 +218,7 @@ Write each prediction down before you measure it, then compare.
 
 ## Code Structure
 
-- [`06_estop_lcd.ino`](06_estop_lcd.ino): the sketch. `latchStop()` is the interrupt handler and the loop's backstop. `loop()` runs on a 50 Hz `RateLoop`, reads the inputs once, clears on a held reset, drives the lamp, redraws the LCD when the screen changes and prints a line every tick.
+- [`06_estop_lcd.ino`](06_estop_lcd.ino): the sketch. `vne::lab::Estop` latches the stop in the interrupt, with `pins::motorPinsLow()` as its make-safe, and backs the interrupt up from the loop. `loop()` runs on a 50 Hz `RateLoop`, reads the inputs once, clears on a held reset, drives the lamp, redraws the LCD when the screen changes and prints a line every tick.
 - [`main.py`](main.py): replays `data/run.csv` and checks it against `StopLatch`. Run it with `--csv` for another file.
 - [`latch.py`](../../../src/vertexnova/lab/safety/latch.py): `StopLatch`, tested in [`test_safety_latch.py`](../../../tests/test_safety_latch.py).
 - [`libraries/vnelab`](../libraries/vnelab): `StatusLamp`, `Button` and `RateLoop`, each with an example sketch. The contract for the lamp is in [`libraries/vnelab/README.md`](../libraries/vnelab/README.md#status-lamp-contract).

@@ -162,7 +162,7 @@ t:12340,us:2917,md:2915,mm:499,rd:0,gn:1
 
 ## Code Structure
 
-- [`09_ultrasonic.ino`](09_ultrasonic.ino): the sketch. `ping()` sends the trigger and times the echo. `medianOfValid()` is the filter. The loop runs at 16 Hz from `RateLoop`, applies the LED band, and writes one telemetry line per ping. The range code stays in the sketch until `RangeSensor` joins [`vnelab`](../libraries/vnelab/README.md) in task 11.
+- [`09_ultrasonic.ino`](09_ultrasonic.ino): the sketch. `vne::lab::RangeSensor` from [`vnelab`](../libraries/vnelab/README.md) sends the trigger, times the echo and keeps the median of the last 5; `vne::lab::echoUsToMm` gives millimetres. The loop runs at 16 Hz from `RateLoop`, applies the LED band, and writes one telemetry line per ping.
 - [`main.py`](main.py): replays `data/run.csv`, checks the filter, the arithmetic and the LEDs on every line, finds the holds, and reports each mark, the fit and the lag. Run it with `--csv` for another file.
 - [`filters.py`](../../../src/vertexnova/lab/filters.py): `median_of_valid` and `mean_of_valid`, the rules for a window with missing readings.
 - [`ultrasonic.py`](../../../src/vertexnova/lab/ultrasonic.py): the speed of sound, echo time to millimetres, the board's integer rule, the LED band (`obstacle_near`) and the fit.
