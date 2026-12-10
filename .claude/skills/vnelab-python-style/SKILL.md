@@ -13,7 +13,7 @@ Full text: `CODING_GUIDELINES.md` section 2. This is the checklist to apply whil
 
 ## Before you write
 
-- Is there already a function in `src/vertexnova/lab/` that does this? Reuse it. Check `hardware.py`, `diagnostics.py`, `telemetry.py`, `safety/limits.py`, `robots/base.py` first.
+- Is there already a function in `src/vertexnova/lab/` that does this? Reuse it. Check `hardware.py`, `diagnostics.py` (`check_run`), `telemetry.py` (`Run`), `safety/limits.py`, `robots/base.py` first.
 - Is this code needed by a second sample? If not, keep it in the sample's `main.py`.
 
 ## Checklist

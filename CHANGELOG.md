@@ -28,6 +28,12 @@
 - `vnelab-plot <csv> [--channels a,b] [--save PNG] [--show] [--title T]` summarises and draws any logged run, and `tests/test_plot.py` loads every committed `data/run.csv`. The ten Arduino `main.py` checkers, `02_serial_plot/log_serial.py`, and the Python copies of sketch rules (`circuit`, `debounce`, `analog`, `pwm`, `timing`, `motor`, `servo`, `ultrasonic`, `filters`) with their tests are removed: board-side rules are tested in C++.
 - Arduino sample READMEs 00 to 09 are trimmed to about 100 to 120 lines, with Key Concepts split into Arduino and Circuit 101 and the last point of What This Sample Shows naming the physical AI step.
 - The VertexNova copyright banner on every code file (sketches, C++, Python, shell, CMake), checked by `tests/test_copyright.py`.
+- Logging: `vertexnova.lab.log.setup_logging(verbose)`, the standard `logging` module (not loguru, which LeRobot and Isaac Lab do not use). Every command takes `-v`; messages go to stderr, results to stdout.
+- Telemetry for any board: [`docs/telemetry.md`](docs/telemetry.md) is the line contract, with `t_ms` (the board's own clock) first; sketches 07 to 09 print `t_ms` instead of `t`, and the committed 07 and 08 runs are relabelled to match. `telemetry.Run` is the one type for a run (`collect`, `load_csv`, `labels`, `column`, `select`, `clock_s`), and `format_line` prints the format from Python.
+- Fix: `format_csv` kept only six significant digits, so a board clock past 1e6 ms or a value past 1e6 us was rounded (the committed 05 run has `err_us` above 1 s rounded to 10 us). Values are now written exactly.
+- `vnelab-log` reads a serial port or `-` (any program's output on stdin), takes `--reset-wait 0` for boards that do not reset on open, keeps the data on Ctrl-C, shows a status line every 5 s, and ends with the run checks.
+- `vnelab-diagnose` takes a hardware `.yaml`, a run `.csv`, or a live port, and prints ok, warn or FAIL checks. `check_run` finds bad lines (and their likely cause), board restarts, the rate, stalls and constant channels; values not set or not measured yet in a hardware file are now warnings.
+- `vnelab-plot` draws on the board clock (`plot_run`); the 06 to 08 run images are redrawn.
 
 ## 0.1.0
 

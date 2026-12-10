@@ -7,11 +7,12 @@ The package `vertexnova.lab` is the layer around the robots. LeRobot drives the 
 | Module | Job |
 |---|---|
 | `hardware` | Ports, joint limits, cameras, supply voltage, and a fingerprint of all of it |
-| `telemetry` | Telemetry lines (`label:value,label:value`): parse a line, rate from timestamps, per-channel stats, read a logged CSV |
+| `telemetry` | Telemetry lines from any board ([docs/telemetry.md](../../telemetry.md)) and the `Run` they make: `collect` from a read function, `load_csv` and `format_csv`, `format_line` for a Python board, `run.clock_s()` on the board clock `t_ms` |
 | `safety.latch` | The latched stop rule of `06_estop_lcd`: a trip latches, releasing does not clear it, and the estop closed plus reset held for the full time does. `LatchTracker` replays a board's log against it |
-| `serial_log` | The host logger behind `vnelab-log`: `log` takes a port name, opens it with pyserial itself, and writes a CSV. Tests replace the `serial` module with a fake. The reading loop, `telemetry.collect`, takes a read function instead |
-| `plot` | `vnelab-plot`: checks a logged run (lines, rate, per-channel minimum, maximum, mean) and draws it with `plot_channels`, one stacked panel per channel. matplotlib is loaded only to draw |
-| `diagnostics` | Names the missing wire, port, or file before a run |
+| `serial_log` | `vnelab-log`: `read_board(port, seconds)` returns a `Run` from a serial port or `-` (stdin); `log` writes it to a CSV and prints the run checks. Tests replace the `serial` module with a fake |
+| `plot` | `vnelab-plot`: summarizes a logged run (lines, rate, per-channel minimum, maximum, mean) and draws it with `plot_run`, one panel per channel on the board clock. matplotlib is loaded only to draw |
+| `diagnostics` | `vnelab-diagnose`: ok, warn or fail checks that name what is wrong in a hardware file (`diagnose`), a task (`check_task`), or a run from any board (`check_run`: bad lines, resets, rate, stalls) |
+| `log` | `setup_logging(verbose)`: one stdlib logging setup for every command; messages on stderr, results on stdout |
 | `robots` | The `Robot` protocol (`connect`, `read`, `write`, `close`), the simulator stub, the serial joint, and the SO-101 command lines |
 | `observation` | `Observation` (images, joints) and `Action` (joint targets), shared by every robot |
 | `tasks` | Sentence, cameras, positions, held-out spots |

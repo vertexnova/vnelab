@@ -45,3 +45,28 @@ import time
 
 print("t_ms:%d,volts:%.2f" % (time.ticks_ms(), volts))
 ```
+
+## On the host
+
+```bash
+uv run --extra hardware vnelab-log <port> --seconds 30 --out run.csv   # record; ends with the checks
+ssh pi python3 imu.py | uv run vnelab-log - --out run.csv              # any program that prints the lines
+uv run --extra plot vnelab-plot run.csv --save run.png                 # draw it, on the board clock
+uv run vnelab-diagnose run.csv                                         # what looks wrong in a run
+uv run --extra hardware vnelab-diagnose <port>                         # or in a board, for 3 s
+```
+
+`--reset-wait 0` is for a board that does not restart when its port opens (the Uno does: 2 s by default). The checks are ok, warn or FAIL: bad lines (with the likely cause), the board clock, board restarts (`t_ms` going back), the rate, stalls (an interval over twice the usual one), and channels that never changed.
+
+In Python, every source gives the same `Run`:
+
+```python
+from vertexnova.lab.diagnostics import check_run
+from vertexnova.lab.serial_log import read_board
+from vertexnova.lab.telemetry import load_csv
+
+run = read_board("/dev/cu.usbmodem1101", seconds=5)   # or load_csv(text)
+run.labels, run.column("volts"), run.clock_s()
+for check in check_run(run):
+    print(check)
+```
