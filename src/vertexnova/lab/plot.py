@@ -27,7 +27,7 @@ import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from vertexnova.lab.log import add_logging_arguments, setup_logging
+from vertexnova.lab.log import setup_logging
 from vertexnova.lab.telemetry import channel_stats, load_csv, rate_hz
 
 logger = logging.getLogger(__name__)
@@ -139,12 +139,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--save", type=Path, help="write the plot to this PNG")
     parser.add_argument("--show", action="store_true", help="open a plot window")
     parser.add_argument("--title", help="plot title (default: the CSV path)")
-    add_logging_arguments(parser)
+    parser.add_argument("-v", "--verbose", action="store_true", help="show debug messages")
     args = parser.parse_args(argv)
     channels = [channel.strip() for channel in args.channels.split(",")] if args.channels else []
     if any(not channel for channel in channels) or len(set(channels)) != len(channels):
         parser.error("--channels takes distinct names separated by commas, for example ph,en,lo")
-    setup_logging(args.verbose, args.log_file)
+    setup_logging(args.verbose)
     return plot_file(args.csv, channels, args.save, args.show, args.title)
 
 

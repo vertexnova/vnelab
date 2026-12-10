@@ -29,7 +29,7 @@ import time
 from pathlib import Path
 from types import ModuleType
 
-from vertexnova.lab.log import add_logging_arguments, setup_logging
+from vertexnova.lab.log import setup_logging
 from vertexnova.lab.telemetry import channel_stats, collect, format_csv, rate_hz
 
 logger = logging.getLogger(__name__)
@@ -106,11 +106,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seconds", type=float, default=20.0, help="how long to log (default 20)")
     parser.add_argument("--out", type=Path, default=Path("run.csv"), help="CSV to write (default run.csv)")
     parser.add_argument("--baud", type=int, default=BAUD, help="baud rate (default 115200, what the sketches use)")
-    add_logging_arguments(parser)
+    parser.add_argument("-v", "--verbose", action="store_true", help="show debug messages")
     args = parser.parse_args(argv)
     if not (math.isfinite(args.seconds) and args.seconds > 0):
         parser.error("--seconds must be a finite number above 0")
-    setup_logging(args.verbose, args.log_file)
+    setup_logging(args.verbose)
     return log(args.port, args.seconds, args.out, args.baud)
 
 

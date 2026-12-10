@@ -10,7 +10,6 @@
 
 from __future__ import annotations
 
-import argparse
 import logging
 from collections.abc import Iterator
 from pathlib import Path
@@ -18,7 +17,9 @@ from pathlib import Path
 import pytest
 
 from vertexnova.lab import plot
-from vertexnova.lab.log import ROOT, add_logging_arguments, setup_logging
+from vertexnova.lab.log import setup_logging
+
+ROOT = "vertexnova"
 
 
 @pytest.fixture(autouse=True)
@@ -43,10 +44,10 @@ def test_info_is_plain_and_problems_are_marked_on_stderr(capsys: pytest.CaptureF
 
 
 def test_debug_shows_only_when_verbose(capsys: pytest.CaptureFixture[str]) -> None:
-    setup_logging(verbose=0)
+    setup_logging()
     logging.getLogger("vertexnova.lab.example").debug("raw line %r", "a:1")
     assert capsys.readouterr().err == ""
-    setup_logging(verbose=1)
+    setup_logging(verbose=True)
     logging.getLogger("vertexnova.lab.example").debug("raw line %r", "a:1")
     assert capsys.readouterr().err == "debug: raw line 'a:1'\n"
 
@@ -75,27 +76,6 @@ def test_messages_do_not_reach_the_root_logger_twice(capsys: pytest.CaptureFixtu
         logging.getLogger().removeHandler(spy)
     assert seen == []
     assert capsys.readouterr().err == "once\n"
-
-
-def test_the_log_file_gets_debug_with_time_and_module(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    file = tmp_path / "logs" / "run.log"
-    setup_logging(verbose=0, file=file)
-    logging.getLogger("vertexnova.lab.example").debug("raw line")
-    for handler in logging.getLogger(ROOT).handlers:
-        handler.flush()
-    text = file.read_text(encoding="utf-8")
-    assert "vertexnova.lab.example DEBUG: raw line" in text
-    assert text[:4].isdigit()  # The timestamp comes first.
-    assert capsys.readouterr().err == ""  # The console still hides debug.
-
-
-def test_the_arguments_feed_setup() -> None:
-    parser = argparse.ArgumentParser()
-    add_logging_arguments(parser)
-    args = parser.parse_args(["-vv", "--log-file", "run.log"])
-    assert args.verbose == 2
-    assert args.log_file == Path("run.log")
-    assert parser.parse_args([]).verbose == 0
 
 
 def test_a_command_reports_an_error_on_stderr_and_nothing_on_stdout(
