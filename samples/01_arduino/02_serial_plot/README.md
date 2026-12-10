@@ -149,7 +149,7 @@ Write each prediction down before you measure it, then compare.
 - **Baud and bits**: 115200 baud is 115200 bits a second, and a character takes 10 of them. So the link carries about 11520 characters a second, whatever you print.
 - **Blocking print**: `Serial.print` copies bytes into a 64-byte buffer and returns. When the buffer is full it waits. A sketch that prints faster than the link falls behind, so the print rate sets the loop rate unless you schedule it.
 - **A fixed schedule**: `last_print_ms += kPeriodMs` keeps the average rate exact even if one pass is late. Setting it to `now_ms` would let delays pile up.
-- **The line format**: the same line is human readable, plottable, and one `split` away from numbers. Replies from commands in task 13 are one number per line instead.
+- **The line format**: the same line is human readable, plottable, and one `split` away from numbers. Replies to host commands, from `02_raspberry_pi/04_pi_drives_car` on, are one number per line instead.
 - **Ratiometric ADC**: `analogRead` returns `Vin / Vref * 1023`, and the reference is the supply. So `a1_v` is only right if the supply is 5 V, and a sagging supply shifts every reading. That is why `vcc_v` is in the line.
 - **Floating input**: a pin with nothing connected has no defined level. `A1` open reads whatever it picks up. Every input needs a driver or a pull.
 - **Host timestamps**: the host stamps a line when it receives it, after the USB link and the operating system. The stamp is close to the send time, not equal to it. Later tasks put a timestamp in the line itself.
@@ -181,8 +181,8 @@ Format the sketch with `python3 scripts/formatter.py --file samples/01_arduino/0
 ## Where This Goes
 
 - **Firmware.** The printing code becomes the `Telemetry` module in [`firmware/`](../../../firmware/README.md), which graduates in task 03 when the analog pot is plotted with it.
-- **Data.** A logged CSV is the smallest dataset: timestamped rows with named columns. The recorder in `07_imitation` writes the same shape for a robot, and the check that rejects a bad line is the first data-quality gate.
-- **Visualization.** matplotlib is the first viewer. `03_raspberry_pi/05_rerun_telemetry` streams the same kind of lines live into Rerun.
+- **Data.** A logged CSV is the smallest dataset: timestamped rows with named columns. The recorder in `06_imitation` writes the same shape for a robot, and the check that rejects a bad line is the first data-quality gate.
+- **Visualization.** matplotlib is the first viewer. `02_raspberry_pi/05_rerun_telemetry` streams the same kind of lines live into Rerun.
 - **Observation.** The ADC and the supply measurement here are the base of every sensor in the sensor tasks: they all report a count that depends on a reference.
 
 Next: [`03_analog_pot`](../03_analog_pot/README.md).

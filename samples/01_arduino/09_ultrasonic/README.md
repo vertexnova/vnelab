@@ -13,7 +13,7 @@ An Arduino Uno pings an HC-SR04 16 times a second, times each echo, runs a media
 7. **Unknown means stop**: with no reading the LED is red. The sensor cannot tell open space from a cushion or a loose wire, so the safe answer is the cautious one.
 8. **The sensor has a shape**: the beam is a cone of about 15 degrees each side, there is a blind zone of about 2 cm, and a tilted flat surface reflects the sound away like a mirror.
 9. **A model in Python**: [`filters.py`](../../../src/vertexnova/lab/filters.py) and [`ultrasonic.py`](../../../src/vertexnova/lab/ultrasonic.py) repeat the board's median, its millimetre arithmetic and its LED band. `main.py` requires a match on every line.
-10. **Link to physical AI**: every observation a policy sees has passed through a filter like this one, which sets how noisy it is and how old. A policy trained without that delay meets it for the first time on the robot. The red LED is the obstacle stop of `02_smart_car`, and the rule that a missing reading means stop carries over to every robot.
+10. **Link to physical AI**: every observation a policy sees has passed through a filter like this one, which sets how noisy it is and how old. A policy trained without that delay meets it for the first time on the robot. The red LED is the obstacle stop of `11_smart_car`, and the rule that a missing reading means stop carries over to every robot.
 
 ## Circuit and Output
 
@@ -30,7 +30,7 @@ An Arduino Uno pings an HC-SR04 16 times a second, times each echo, runs a media
 - A flat, hard target at least 15 x 15 cm (a hardback book or a box)
 - A tape measure, and the room's temperature (a thermostat or a weather app)
 
-The pin map gives `A0` to the pot and `A1` to the analog probe. Neither is wired in 09, so they drive the LEDs here. Unplug the 08 divider wire from `A1` first. Take both LEDs off before 12, which puts the pot back on `A0`.
+The pin map gives `A0` to the pot and `A1` to the analog probe. Neither is wired in 09, so they drive the LEDs here. Unplug the 08 divider wire from `A1` first. The LEDs can stay for 11, where the same band stops the car.
 
 The 08 motor pack stays disconnected. The bridge wires can stay: the sketch drives every motor pin low.
 
@@ -162,7 +162,7 @@ t:12340,us:2917,md:2915,mm:499,rd:0,gn:1
 
 ## Code Structure
 
-- [`09_ultrasonic.ino`](09_ultrasonic.ino): the sketch. `ping()` sends the trigger and times the echo. `medianOfValid()` is the filter. The loop runs at 16 Hz from `RateLoop`, applies the LED band, and writes one telemetry line per ping. The range code stays in the sketch until `RangeSensor` joins [`VneLab`](../../../firmware/README.md) in `02_smart_car`.
+- [`09_ultrasonic.ino`](09_ultrasonic.ino): the sketch. `ping()` sends the trigger and times the echo. `medianOfValid()` is the filter. The loop runs at 16 Hz from `RateLoop`, applies the LED band, and writes one telemetry line per ping. The range code stays in the sketch until `RangeSensor` joins [`VneLab`](../../../firmware/README.md) in task 11.
 - [`main.py`](main.py): replays `data/run.csv`, checks the filter, the arithmetic and the LEDs on every line, finds the holds, and reports each mark, the fit and the lag. Run it with `--csv` for another file.
 - [`filters.py`](../../../src/vertexnova/lab/filters.py): `median_of_valid` and `mean_of_valid`, the rules for a window with missing readings.
 - [`ultrasonic.py`](../../../src/vertexnova/lab/ultrasonic.py): the speed of sound, echo time to millimetres, the board's integer rule, the LED band (`obstacle_near`) and the fit.
@@ -185,8 +185,8 @@ t:12340,us:2917,md:2915,mm:499,rd:0,gn:1
 
 ## Where This Goes
 
-- **Firmware.** `ping()`, the filter and the band graduate into [`VneLab`](../../../firmware/README.md) as `RangeSensor` in `02_smart_car`. There it must not block: the echo is timed with a pin-change interrupt while the motors and the estop keep running.
-- **The car.** [`02_smart_car/03_obstacle_scan`](../../02_smart_car/03_obstacle_scan/README.md) turns the red LED into a stop and puts the sensor on the 07 servo, so the car sees a fan of ranges instead of one.
-- **Perception.** `04_perception` adds a VL53L0X time-of-flight sensor that uses light instead of sound: a narrower beam and a much shorter round trip.
+- **Firmware.** `ping()`, the filter and the band graduate into [`VneLab`](../../../firmware/README.md) as `RangeSensor` in task 11. There it must not block: the echo is timed with a pin-change interrupt while the motors and the estop keep running.
+- **The car.** [`11_smart_car`](../11_smart_car/README.md) turns the red LED into a stop: the same band, with the wheels as the output.
+- **Perception.** `03_perception` adds a VL53L0X time-of-flight sensor that uses light instead of sound: a narrower beam and a much shorter round trip.
 
-Next: [`10_imu`](../10_imu/README.md).
+Next: [`10_two_joint_arm`](../10_two_joint_arm/README.md).

@@ -27,7 +27,7 @@
 constexpr uint8_t kTriggerPin = 12;
 constexpr uint8_t kEchoPin = 13;
 // The map gives A0 to the pot and A1 to the analog probe. Neither is wired in 09, so they drive the LEDs here.
-// Take the LEDs off before 12 puts the pot back on A0.
+// The LEDs can stay for 11, where the same band stops the car.
 constexpr uint8_t kGreenPin = A0;
 constexpr uint8_t kRedPin = A1;
 constexpr uint8_t kMotorPins[] = {5, 6, 7, 8, 10, 11};

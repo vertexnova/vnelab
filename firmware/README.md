@@ -13,12 +13,10 @@ One Arduino library, `VneLab`, grown one module at a time.
 | `Telemetry` (`label:value,label:value` lines) | 02 | 03 (done: `TelemetryLine`) |
 | `RateLoop` (fixed rate, jitter stats) | 05 | 06 (done) |
 | `Estop` (latched, interrupt) | 06 | 07 (done) |
-| `ServoJoint` | 07 | `02_smart_car/03` |
-| `HBridgeMotor` | 08 (in the sketch for now) | 12 |
-| `RangeSensor` | 09 (in the sketch for now) | `02_smart_car` |
-| `Imu`, `Encoder` | 10, 11 | `02_smart_car` |
-| `Pid` | 12 | `02_smart_car/05` |
-| `LineProtocol` (commands, replies, timeout) | 13 | `02_smart_car/02` |
+| `ServoJoint` | 07 | 10 (shoulder and elbow) |
+| `HBridgeMotor` | 08 (in the sketch for now) | 11 (left and right wheels) |
+| `RangeSensor` | 09 (in the sketch for now) | 11 (obstacle stop) |
+| `LineProtocol` (commands, replies, timeout) | `02_raspberry_pi/04` | when a second sketch speaks it |
 
 Numbers without a track are `samples/01_arduino` tasks. `LineProtocol` is the device side of [`serial_joint.py`](../src/vertexnova/lab/robots/serial_joint.py): `shoulder 90.00` in, one number back.
 
@@ -47,7 +45,7 @@ The LED on `A2` from `samples/01_arduino/00_blink`. Every sketch from task 05 on
 | 1 Hz blink | loop alive, armed | 00 (with `delay`), 05 (non-blocking) |
 | stuck on or stuck off | loop hung, or no power | 05 |
 | 5 Hz blink | STOP latched | 06 |
-| N short blinks, then a pause | fault N: 1 brownout, 2 joint limit, 3 host timeout | 08, 13 |
+| N short blinks, then a pause | fault N: 1 brownout, 2 joint limit, 3 host timeout | 08, `02_raspberry_pi/04` |
 
 ## Rules
 

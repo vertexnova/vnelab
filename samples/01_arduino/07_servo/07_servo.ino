@@ -24,7 +24,8 @@
 //   pot          board A: outer legs -> Uno 5V and GND, wiper -> A0
 //   estop        board A: COM -> GND, NC -> D2 (as in 06). reset button A3 -> GND. lamp on A2 (as in 00)
 //
-// There is no command timeout: the command is a knob on this board, so there is no host to go quiet. Task 13 adds it.
+// There is no command timeout: the command is a knob on this board, so there is no host to go quiet.
+// The timeout arrives with a host, in 02_raspberry_pi/04.
 
 #include <Servo.h>
 #include <VneLab.h>

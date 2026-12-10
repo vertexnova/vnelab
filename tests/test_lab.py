@@ -139,16 +139,16 @@ SAMPLES = [
     # Record one (see its README), commit it with the plot and main.py's output, then uncomment this line. Until
     # then its replay rules are still tested below on synthetic sessions (the test_range_replay_* tests).
     # "01_arduino/09_ultrasonic",
-    "04_perception/02_color_segmentation",
-    "05_follower/03_diagnostics",
-    "05_follower/04_calibrate",
-    "05_follower/06_forward_kinematics",
-    "06_teleop/03_cameras",
-    "07_imitation/00_record_dataset",
-    "07_imitation/02_train_act",
-    "07_imitation/03_eval_rollouts",
-    "07_imitation/04_held_out",
-    "07_imitation/06_second_task",
+    "03_perception/02_color_segmentation",
+    "04_follower/03_diagnostics",
+    "04_follower/04_calibrate",
+    "04_follower/06_forward_kinematics",
+    "05_teleop/03_cameras",
+    "06_imitation/00_record_dataset",
+    "06_imitation/02_train_act",
+    "06_imitation/03_eval_rollouts",
+    "06_imitation/04_held_out",
+    "06_imitation/06_second_task",
 ]
 
 
