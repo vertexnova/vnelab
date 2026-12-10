@@ -135,7 +135,10 @@ SAMPLES = [
     "01_arduino/06_estop_lcd",
     "01_arduino/07_servo",
     "01_arduino/08_dc_motor_hbridge",
-    "01_arduino/09_ultrasonic",
+    # Disabled for now: 09 has no data/run.csv yet, because no session with tape-measured holds has been recorded.
+    # Record one (see its README), commit it with the plot and main.py's output, then uncomment this line. Until
+    # then its replay rules are still tested below on synthetic sessions (the test_range_replay_* tests).
+    # "01_arduino/09_ultrasonic",
     "04_perception/02_color_segmentation",
     "05_follower/03_diagnostics",
     "05_follower/04_calibrate",
