@@ -22,11 +22,15 @@ arguments, or matplotlib missing for a plot.
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from vertexnova.lab.log import add_logging_arguments, setup_logging
 from vertexnova.lab.telemetry import channel_stats, load_csv, rate_hz
+
+logger = logging.getLogger(__name__)
 
 MIN_SPAN = 1.0  # A panel shows at least this much range, so a flat channel does not fill it with its own noise.
 
@@ -94,22 +98,22 @@ def plot_file(
     try:
         text = csv.read_text(encoding="ascii")
     except FileNotFoundError:
-        print(f"{csv} not found. Record a run first with vnelab-log (see the sample README).", file=sys.stderr)
+        logger.error("%s not found. Record a run first with vnelab-log (see the sample README).", csv)
         return 2
     except UnicodeDecodeError as exc:
-        print(f"{csv.name} is not a good run: not ASCII text ({exc.reason})", file=sys.stderr)
+        logger.error("%s is not a good run: not ASCII text (%s)", csv.name, exc.reason)
         return 1
     try:
         times_s, rows = load_csv(text)
         rate = rate_hz(times_s)
     except ValueError as exc:
-        print(f"{csv.name} is not a good run: {exc}", file=sys.stderr)
+        logger.error("%s is not a good run: %s", csv.name, exc)
         return 1
     if channels:
         try:
             rows = _pick(rows, channels)
         except KeyError as exc:
-            print(f"{csv.name} has no channel {exc.args[0]!r}. It has: {', '.join(rows[0])}", file=sys.stderr)
+            logger.error("%s has no channel %r. It has: %s", csv.name, exc.args[0], ", ".join(rows[0]))
             return 1
 
     print(f"{csv.name}: {len(rows)} lines over {times_s[-1] - times_s[0]:.1f} s, {rate:.1f} lines/s")
@@ -121,7 +125,7 @@ def plot_file(
     try:
         plot_channels(times_s, rows, title or str(csv), save, show)
     except ImportError:
-        print("matplotlib is missing. Run: uv sync --extra plot", file=sys.stderr)
+        logger.error("matplotlib is missing. Run: uv sync --extra plot")
         return 2
     if save is not None:
         print(f"wrote {save}")
@@ -135,10 +139,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--save", type=Path, help="write the plot to this PNG")
     parser.add_argument("--show", action="store_true", help="open a plot window")
     parser.add_argument("--title", help="plot title (default: the CSV path)")
+    add_logging_arguments(parser)
     args = parser.parse_args(argv)
     channels = [channel.strip() for channel in args.channels.split(",")] if args.channels else []
     if any(not channel for channel in channels) or len(set(channels)) != len(channels):
         parser.error("--channels takes distinct names separated by commas, for example ph,en,lo")
+    setup_logging(args.verbose, args.log_file)
     return plot_file(args.csv, channels, args.save, args.show, args.title)
 
 

@@ -23,7 +23,7 @@ Full text: `CODING_GUIDELINES.md` section 2. This is the checklist to apply whil
 3. Data is a `@dataclass(frozen=True)`. Interfaces are a `Protocol` (see `Robot`).
 4. Every signature is typed. `X | None`, not `Optional[X]`.
 5. `ValueError` for bad input, `RuntimeError` for bad state, `KeyError` for an unknown name. No bare `except`.
-6. Library code does not `print`. Samples print.
+6. Library code does not `print`: it returns values and logs with `logger = logging.getLogger(__name__)` (stdlib `logging`, never configured in a module). A command calls `setup_logging()` from `vertexnova.lab.log`, prints its result to stdout, and logs progress and errors (stderr). Samples print.
 7. Hardware imports (`serial`, cameras) are lazy, behind the `hardware` extra, with `TYPE_CHECKING` for types.
 8. A comment says why. No narration of what the line does.
 

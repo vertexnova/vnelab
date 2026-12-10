@@ -15,12 +15,15 @@ import sys
 
 from vertexnova.lab.diagnostics import diagnose, failed
 from vertexnova.lab.hardware import load_hardware
+from vertexnova.lab.log import add_logging_arguments, setup_logging
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check VertexNova Lab hardware before record or rollout.")
     parser.add_argument("hardware", help="path to a hardware yaml")
+    add_logging_arguments(parser)
     args = parser.parse_args(argv)
+    setup_logging(args.verbose, args.log_file)
     checks = diagnose(load_hardware(args.hardware))
     for check in checks:
         mark = "ok" if check.ok else "FAIL"
