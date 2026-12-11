@@ -12,9 +12,9 @@
 // 08_dc_motor_hbridge: one DC motor on an L298N, run forward, brake, reverse, brake, under the latched estop of 06.
 // The Uno also samples the motor pack's voltage, to catch the sag when the motor pulls current.
 //
-//   t:12340,st:0,es:0,rs:0,ed:0,ph:0,d1:1,d2:0,en:160,bt:0,lo:610,av:612
+//   t_ms:12340,st:0,es:0,rs:0,ed:0,ph:0,d1:1,d2:0,en:160,bt:0,lo:610,av:612
 //
-// t    the board's millis()
+// t_ms the board's millis(): the clock vnelab-plot and vnelab-diagnose time the run by
 // st   0 ARMED, 1 STOP (latched)
 // es   1 while the estop contact is open (active)
 // rs   1 while reset is held (debounced)
@@ -174,7 +174,7 @@ void loop() {
     g_lamp.update(now_ms);
 
     vne::lab::TelemetryLine line(Serial);
-    line.add(F("t"), static_cast<long>(now_ms)).add(F("st"), stop.is_latched ? 1L : 0L);
+    line.add(F("t_ms"), static_cast<long>(now_ms)).add(F("st"), stop.is_latched ? 1L : 0L);
     line.add(F("es"), stop.is_active ? 1L : 0L).add(F("rs"), g_reset.isPressed() ? 1L : 0L);
     line.add(F("ed"), static_cast<long>(stop.edges)).add(F("ph"), static_cast<long>(phase));
     line.add(F("d1"), is_in1_high ? 1L : 0L).add(F("d2"), is_in2_high ? 1L : 0L).add(F("en"), static_cast<long>(duty));

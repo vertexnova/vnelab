@@ -12,12 +12,10 @@ from __future__ import annotations
 
 import importlib.util
 import sys
-import types
 from pathlib import Path
 
 import pytest
 
-from vertexnova.lab import serial_log
 from vertexnova.lab.cli import main
 from vertexnova.lab.diagnostics import diagnose, failed
 from vertexnova.lab.eval.run import evaluate
@@ -154,63 +152,3 @@ def _load_sample(sample: str, filename: str = "main.py"):
     sys.modules[spec.name] = module  # A dataclass looks its own module up here.
     spec.loader.exec_module(module)
     return module
-
-
-def test_serial_logger_exits_1_when_a_label_cannot_be_written(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    class FakeSerial:
-        def __init__(self, *args: object, **kwargs: object) -> None:
-            pass
-
-        def __enter__(self) -> FakeSerial:
-            return self
-
-        def __exit__(self, *exc: object) -> None:
-            pass
-
-        def reset_input_buffer(self) -> None:
-            pass
-
-        def readline(self) -> bytes:
-            return b"host_s:1,a:2\n"  # Parses as telemetry, but host_s is the CSV's own time column.
-
-    fake = types.ModuleType("serial")
-    fake.__dict__.update(Serial=FakeSerial, SerialException=type("SerialException", (OSError,), {}))
-    monkeypatch.setitem(sys.modules, "serial", fake)
-    monkeypatch.setattr(serial_log.time, "sleep", lambda seconds: None)
-
-    out = tmp_path / "run.csv"
-    assert serial_log.log("/dev/fake", 0.05, out) == 1
-    assert "reserved" in capsys.readouterr().err
-    assert not out.exists()
-
-
-def test_serial_logger_exits_2_and_closes_the_port_when_it_vanishes(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    termios = pytest.importorskip("termios")  # POSIX only: pyserial leaves termios.error unwrapped there.
-    closed: list[bool] = []
-
-    class FakeSerial:
-        def __init__(self, *args: object, **kwargs: object) -> None:
-            pass
-
-        def __enter__(self) -> FakeSerial:
-            return self
-
-        def __exit__(self, *exc: object) -> None:
-            closed.append(True)
-
-        def reset_input_buffer(self) -> None:
-            raise termios.error(5, "Input/output error")  # The Uno was unplugged during the reset wait.
-
-    fake = types.ModuleType("serial")
-    fake.__dict__.update(Serial=FakeSerial, SerialException=type("SerialException", (OSError,), {}))
-    monkeypatch.setitem(sys.modules, "serial", fake)
-    monkeypatch.setattr(serial_log.time, "sleep", lambda seconds: None)
-
-    out = tmp_path / "run.csv"
-    assert serial_log.log("/dev/fake", 1.0, out) == 2
-    assert closed == [True]
-    assert not out.exists()

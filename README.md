@@ -29,7 +29,8 @@ Install [uv](https://docs.astral.sh/uv/) (`brew install uv` on the Mac), then fr
 ```bash
 uv sync                      # Python 3.12, the package, and the dev tools
 scripts/test.sh              # ruff, mypy, pytest
-uv run vnelab-plot samples/01_arduino/02_serial_plot/data/run.csv   # check a logged run
+uv run vnelab-plot samples/01_arduino/02_serial_plot/data/run.csv       # summarize a logged run
+uv run vnelab-diagnose samples/01_arduino/06_estop_lcd/data/run.csv   # what looks wrong in it
 uv run python -m vertexnova.lab configs/so101_sim.yaml
 ```
 

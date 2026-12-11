@@ -88,7 +88,7 @@ The host stamps a line when it arrives, so the gaps carry USB and operating syst
 
 - [`02_serial_plot.ino`](02_serial_plot.ino): the sketch. `readSupplyV()` reads the bandgap once a second; `loop()` returns early until the next print time.
 - [`TelemetryLine`](../libraries/vnelab/src/arduino/telemetry.h): writes the line on any `Print`, tested in [`telemetry_test.cpp`](../../../tests/cpp/arduino/telemetry_test.cpp).
-- Host side: [`serial_log.py`](../../../src/vertexnova/lab/serial_log.py) (`vnelab-log`), [`plot.py`](../../../src/vertexnova/lab/plot.py) (`vnelab-plot`), and [`telemetry.py`](../../../src/vertexnova/lab/telemetry.py) (parse, rate, stats, CSV), tested in [`test_telemetry.py`](../../../tests/test_telemetry.py) and [`test_plot.py`](../../../tests/test_plot.py).
+- Host side: [`serial_log.py`](../../../src/vertexnova/lab/serial_log.py) (`vnelab-log`), [`plot.py`](../../../src/vertexnova/lab/plot.py) (`vnelab-plot`), [`telemetry.py`](../../../src/vertexnova/lab/telemetry.py) (parse, rate, stats, CSV) and [`diagnostics.py`](../../../src/vertexnova/lab/diagnostics.py) (`vnelab-diagnose`), tested in [`test_telemetry.py`](../../../tests/test_telemetry.py), [`test_plot.py`](../../../tests/test_plot.py) and [`test_diagnostics.py`](../../../tests/test_diagnostics.py). The line format any board can follow: [docs/telemetry.md](../../../docs/telemetry.md).
 - [`data/run.csv`](data/run.csv): the recorded run. [`images/`](images/): the schematic, the plot, and the wiring diagram.
 
 ## Troubleshooting

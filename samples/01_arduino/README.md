@@ -28,7 +28,7 @@ One folder per task, in order. Run and understand a sample before the next folde
 
 Tool install for macOS, Linux (including the DGX Spark), and Windows is in [setup.md](setup.md). Each sketch lives in `samples/01_arduino/<folder>/<folder>.ino`. The folder name and the `.ino` name must match.
 
-Code the sketches share is the [`vnelab` Arduino library](libraries/vnelab/README.md), beside them in `libraries/` (compile with `--library samples/01_arduino/libraries/vnelab`, or point the IDE sketchbook at this folder). A run is logged with `vnelab-log` into the sample's `data/run.csv` and checked and drawn with `vnelab-plot`.
+Code the sketches share is the [`vnelab` Arduino library](libraries/vnelab/README.md), beside them in `libraries/` (compile with `--library samples/01_arduino/libraries/vnelab`, or point the IDE sketchbook at this folder). A run is logged with `vnelab-log` into the sample's `data/run.csv`, drawn with `vnelab-plot`, and `vnelab-diagnose` (a run, or the port while the board runs) says what looks wrong. Every line follows [docs/telemetry.md](../../docs/telemetry.md); from 06 on it starts with the board clock `t_ms`.
 
 ## Pins
 

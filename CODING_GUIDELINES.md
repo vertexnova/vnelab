@@ -46,7 +46,7 @@ Put the unit in the name when a number has one: `supply_v`, `resistor_ohms`, `ep
 - Data is a `@dataclass(frozen=True)`. Interfaces are a `typing.Protocol` (see `Robot` in `robots/base.py`). Prefer composition over inheritance.
 - Type every function signature. Use `X | None`, not `Optional[X]`.
 - Raise `ValueError` for bad input, `RuntimeError` for a bad state (for example writing before `connect()`), `KeyError` for an unknown name. No bare `except`.
-- Library code (`src/`) does not `print`. It returns values; samples print.
+- Library code (`src/`) does not `print`. It returns values, and reports progress and problems through `logger = logging.getLogger(__name__)`, never configuring logging itself. A command calls `setup_logging()` from `vertexnova.lab.log` once (`-v` adds debug), prints its result to stdout, and leaves messages to the logger on stderr: `info` for progress, `warning` when something is off but the command goes on, `error` when it stops, `debug` for detail. This is the standard `logging` module, not loguru: LeRobot and Isaac Lab use it too, so their messages and ours share one setup.
 - Hardware imports (`serial`, cameras) are lazy and sit behind the `hardware` extra, so `uv sync` and CI work with no hardware. Import for types under `TYPE_CHECKING`.
 - Units: angles in the unit the hardware file says (`angle_unit`), lengths in metres, time in seconds, voltage in volts, unless the name says otherwise.
 
@@ -59,7 +59,7 @@ Say why, not what. Keep a docstring to one line unless the behavior is surprisin
 - Every behavior in `src/` has a test in `tests/`. A bug fix ships with a test that fails without it.
 - Tests are deterministic, fast, and need no hardware. Real-hardware checks are not in CI.
 - A sample whose `main.py` runs without hardware is added to `SAMPLES` in `tests/test_lab.py`.
-- Test the boundary values, not only the middle: a supply just under and just at `BROWNOUT_RATIO` of nominal in `diagnostics.py`, not only a flat battery.
+- Test the boundary values, not only the middle: a supply just under and just at `BROWNOUT_RATIO` of nominal in `diagnostics.py`, not only a flat battery, and a loop interval just at and just over `STALL_FACTOR` times the usual one.
 
 ## 3. Arduino C++
 
@@ -138,7 +138,7 @@ These hold in every sample, and the README of any sample that touches them repea
 - One folder per sample under `samples/NN_track/NN_task/`, numbered from `00` with no gaps. `README.md` follows the sample format in [samples/README.md](samples/README.md).
 - A `main.py` exposes `run() -> int` (0 means pass, with defaults so a test can call `run()`), finds the repo with `ROOT = Path(__file__).resolve().parents[3]`, prints one line per check, and ends with `raise SystemExit(run(...))`. Values that describe the user's build (a resistor, a measured voltage) come from `configs/*.yaml` or a command-line argument, never from a literal.
 - A `main.py` and its README state what it verifies. If the check uses hard-coded values or a model, say so. Do not claim hardware proof from a simulation.
-- An Arduino sample has no `main.py`. Its run is logged with `vnelab-log` into `data/run.csv` and checked with `vnelab-plot` (`tests/test_plot.py` loads every committed run). Its rules live in the sketch or in `libraries/vnelab`, tested in `tests/cpp/`; there is no Python copy of them.
+- An Arduino sample has no `main.py`. Its run is logged with `vnelab-log` into `data/run.csv`, drawn with `vnelab-plot`, and checked with `vnelab-diagnose` (`tests/test_plot.py` and `tests/test_diagnostics.py` load every committed run). Its lines follow [docs/telemetry.md](docs/telemetry.md), with the board clock `t_ms` first from 06 on. Its rules live in the sketch or in `libraries/vnelab`, tested in `tests/cpp/`; there is no Python copy of them.
 - Figures are SVG when drawn (they diff and render on GitHub), JPEG or PNG for photos. Render a diagram and look at it before committing it.
 
 ## 6. Text

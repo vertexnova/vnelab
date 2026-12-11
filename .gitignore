@@ -15,6 +15,7 @@ samples/**/out/
 
 # IDE and local tools
 .vscode/*
+.vscode/settings.json
 !.vscode/settings.json
 .idea/
 *.swp

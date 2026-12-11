@@ -24,7 +24,7 @@ def run() -> int:
     task = load_task(ROOT / "configs" / "tasks" / "pick_cube.yaml")
     checks = check_task(hardware, task)
     for check in checks:
-        print(f"{'ok' if check.ok else 'FAIL':4} {check.name}: {check.detail}")
+        print(check)
     print(task.sentence)
     if failed(checks):
         return 1
