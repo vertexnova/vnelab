@@ -17,7 +17,7 @@
  * The bridge table: enable off is release (the shaft turns freely). Enable on with IN1 high and IN2 low is forward,
  * the opposite is reverse, and equal inputs brake (the motor's terminals are shorted and it stops fast).
  *
- * Born in samples/01_arduino/08_dc_motor_hbridge. It graduated here for 11_smart_car, which runs two of them.
+ * Born in samples/01_arduino/08_dc_motor_hbridge. It graduated here for 10_smart_car, which runs two of them.
  */
 
 #include <Arduino.h>

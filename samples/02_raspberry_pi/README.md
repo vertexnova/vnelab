@@ -2,7 +2,7 @@
 
 The Pi is the robot computer: Linux, a camera, and Python. The track ends with the full physical-AI loop on the car: teleop, record, train, deploy.
 
-- Hardware: Raspberry Pi with camera, the smart car from `01_arduino/11_smart_car`, Uno. Training: Mac or DGX Spark.
+- Hardware: Raspberry Pi with camera, the smart car from `01_arduino/10_smart_car`, Uno. Training: Mac or DGX Spark.
 - Back to Engineering nodes: Sensor Station, Data Fundamentals, ML Fundamentals, Neural Networks (https://www.backtoengineering.com/)
 
 ## Tasks

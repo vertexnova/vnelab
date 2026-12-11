@@ -25,13 +25,13 @@ namespace lab {
 namespace pins {
 
 constexpr uint8_t kEstop = 2;         ///< Estop contact to GND, interrupt 0 (06).
-constexpr uint8_t kElbowServo = 3;    ///< Elbow servo signal (10).
+constexpr uint8_t kElbowServo = 3;    ///< Elbow servo signal (11).
 constexpr uint8_t kButton = 4;        ///< Button to GND (01); the motor start button in 08.
 constexpr uint8_t kMotorAEnable = 5;  ///< Motor A enable, PWM on Timer0 (08).
 constexpr uint8_t kMotorBEnable = 6;  ///< Motor B enable, PWM on Timer0 (08).
 constexpr uint8_t kMotorAIn1 = 7;     ///< Motor A direction (08).
 constexpr uint8_t kMotorAIn2 = 8;     ///< Motor A direction (08).
-constexpr uint8_t kServo = 9;         ///< Servo signal (07); the shoulder servo in 10.
+constexpr uint8_t kServo = 9;         ///< Servo signal (07); the shoulder servo in 11.
 constexpr uint8_t kMotorBIn1 = 10;    ///< Motor B direction (08).
 constexpr uint8_t kMotorBIn2 = 11;    ///< Motor B direction (08); the Timer2 PWM test output of 04.
 constexpr uint8_t kTrigger = 12;      ///< Ultrasonic trigger (09).

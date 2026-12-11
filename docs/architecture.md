@@ -25,7 +25,7 @@ A layer talks only to its neighbours. A policy never touches a pin, and a sketch
 | 3 Transport | `vnelab`, `src/vertexnova/lab/robots/serial_joint.py` | `02_raspberry_pi/04_pi_drives_car` |
 | 4 Robot API | `src/vertexnova/lab/robots/` | `02_raspberry_pi/04_pi_drives_car` |
 | 5 Lab services | `src/vertexnova/lab/` | `01_arduino/00_blink` (bench diagnostics) |
-| 6 Policies | `src/vertexnova/lab/policies/`, training on the Spark | `01_arduino/11_smart_car` (scripted), `02_raspberry_pi/08_behavior_cloning` (learned) |
+| 6 Policies | `src/vertexnova/lab/policies/`, training on the Spark | `01_arduino/10_smart_car` (scripted line follower), `02_raspberry_pi/08_behavior_cloning` (learned) |
 | 7 Twin + viz | `robots/`, `src/vertexnova/lab/robots/` | `02_raspberry_pi/05_rerun_telemetry`, `07_sim/02_mujoco_robot` |
 
 ## Two loops, two machines
@@ -43,7 +43,7 @@ The fast inner loop keeps the hardware stable and safe, and runs on the microcon
 
 | Stage | Compute | Link | Body |
 |---|---|---|---|
-| `01_arduino` | Mac or Spark | USB serial | Uno + breadboard, then a two-joint arm, then the car (H-bridge + 2 motors + ultrasonic) |
+| `01_arduino` | Mac or Spark | USB serial | Uno + breadboard, then the assembled car (shield, L298N + 4 motors, ultrasonic, line sensors), then a two-joint arm |
 | `02_raspberry_pi` | Pi on the car, Mac over Wi-Fi, Spark trains | USB serial, Wi-Fi | car + camera |
 | `04` to `06`, SO-101 | Mac or Pi runs, Spark trains | USB to the servo bus board, USB cameras | 6 smart servos |
 | `07` to `09` | Spark | - | MuJoCo / Isaac Lab twin + the real arm |
@@ -62,8 +62,8 @@ Samples stay as lessons and are never rewritten to match the library. When a sec
 | `Telemetry` (`label:value,label:value` lines) | 02 | 03 |
 | `RateLoop` (fixed rate, jitter stats) | 05 | 06 |
 | `Estop` (latched, interrupt) | 06 | 08 |
-| `ServoJoint` | 07 | 10 |
-| `HBridgeMotor`, `RangeSensor` | 08, 09 | 11 |
+| `HBridgeMotor`, `RangeSensor` | 08, 09 | 10 |
+| `ServoJoint` | 07 | 11 |
 | `LineProtocol` (commands, replies, timeout) | `02_raspberry_pi/04` | when a second sketch speaks it |
 
 Numbers without a track are `01_arduino` tasks.

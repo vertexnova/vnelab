@@ -118,6 +118,6 @@ Volts at the servo = counts x 2 x (Uno 5 V) / 1023; the Uno's 5 V read 4.61 V on
 
 ## Where This Goes
 
-[`10_two_joint_arm`](../10_two_joint_arm/README.md) puts two of these under one estop as a shoulder and an elbow.
+[`11_two_joint_arm`](../11_two_joint_arm/README.md) puts two of these under one estop as a shoulder and an elbow.
 
 Next: [`08_dc_motor_hbridge`](../08_dc_motor_hbridge/README.md).

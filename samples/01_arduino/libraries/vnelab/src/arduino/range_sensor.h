@@ -17,7 +17,7 @@
  * A 10 us pulse on Trig sends a burst of 40 kHz sound; Echo stays high for the round trip. The filter is
  * vne::lab::MedianWindow and the distance is vne::lab::echoUsToMm(), both in core/.
  *
- * Born in samples/01_arduino/09_ultrasonic. It graduated here for 11_smart_car's obstacle stop.
+ * Born in samples/01_arduino/09_ultrasonic. It graduated here for 10_smart_car's obstacle stop.
  */
 
 #include "core/median_window.h"

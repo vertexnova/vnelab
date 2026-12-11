@@ -7,7 +7,7 @@ The Arduino library of the `01_arduino` track: small, heap-free C++ that more th
 | Folder | What it holds | Depends on |
 |---|---|---|
 | [`src/core/`](src/core/) | The rules: debounce, fixed-rate loop, ramp, median and min-mean windows, time of flight | nothing (plain C++11) |
-| [`src/arduino/`](src/arduino/) | The board: pin map, buttons, estop, lamp, telemetry, H-bridge, range sensor, supply monitor | `Arduino.h` |
+| [`src/arduino/`](src/arduino/) | The board: pin maps (bench and car), buttons, estop, lamp, telemetry, H-bridge, range sensor, supply monitor | `Arduino.h` |
 
 `core/` takes times and readings as arguments, so it builds and tests anywhere, and could run on another microcontroller. `arduino/` reads pins and calls `core/`. This is the split every robot firmware has: logic you can test on a laptop, and a thin layer that touches the hardware.
 
@@ -30,7 +30,7 @@ The Arduino library of the `01_arduino` track: small, heap-free C++ that more th
 | `HBridgeMotor` | arduino | one L298N channel: forward, reverse, brake, release | 08 |
 | `RangeSensor` | arduino | HC-SR04 ping, through `MedianWindow` | 09 |
 
-Numbers are `samples/01_arduino` tasks. Each module has one example in [`examples/`](examples/). Planned: `ServoJoint` (task 10) and `LineProtocol` (`02_raspberry_pi/04`).
+Numbers are `samples/01_arduino` tasks. Each module has one example in [`examples/`](examples/). Planned: the car modules of `10_smart_car`, one per step (`car_pins`, `mixDiffDrive`, `ObstacleGuard`, `linePosition` and `Pid`), `ServoJoint` (task 11) and `LineProtocol` (`02_raspberry_pi/04`).
 
 ## Layout
 

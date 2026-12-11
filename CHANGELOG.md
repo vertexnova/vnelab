@@ -34,6 +34,7 @@
 - `vnelab-log` reads a serial port or `-` (any program's output on stdin), takes `--reset-wait 0` for boards that do not reset on open, keeps the data on Ctrl-C, shows a status line every 5 s, and ends with the run checks.
 - `vnelab-diagnose` takes a hardware `.yaml`, a run `.csv`, or a live port, and prints ok, warn or FAIL checks. `check_run` finds bad lines (and their likely cause), board restarts, the rate, stalls and constant channels; values not set or not measured yet in a hardware file are now warnings.
 - `vnelab-plot` draws on the board clock (`plot_run`); the 06 to 08 run images are redrawn.
+- The smart car comes first and grows in steps: `01_arduino/11_smart_car` becomes `10_smart_car` (the assembled ELEGOO V3.0 Plus), built in four branches (bring-up, drive, obstacle stop, line follow), each adding one library module with a test. The arm placeholder moves to `11_two_joint_arm`. The car's shield fixes its own pin map, now in the track README beside the bench map; `hardware/bom.md` lists the kit. The battery switch is the car's hard stop: there is no free interrupt pin for an estop switch, and no room on the car for one.
 
 ## 0.1.0
 
