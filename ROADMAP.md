@@ -2,7 +2,7 @@
 
 From a blinking LED to a robot that learns. One task at a time, in order. Each task is a folder under `samples/`.
 
-Current task: [`samples/01_arduino/10_smart_car`](samples/01_arduino/10_smart_car/README.md), step 1 of 4 (bring-up)
+Current task: [`samples/01_arduino/10_smart_car`](samples/01_arduino/10_smart_car/README.md), step 2 of 4 (drive; step 1's code lands with it)
 
 ## How we work
 

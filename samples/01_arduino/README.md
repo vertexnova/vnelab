@@ -55,7 +55,7 @@ The Servo library takes Timer1, so D9 and D10 lose `analogWrite`. D10 is only a 
 
 ## Car pins
 
-The ELEGOO Smart Robot Car V3.0 Plus carries its own shield, and the shield fixes the wiring, so `10_smart_car` uses its own map: `vne::lab::car_pins` in `car_pin_map.h` (written in step 1). Never call the bench `pins::motorPinsBegin()` on the car: it drives D10, which is a line-sensor output there, and two outputs would fight.
+The ELEGOO Smart Robot Car V3.0 Plus carries its own shield, and the shield fixes the wiring, so `10_smart_car` uses its own map: `vne::lab::car_pins` in [`car_pin_map.h`](libraries/vnelab/src/arduino/car_pin_map.h). Never call the bench `pins::motorPinsBegin()` on the car: it drives D10, which is a line-sensor output there, and two outputs would fight.
 
 | Pin | Function on the car | Shield port |
 |---|---|---|

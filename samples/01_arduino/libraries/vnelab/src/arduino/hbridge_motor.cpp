@@ -14,6 +14,12 @@
 namespace vne {
 namespace lab {
 
+namespace {
+
+constexpr int kMaxPwm = 255;  // analogWrite() takes 0 to 255.
+
+}  // namespace
+
 HBridgeMotor::HBridgeMotor(uint8_t enable_pin, uint8_t in1_pin, uint8_t in2_pin) noexcept
     : enable_pin_{enable_pin}
     , in1_pin_{in1_pin}
@@ -50,6 +56,23 @@ void HBridgeMotor::forward(int pwm) noexcept {
 void HBridgeMotor::reverse(int pwm) noexcept {
     setDirection(LOW, HIGH);
     analogWrite(enable_pin_, pwm);
+}
+
+void HBridgeMotor::drive(int signed_pwm) noexcept {
+    // Clamp before the sign split: analogWrite() keeps only the low 8 bits, so 300 would come out as 44.
+    if (signed_pwm > kMaxPwm) {
+        signed_pwm = kMaxPwm;
+    } else if (signed_pwm < -kMaxPwm) {
+        signed_pwm = -kMaxPwm;
+    }
+
+    if (signed_pwm > 0) {
+        forward(signed_pwm);
+    } else if (signed_pwm < 0) {
+        reverse(-signed_pwm);
+    } else {
+        release();
+    }
 }
 
 void HBridgeMotor::brake() noexcept {
