@@ -77,7 +77,7 @@ t_ms:12340,us:2917,md:2915,mm:499,rd:0,gn:1
 
 ### Arduino
 
-- **`pulseIn()`**: waits for the echo and times it in microseconds, up to the timeout; 0 means nothing came back. It blocks, harmless here, not with motors: the echo has to move to an interrupt before a motor shares the loop.
+- **`pulseIn()`**: waits for the echo and times it in microseconds, up to the timeout; 0 means nothing came back. It blocks for up to the timeout, harmless here. Once a motor shares the loop, the timeout has to fit inside one control tick, so a missing echo never makes a tick late.
 - **Integer arithmetic**: `mm = us * 343 / 2000` in a `long`, no floats: exact, small and fast on an 8-bit chip.
 - **16 Hz**: the HC-SR04 needs about 60 ms between pings, or a late echo of the last one reads as a close target.
 
@@ -103,6 +103,6 @@ t_ms:12340,us:2917,md:2915,mm:499,rd:0,gn:1
 
 ## Where This Goes
 
-[`10_smart_car`](../10_smart_car/README.md) uses the same band as its obstacle stop (step 3). There the echo timeout drops to about 12 ms, so one ping fits inside a 20 ms control tick.
+[`10_smart_car`](../10_smart_car/README.md) uses the same band as its obstacle stop (step 3): inside the band the car stops driving forward, but it can still turn and back away. There the echo timeout drops to about 12 ms (about 2 m of range), so one ping fits inside a 20 ms control tick.
 
 Next: [`10_smart_car`](../10_smart_car/README.md).

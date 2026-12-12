@@ -12,7 +12,7 @@
 
 /**
  * @file pin_map.h
- * @brief The one pin map of the 01_arduino track, so a later sketch never fights an earlier wire.
+ * @brief The pin map of the 01_arduino breadboard tasks, so a later sketch never fights an earlier wire.
  *
  * The table in samples/01_arduino/README.md says the same thing for a reader at the bench. Change both together.
  * The numbers after each pin are the tasks that use it.
@@ -48,8 +48,11 @@ constexpr uint8_t kMotorPins[] = {kMotorAEnable, kMotorBEnable, kMotorAIn1, kMot
 constexpr uint8_t kMotorPinCount = sizeof(kMotorPins) / sizeof(kMotorPins[0]);
 
 /**
- * @brief Make every H-bridge pin an output, driven low. Call it first in setup(), in every sketch from 06 on, even one
- * that moves no motor: a floating bridge input can spin a motor.
+ * @brief Make every H-bridge pin an output, driven low. Call it first in setup(), in every breadboard sketch from 06
+ * on, even one that moves no motor: a floating bridge input can spin a motor.
+ *
+ * Not on the car (10_smart_car): its shield wires D10 to a line-sensor output, and this map drives D10. A car sketch
+ * calls car_pins::motorPinsBegin() instead.
  */
 void motorPinsBegin() noexcept;
 
