@@ -32,7 +32,7 @@ Before the first upload:
 | Pack voltage, DC volts, switch on, at the shield's GND/Vin socket | Below about 7 V the Uno's regulator starts to drop out: charge first. Above 8.4 V it is not a 2-cell Li-ion pack: stop. |
 | **Power order** | With USB in, the Uno keeps running while the battery is off, so switching the battery on mid-cycle moves the motors at once, before any 3 s wait. Off the box: unplug USB, then switch on; the Uno boots from the pack and waits 3 s. On the box with USB in (uploads, logs): wheels off, switch on, then press RESET. Holding RESET while switching on is no fix: in reset the Uno's pins float, and so do the bridge inputs. |
 | Fingers and cables clear of the shafts | The battery switch is the only hard stop. |
-| **On the floor** (step 2 on): a clear area about 2 x 2 m, away from stairs and table edges | A scenario runs once and then holds still, and any key in the Serial Monitor stops it, but a wrong sign or duty still drives the car into whatever is near. Switch off to stop it at any point. |
+| **On the floor** (step 2 on): a clear area about 2 x 2 m, away from stairs and table edges | A scenario runs once and then holds still, and `x` in the Serial Monitor stops it (`1` to `5` start one), but a wrong sign or duty still drives the car into whatever is near. Switch off to stop it at any point. |
 
 Check the assembly, battery off, against the shield's labels:
 
@@ -127,7 +127,7 @@ The car takes two numbers, forward speed `v` and turn rate `w`, each from -1 to 
 | 4 | arcs | `v` 0.8, `w` 0.5 for 4 s, pause, the mirror arc | scaling keeps the arc |
 | 5 | steps | `v` 0.1, 0.2, 0.4, 0.7, 1.0, 1 s each | the deadband, duty to speed |
 
-The square runs after every reset. In the Serial Monitor at 115200 (or `arduino-cli monitor -p <port> -c baudrate=115200`), a digit starts that scenario from its wait and any other key stops the car at once, with no ramp.
+The square runs after every reset. In the Serial Monitor at 115200 (or `arduino-cli monitor -p <port> -c baudrate=115200`), `1` to `5` release both sides and start that scenario from its wait. `x` stops the car at once, with no ramp (so does any key other than a scenario's digit and the line ending).
 
 ### What This Step Shows
 
@@ -155,7 +155,7 @@ For the logged run: on the box with USB in, switch on and let the square end (la
 ### Try It
 
 1. **Deadband.** On the box, set `kMinDuty` to 0 and run `sc` 5: the steps are then duties 26, 51, 102, 179 and 255. Predict the step at which each side starts to turn, and write down its duty. Set `kMinDuty` a little above the larger of the two and run again: now every step turns, the first at the new `kMinDuty`. Repeat on the floor and keep the floor value.
-2. **Scale, not clip.** Run `sc` 4 on the floor and measure the circle's diameter (lengthen the row if 4 s is less than a full circle). Then make `mixDiffDrive()` clip the fast wheel to 1 instead of dividing both, and run again. The radius goes as (right + left) / (right - left): 1.23 / 0.77 = 1.6 scaled, 1.3 / 0.7 = 1.86 clipped. Predict the clipped circle about 16 percent larger.
+2. **Scale, not clip.** With the floor `kMinDuty` from Try It 1, run `sc` 4 on the floor and measure the circle's diameter (lengthen the row if 4 s is less than a full circle). Then make `mixDiffDrive()` clip the fast wheel to 1 instead of dividing both, and run again. The radius goes as (right + left) / (right - left). If wheel speed follows the command, which holds when `kMinDuty` matches the real deadband, that is 1.23 / 0.77 = 1.6 scaled and 1.3 / 0.7 = 1.86 clipped: predict the clipped circle about 16 percent larger. If speed followed the duty instead (105 and 255 scaled, 119 and 255 clipped), the ratios are 360 / 150 = 2.4 and 374 / 136 = 2.75, about 15 percent. Wheel slip changes both radii, so compare the two runs, not the formula.
 3. **Speeds and the square.** Run `sc` 2 on the floor and measure how far the forward row goes: over its 2 s, less a little for the ramp, that is the speed at `v` 0.5. Run `sc` 3 and mark the heading before and after the left spin: the angle over 2 s is the turn rate at `w` 0.5. Set `kTurnMs` to 90 degrees (pi / 2 rad) over that rate. Run the square three times without touching the car, and measure how far it ends from where it started. Explain the gap.
 
 ### Key Concepts

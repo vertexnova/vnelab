@@ -20,8 +20,9 @@
 //      4 arcs: v 0.8 and w 0.5 for 4 s, pause, the mirror arc (the mixer has to scale both of them)
 //      5 steps: v 0.1, 0.2, 0.4, 0.7, 1.0, 1 s each
 //
-// In the Serial Monitor (115200 baud, any line ending) a scenario's digit starts it from its wait. Any other key
-// stops the car at once and holds it still, with no ramp. The battery switch is still the only hard stop.
+// In the Serial Monitor (115200 baud, any line ending) a scenario's digit releases both sides and starts it from its
+// wait. x, or any other key, stops the car at once and holds it still, with no ramp. The battery switch is still the
+// only hard stop.
 //
 //   t_ms:3400,sc:1,sg:1,v:0.50,w:0.00,l:158,r:158
 //
@@ -137,18 +138,20 @@ unsigned long g_row_start_ms = 0;
 int g_left_pwm = 0;   // The signed duty written to the left side.
 int g_right_pwm = 0;  // The signed duty written to the right side.
 
-void startScenario(uint8_t scenario, unsigned long now_ms) {
-    g_scenario = scenario;
-    g_row = 0;
-    g_row_start_ms = now_ms;
-}
-
 // A stop does not ramp: both sides are released on this tick.
 void stopNow() {
     g_scenario = 0;
     g_row = 0;
     g_left_pwm = 0;
     g_right_pwm = 0;
+}
+
+// Every start begins released, as after a reset, so a key pressed mid-move does not ramp the old move down through
+// the new scenario's wait.
+void startScenario(uint8_t scenario, unsigned long now_ms) {
+    stopNow();
+    g_scenario = scenario;
+    g_row_start_ms = now_ms;
 }
 
 // Read every waiting key. A scenario's digit starts it; the monitor's line ending is skipped; anything else stops.
