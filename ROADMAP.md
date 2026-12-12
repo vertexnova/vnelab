@@ -2,13 +2,14 @@
 
 From a blinking LED to a robot that learns. One task at a time, in order. Each task is a folder under `samples/`.
 
-Current task: [`samples/01_arduino/09_ultrasonic`](samples/01_arduino/09_ultrasonic/README.md)
+Current task: [`samples/01_arduino/10_smart_car`](samples/01_arduino/10_smart_car/README.md), step 1 of 4 (bring-up)
 
 ## How we work
 
 - You do the hardware setup and write the code. Notes are optional: add a `notes.md` to any task folder if you want one.
 - Claude writes the task README before you start, answers questions during it, reviews the code after, then ticks the box here and moves "Current task" to the next folder.
 - A task is done when you have run it, seen the expected output, and understood the Key Concepts. Then the next folder.
+- A large task is built in steps, one branch and pull request per step. Its sketch and README grow by one step each time (`01_arduino/10_smart_car`).
 - Code that works and gets reused moves from `samples/` into `src/vertexnova/lab/` (Python) or `samples/01_arduino/libraries/vnelab/` (Arduino C++), with a test.
 
 ## Choices
@@ -33,8 +34,8 @@ The long-term picture (layers, loops, firmware growth, invariants) is in [docs/a
 - [x] [`01_arduino/07_servo`](samples/01_arduino/07_servo/README.md) Servo: hobby servo pulses, position loop inside the servo, supply dip
 - [x] [`01_arduino/08_dc_motor_hbridge`](samples/01_arduino/08_dc_motor_hbridge/README.md) DC motor and H-bridge: direction, speed, brake vs coast, stall current, flyback, shared ground
 - [ ] [`01_arduino/09_ultrasonic`](samples/01_arduino/09_ultrasonic/README.md) Ultrasonic range: time of flight, speed of sound, median filter
-- [ ] [`01_arduino/10_two_joint_arm`](samples/01_arduino/10_two_joint_arm/README.md) Two-joint arm: two servos as shoulder and elbow, joint limits, forward kinematics, inverse kinematics to a point, smooth moves
-- [ ] [`01_arduino/11_smart_car`](samples/01_arduino/11_smart_car/README.md) Smart car: both L298N channels as wheels, (v, w) to wheel duties, ultrasonic obstacle stop, wheels up before the floor
+- [ ] [`01_arduino/10_smart_car`](samples/01_arduino/10_smart_car/README.md) Smart car (ELEGOO V3.0 Plus), in four steps: bring-up (shield pin map, power path, each wheel with the wheels off), drive ((v, w) to wheel duties), obstacle stop (stopping distance, guard), line follow (first feedback controller)
+- [ ] [`01_arduino/11_two_joint_arm`](samples/01_arduino/11_two_joint_arm/README.md) Two-joint arm: two servos as shoulder and elbow, joint limits, forward kinematics, inverse kinematics to a point, smooth moves
 
 ## 02 Raspberry Pi
 
@@ -135,7 +136,7 @@ Inventory the kit in [`hardware/bom.md`](hardware/bom.md) at `01_arduino/00`. Bu
 ## Reading
 
 - Control: Brian Douglas, Control Systems Lectures (YouTube). Tracks 01, 04.
-- Robotics: Lynch and Park, Modern Robotics (free PDF and Coursera). Tracks 01 (task 10), 04, 07.
+- Robotics: Lynch and Park, Modern Robotics (free PDF and Coursera). Tracks 01 (task 11), 04, 07.
 - RL: OpenAI Spinning Up; Sutton and Barto, Reinforcement Learning. Track 08.
 - Robot learning papers: ACT (ALOHA), Diffusion Policy, OpenVLA, pi0, GR00T N1. Tracks 06, 09.
 - Docs: LeRobot, MuJoCo, Isaac Lab, mjlab.

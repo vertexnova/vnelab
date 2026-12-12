@@ -8,7 +8,7 @@ An Arduino Uno pings an HC-SR04 16 times a second, times each echo, runs a media
 2. **No echo is a reading too**: a soft, tilted or distant target sends nothing back before the 30 ms timeout, and the sketch reads 0. The filter leaves the 0 out instead of averaging it into "touching".
 3. **Median, not mean**: one stray echo moves a mean of 5 by a fifth of its error; it sorts to one end of a median and never reaches the output. The price is latency: the median trails a steady move by 2 pings, 125 ms.
 4. **A decision needs a band, and unknown means stop**: red below 20 cm, green above 30 cm, and between them the LEDs keep what they showed. With no reading the LED is red.
-5. **Physical AI step**: every observation a policy sees has passed through a filter that sets how noisy and how old it is. The red LED is the obstacle stop of `11_smart_car`, and "no reading means stop" carries over to every robot.
+5. **Physical AI step**: every observation a policy sees has passed through a filter that sets how noisy and how old it is. The red LED is the obstacle stop of `10_smart_car`, and "no reading means stop" carries over to every robot.
 
 ## Circuit and Output
 
@@ -77,7 +77,7 @@ t_ms:12340,us:2917,md:2915,mm:499,rd:0,gn:1
 
 ### Arduino
 
-- **`pulseIn()`**: waits for the echo and times it in microseconds, up to the timeout; 0 means nothing came back. It blocks, harmless here, not with motors: the echo has to move to an interrupt before a motor shares the loop.
+- **`pulseIn()`**: waits for the echo and times it in microseconds, up to the timeout; 0 means nothing came back. It blocks for up to the timeout, harmless here. Once a motor shares the loop, the timeout has to fit inside one control tick, so a missing echo never makes a tick late.
 - **Integer arithmetic**: `mm = us * 343 / 2000` in a `long`, no floats: exact, small and fast on an 8-bit chip.
 - **16 Hz**: the HC-SR04 needs about 60 ms between pings, or a late echo of the last one reads as a close target.
 
@@ -103,6 +103,6 @@ t_ms:12340,us:2917,md:2915,mm:499,rd:0,gn:1
 
 ## Where This Goes
 
-[`11_smart_car`](../11_smart_car/README.md) uses the same band as its obstacle stop. There the echo has to be timed by an interrupt, so `pulseIn()` never keeps the estop waiting.
+[`10_smart_car`](../10_smart_car/README.md) uses the same band as its obstacle stop (step 3): inside the band the car stops driving forward, but it can still turn and back away. There the echo timeout drops to about 12 ms (about 2 m of range), so one ping fits inside a 20 ms control tick.
 
-Next: [`10_two_joint_arm`](../10_two_joint_arm/README.md).
+Next: [`10_smart_car`](../10_smart_car/README.md).

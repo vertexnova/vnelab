@@ -115,6 +115,6 @@ Pack volts = counts x 2 x 5 / 1023. Idle sat near 7.71 V; the lowest sample, 743
 
 ## Where This Goes
 
-[`11_smart_car`](../11_smart_car/README.md) drives both bridge channels as the left and right wheels, under the same estop.
+[`10_smart_car`](../10_smart_car/README.md) drives both bridge channels as the left and right wheels, each channel running the two motors of one side.
 
 Next: [`09_ultrasonic`](../09_ultrasonic/README.md).

@@ -33,19 +33,23 @@ Fill in the kit list at `samples/01_arduino/00_blink`. A task asks you to buy a 
 
 ## Smart car kit
 
-Model: ___
+Model: ELEGOO Smart Robot Car Kit V3.0 Plus, assembled (`01_arduino/10_smart_car`). The kit's own sketches and datasheets came as a download (2021.01.29); vnelab uses them only as a reference.
 
 | Part | Qty | Notes |
 |---|---|---|
-| DC gear motors | | |
-| H-bridge (model) | 1 | L298N red board (`01_arduino/08_dc_motor_hbridge`). Remove the ENA and ENB jumper caps |
-| Servo (SG90?) | | `01_arduino/07_servo`; two, as shoulder and elbow, in `01_arduino/10_two_joint_arm` |
-| Ultrasonic | 1 | HC-SR04, 4 pins, 5 V (`01_arduino/09_ultrasonic`) |
-| Line sensors | | |
-| IMU (MPU6050?) | | |
-| Wheel encoders or speed discs | | |
-| Battery pack and holder | | Motor power in `01_arduino/08_dc_motor_hbridge`. Voltage: ___ (measure it; the sample needs under 9 V) |
-| Other | | |
+| Uno R3 + ELEGOO Smart Car Shield V3.0 | 1 | The shield fixes the car pin map: [Car pins](../samples/01_arduino/README.md#car-pins) |
+| DC gear motors (yellow TT) | 4 | Two per side, in parallel on one L298N channel |
+| H-bridge on the car | 1 | The kit's L298N module: 4 motor ports on 2 channels (ENA left side, ENB right side). Which port belongs to which channel: checked in step 1 |
+| H-bridge on the breadboard | 1 | L298N red board (`01_arduino/08_dc_motor_hbridge`). Remove the ENA and ENB jumper caps |
+| SG90 servo | 1 | Pans the ultrasonic on the car (D3). `01_arduino/07_servo`; `01_arduino/11_two_joint_arm` needs two |
+| Ultrasonic | 1 | HC-SR04, 4 pins, 5 V (`01_arduino/09_ultrasonic`). On the car: trigger A5, echo A4 |
+| Line tracking module | 1 | 3 IR reflectance channels: D2, D4, D10 (step 4) |
+| IR receiver and remote | 1 | D12. Not used in vnelab |
+| Bluetooth module (BT16, BLE) | 1 | D0, D1. Unplug it to upload or to log over USB |
+| Battery box, 2 x 18650 Li-ion, with switch | 1 | 8.4 V full, 7.4 V nominal, about 6 V empty. The switch is the car's hard stop. Measured in step 1: at rest ___ V, both sides running ___ V, at a motor port ___ V |
+| IMU, wheel encoders | 0 | Not in this kit: the car drives open loop |
+
+For the car steps: black electrical tape, 19 mm, and a light floor or poster board (step 4); a 2 to 3 m USB A-B cable for tethered logs; a tape measure and a stopwatch (steps 2 and 3).
 
 ## SO-101
 
