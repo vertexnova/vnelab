@@ -21,16 +21,18 @@ The Arduino library of the `01_arduino` track: small, heap-free C++ that more th
 | `MinMeanWindow` | core | lowest and mean sample since the last take | 07 |
 | `MedianWindow` | core | median of the valid readings among the last 5 | 09 |
 | `echoUsToMm` | core | echo time to millimetres at 343 m/s | 09 |
+| `mixDiffDrive`, `dutyFromCommand` | core | a twist (v, w) to two wheel commands, and a command to a signed duty over the deadband | 10 |
 | `pins` | arduino | the track pin map, and every H-bridge pin low | all |
+| `car_pins` | arduino | the smart car's shield pin map, and every motor pin low | 10 |
 | `Button` | arduino | a button to GND with the pull-up, through `Debouncer` | 01 |
 | `StatusLamp` | arduino | heartbeat and stop patterns on the `A2` lamp | 00, 05 |
 | `TelemetryLine` | arduino | one `label:value,label:value` line on any `Print` | 02 |
 | `Estop` | arduino | latched stop on an interrupt, cleared by a held reset | 06 |
 | `SupplyMonitor` | arduino | `MinMeanWindow` fed from `analogRead()` | 07 |
-| `HBridgeMotor` | arduino | one L298N channel: forward, reverse, brake, release | 08 |
+| `HBridgeMotor` | arduino | one L298N channel: forward, reverse, brake, release, and `drive()` from one signed duty | 08, 10 |
 | `RangeSensor` | arduino | HC-SR04 ping, through `MedianWindow` | 09 |
 
-Numbers are `samples/01_arduino` tasks. Each module has one example in [`examples/`](examples/). Planned: the car modules of `10_smart_car`, one per step (`car_pins`, `mixDiffDrive`, `ObstacleGuard`, `linePosition` and `Pid`), `ServoJoint` (task 11) and `LineProtocol` (`02_raspberry_pi/04`).
+Numbers are `samples/01_arduino` tasks. Each module has one example in [`examples/`](examples/). Planned: the car modules of `10_smart_car`, one per step (`ObstacleGuard`, `linePosition` and `Pid`), `ServoJoint` (task 11) and `LineProtocol` (`02_raspberry_pi/04`).
 
 ## Layout
 

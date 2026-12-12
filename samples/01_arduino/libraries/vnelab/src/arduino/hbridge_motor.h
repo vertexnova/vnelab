@@ -63,6 +63,15 @@ class HBridgeMotor {
     /** @brief Both inputs high and the enable fully on: the motor stops fast. */
     void brake() noexcept;
 
+    /**
+     * @brief One signed duty for both direction and speed: forward above 0, reverse below, release at 0.
+     *
+     * A ramp on the signed duty passes through 0 on a reversal, so the motor is released for that tick.
+     * @param signed_pwm -255 to 255. Anything beyond is clamped: analogWrite() keeps only the low 8 bits of a duty,
+     *        so 300 would come out as 44.
+     */
+    void drive(int signed_pwm) noexcept;
+
     /** @return IN1 as read back from the pin. */
     bool isIn1High() const noexcept;
 

@@ -20,6 +20,7 @@
 
 // The rules: plain C++11, no Arduino.
 #include "core/debouncer.h"
+#include "core/diff_drive.h"
 #include "core/median_window.h"
 #include "core/min_mean_window.h"
 #include "core/ramp.h"
@@ -28,6 +29,7 @@
 
 // The board: pins, interrupts, Serial.
 #include "arduino/button.h"
+#include "arduino/car_pin_map.h"
 #include "arduino/estop.h"
 #include "arduino/hbridge_motor.h"
 #include "arduino/pin_map.h"

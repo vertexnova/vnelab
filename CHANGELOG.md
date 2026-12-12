@@ -35,6 +35,8 @@
 - `vnelab-diagnose` takes a hardware `.yaml`, a run `.csv`, or a live port, and prints ok, warn or FAIL checks. `check_run` finds bad lines (and their likely cause), board restarts, the rate, stalls and constant channels; values not set or not measured yet in a hardware file are now warnings.
 - `vnelab-plot` draws on the board clock (`plot_run`); the 06 to 08 run images are redrawn.
 - The smart car comes first and grows in steps: `01_arduino/11_smart_car` becomes `10_smart_car` (the assembled ELEGOO V3.0 Plus), built in four branches (bring-up, drive, obstacle stop, line follow), each adding one library module with a test. The arm placeholder moves to `11_two_joint_arm`. The car's shield fixes its own pin map, now in the track README beside the bench map; `hardware/bom.md` lists the kit. The battery switch is the car's hard stop: there is no free interrupt pin for an estop switch, and no room on the car for one.
+- `10_smart_car` step 1 code, landed with step 2: `vne::lab::car_pins` (`car_pin_map.h`), the shield's pin map with `motorPinsBegin()` and `motorPinsLow()`, and the `car_pin_map` example, the car's wheel check (each side forward and reverse, both, then brake, after a 3 s wait). `HBridgeMotor::drive()` takes one signed duty and clamps it to 255. Library 0.5.0.
+- `10_smart_car` step 2, drive: `core/diff_drive` (`mixDiffDrive()` scales both wheels to keep the arc, `dutyFromCommand()` lifts a command over the deadband; a value that is not a number counts as 0) with tests and an example, and `10_smart_car.ino`, five scripted (v, w, ms) scenarios (square, straight, spins, arcs, speed steps). A digit in the Serial Monitor starts one; any other key stops the car.
 
 ## 0.1.0
 

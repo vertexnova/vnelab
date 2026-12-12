@@ -98,5 +98,41 @@ TEST_F(HBridgeMotorTest, ReleaseDropsTheEnableFirst) {
     EXPECT_EQ(fake::level(kIn2), LOW);
 }
 
+TEST_F(HBridgeMotorTest, DriveAbove0IsForward) {
+    motor_.drive(150);
+
+    EXPECT_TRUE(motor_.isIn1High());
+    EXPECT_FALSE(motor_.isIn2High());
+    EXPECT_EQ(fake::pwm(kEnable), 150);
+}
+
+TEST_F(HBridgeMotorTest, DriveBelow0IsReverseWithThePositiveDuty) {
+    motor_.drive(-150);
+
+    EXPECT_FALSE(motor_.isIn1High());
+    EXPECT_TRUE(motor_.isIn2High());
+    EXPECT_EQ(fake::pwm(kEnable), 150);
+}
+
+TEST_F(HBridgeMotorTest, Drive0Releases) {
+    motor_.drive(150);
+
+    motor_.drive(0);
+
+    EXPECT_EQ(fake::level(kEnable), LOW);
+    EXPECT_EQ(fake::level(kIn1), LOW);
+    EXPECT_EQ(fake::level(kIn2), LOW);
+}
+
+// analogWrite() keeps only the low 8 bits: 300 would be a duty of 44, slower than asked, not faster.
+TEST_F(HBridgeMotorTest, DriveClampsToFullDutyEitherWay) {
+    motor_.drive(300);
+    EXPECT_EQ(fake::pwm(kEnable), 255);
+
+    motor_.drive(-300);
+    EXPECT_EQ(fake::pwm(kEnable), 255);
+    EXPECT_TRUE(motor_.isIn2High());
+}
+
 }  // namespace lab
 }  // namespace vne
