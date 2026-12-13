@@ -1,6 +1,6 @@
 # 01 Arduino
 
-Electronics and embedded control on the Uno, with the smart car kit's motors, H-bridge, servo, and ultrasonic on a breadboard. The track ends with two small robots: the assembled smart car, then a two-joint arm. Every later robot rests on these skills.
+Electronics and embedded control on the Uno, with the smart car kit's motors, H-bridge, servo, and ultrasonic on a breadboard. The track ends with a small robot: the assembled smart car. Every later robot rests on these skills; joint limits, forward and inverse kinematics and smooth moves come with the SO-101 in `04_follower`, on servos that report their position.
 
 - Hardware: Uno, breadboard, kit parts, multimeter, bench supply. Host: Mac or DGX Spark.
 - Back to Engineering nodes: Electronics Fundamentals, Circuits, Blink an LED, Soldering (https://www.backtoengineering.com/)
@@ -22,7 +22,6 @@ One folder per task, in order. Run and understand a sample before the next folde
 | [`08_dc_motor_hbridge`](08_dc_motor_hbridge/README.md) DC motor and H-bridge | direction, speed, brake vs coast, stall current, flyback, shared ground | torque is current; the motor is where actions meet physics |
 | [`09_ultrasonic`](09_ultrasonic/README.md) Ultrasonic range | time of flight, speed of sound, median filter | real sensors are noisy; filtering trades noise for latency |
 | [`10_smart_car`](10_smart_car/README.md) Smart car, in four steps | bring-up, (v, w) drive, obstacle stop, line follow; the car's own pin map | the first whole robot: a remote, a guard no source of motion can skip, and two autonomous modes |
-| [`11_two_joint_arm`](11_two_joint_arm/README.md) Two-joint arm | two servos as shoulder and elbow, joint limits, forward and inverse kinematics, smooth moves | the SO-101 is this arm with more joints; IK turns a target point into joint angles |
 
 ## Setup
 

@@ -377,4 +377,4 @@ The cruise duty is 60 + 0.3 x 195 = 118.5, rounded to 119. The second line is th
 
 The twist is the car's action space, and the guard is the layer under it that no source of motion can skip. A script, the avoid mode, the line follower and a hand on the remote all produce a twist the same way. [`02_raspberry_pi/04_pi_drives_car`](../../02_raspberry_pi/04_pi_drives_car/README.md) later sends the same two numbers from the Pi, through the same `Deadman` rule as a host timeout, and `02_raspberry_pi/08_behavior_cloning` replaces the line follower with a learned policy that keeps the same action and the same guard below it.
 
-Next: [`11_two_joint_arm`](../11_two_joint_arm/README.md).
+Next: the Raspberry Pi track, [`02_raspberry_pi/00_os_ssh_uv`](../../02_raspberry_pi/00_os_ssh_uv/README.md).
