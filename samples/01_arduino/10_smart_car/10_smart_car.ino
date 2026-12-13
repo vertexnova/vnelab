@@ -70,6 +70,11 @@ constexpr long kGuardStopMm = 200;               // Forward is blocked below thi
 constexpr long kGuardClearMm = 300;              // And allowed again above this one.
 constexpr float kGuardCreepV = 0.25f;            // The most forward speed when no echo comes back.
 constexpr uint8_t kGuardReleaseTicks = 25;       // 0.5 s of no echo releases a block to the creep (open room).
+// TODO(servo): our SG90 jammed and buzzed in place, so it is off and the sensor is fixed straight ahead by hand. After
+// fitting a new one, set kHasPanServo to true and calibrate kPanAheadUs by eye; keep the sides 600 us either side.
+// Off, the servo gets no pulses at all, so a jammed one cannot stall, heat or put noise on the IR receiver's supply.
+// Avoid mode then reads ahead at both looks: blocked, it backs up and turns right.
+constexpr bool kHasPanServo = false;
 // The pan servo's pulses, as in 07_servo: writeMicroseconds(), never write(). Ahead is the middle; the sides are
 // about 60 degrees. Calibrate ahead by eye so the sensor looks along the car.
 constexpr int kPanAheadUs = 1500;
@@ -199,8 +204,10 @@ void setup() {
     g_lamp.begin();
     g_range.begin();
     g_line.begin();
-    g_pan.attach(car_pins::kPanServo);
-    g_pan.writeMicroseconds(kPanAheadUs);
+    if (kHasPanServo) {
+        g_pan.attach(car_pins::kPanServo);
+        g_pan.writeMicroseconds(kPanAheadUs);
+    }
     Serial.begin(115200);
     g_ir.begin();
     g_rate.begin(micros());
@@ -261,7 +268,9 @@ void loop() {
     // The pan servo looks where the avoid behaviour says, and straight ahead in every other mode.
     const bool is_avoiding = g_modes.mode() == CarMode::eAvoid && !g_modes.isArming();
     const Look look = is_avoiding ? g_avoid.look() : Look::eAhead;
-    g_pan.writeMicroseconds(look == Look::eRight ? kPanRightUs : (look == Look::eLeft ? kPanLeftUs : kPanAheadUs));
+    if (kHasPanServo) {
+        g_pan.writeMicroseconds(look == Look::eRight ? kPanRightUs : (look == Look::eLeft ? kPanLeftUs : kPanAheadUs));
+    }
 
     // The guard sits below every mode but FREE, so no source of motion can skip it.
     if (g_modes.isGuardOn()) {
