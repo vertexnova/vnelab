@@ -51,15 +51,48 @@ Short check, battery off and USB out: meter on continuity from the shield's Vin 
 
 ## Building, Uploading, Running
 
-From the repo root, with the Bluetooth module out and the car on its box. Opening the port for `vnelab-log` resets the Uno, so the log starts with the 3 s wait.
+From the repo root, with the Bluetooth module out and the car on its box. Opening the port for `vnelab-log` resets the Uno, so the log starts idle: press a key after it opens.
 
 ```bash
 arduino-cli compile --fqbn arduino:avr:uno --warnings all --library samples/01_arduino/libraries/vnelab samples/01_arduino/10_smart_car
 arduino-cli board list
 arduino-cli upload -p <port> --fqbn arduino:avr:uno samples/01_arduino/10_smart_car
 uv run --extra hardware vnelab-log <port> --seconds 60 --out samples/01_arduino/10_smart_car/data/run.csv
-uv run --extra plot vnelab-plot samples/01_arduino/10_smart_car/data/run.csv --channels sg,l,r --save run.png
+uv run --extra plot vnelab-plot samples/01_arduino/10_smart_car/data/run.csv --channels v,w,l,r --save run.png
 ```
+
+## Driving the car
+
+After every reset the car is idle: the motors are released and nothing moves until a key says so. Drive it with the ELEGOO remote, or with the same keys in the Serial Monitor at 115200 (`arduino-cli monitor -p <port> -c baudrate=115200`). A stop wins over everything, including an arrow still held on the remote.
+
+| Command | Remote | Serial key |
+|---|---|---|
+| Drive while held: forward, back, left, right | up, down, left, right | `w`, `s`, `a`, `d` |
+| Stop: idle, motors released | OK or 0 | `x`, `0` or space |
+| Manual driving: free or guarded | 9 | `9` |
+| Manual speed level, 0.3 to 1.0 | `*` slower, `#` faster | `-`, `+` |
+| Test scenarios 1 to 5 (square, straight, spins, arcs, steps) | 3 to 7 | `3` to `7` |
+
+Any other serial key stops the car, and a code from another remote is ignored. The remote's codes are in [`remote_keys.h`](remote_keys.h) and can be read from your own remote with the [`ir_receiver`](../libraries/vnelab/examples/ir_receiver/ir_receiver.ino) example.
+
+| `md` | Mode | What moves the car | Limited by the guard | Ends |
+|---|---|---|---|---|
+| 0 | idle | nothing | - | - |
+| 4 | free | a held arrow | no | 0.3 s after the last repeat, or a stop |
+| 5 | guarded | a held arrow | yes | the same |
+| 3 | script | a scenario, after 3 s | yes | its last row, or a stop |
+
+An arrow takes over from any mode. Pressing `9` switches free and guarded, and outside manual driving it only chooses the mode of the next arrow. Free is the default: no sensor limits the car, and you watch it. In guarded and script modes forward stops short of anything closer than 200 mm and is allowed again above 300 mm, turning and reversing always work, and with no echo (nothing in 2 m, or something that absorbs the sound) forward is capped at `v` 0.25. The car has no sensor behind it, so reversing is never checked.
+
+```
+ reset -> IDLE <--- OK / 0 / x, from every state
+            |  arrow                  9
+            +-----------> FREE <------------> GUARDED       (an arrow takes over from every state)
+            |  3 .. 7
+            +-----------> SCRIPT: [arming 3 s] -> [rows] -> last row -> IDLE
+```
+
+Telemetry: `t_ms`, `md` (the mode above), `arm` (1 while a mode waits to start), `st` (the script's row, or 1 while the guard blocks forward), the twist `v` and `w` after the guard, `mm` (the range in millimetres, 0 for no reading), `ir` (the last remote command byte, -1 for none) and the signed duties `l` and `r`. For a logged run, start `vnelab-log`, then press a key.
 
 ## Step 1 - Bring-up
 
@@ -97,7 +130,7 @@ t_ms:3400,ph:1,l:150,r:0
 #### Arduino
 
 - **A pin map per robot**: `vne::lab::car_pins` sits beside `vne::lab::pins` with the same contract (`motorPinsBegin()` first in `setup()`, `motorPinsLow()` drops the enables first) and different numbers. `HBridgeMotor`, `RangeSensor` and `StatusLamp` take their pins as arguments, so they run on both.
-- **Why these pins**: both enables are on Timer0 (D5, D6, 976.6 Hz, shared with `millis()`). The Servo library takes Timer1, so D9 and D10 lose PWM, and the shield uses them only as a direction pin and a sensor input. ELEGOO's IR library takes Timer2 (D3, D11), which carry only a servo signal and a direction pin. Every PWM output sits on a timer that nothing else needs.
+- **Why these pins**: both enables are on Timer0 (D5, D6, 976.6 Hz, shared with `millis()`). The Servo library takes Timer1, so D9 and D10 lose PWM, and the shield uses them only as a direction pin and a sensor input. ELEGOO's IR library takes Timer2 (D3, D11), which carry only a servo signal and a direction pin; ours does not, because the receiver on D12 is read with a pin-change interrupt (`IrReceiver`, group PCINT0), so Timer2 stays free. Every PWM output sits on a timer that nothing else needs.
 - **D0 and D1 are the USB serial**: whatever drives D0 talks over the USB chip.
 - **Arm delay**: phase 0 holds every motor released for 3 s, and `StatusLamp` shows the stop pattern until motion is allowed.
 
@@ -117,17 +150,17 @@ t_ms:3400,ph:1,l:150,r:0
 
 ## Step 2 - Drive
 
-The car takes two numbers, forward speed `v` and turn rate `w`, each from -1 to 1, and turns them into two signed wheel duties. The twists come from five scripted scenarios, tables of (v, w, time) rows. Each starts with the 3 s wait and ends with the car held still:
+The car takes two numbers, forward speed `v` and turn rate `w`, each from -1 to 1, and turns them into two signed wheel duties. A held arrow gives a twist at the manual speed level, and five scripted scenarios give tables of (v, w, time) rows. Each scenario waits 3 s with the motors released, runs once and ends with the car held still. The keys are in [Driving the car](#driving-the-car); the tables are in [`scripts.h`](scripts.h):
 
-| `sc` | Scenario | Rows after the wait | What it tests |
+| Key | Scenario | Rows after the wait | What it tests |
 |---|---|---|---|
-| 1 | square | forward 1 s at `v` 0.5, pause 0.5 s, spin left `kTurnMs` at `w` 0.5, pause, four times | open loop: does it close? |
-| 2 | straight | forward 2 s at `v` 0.5, pause, reverse 2 s | both sides the same way; speed at 0.5 |
-| 3 | spins | left 2 s at `w` 0.5, pause, right 2 s | the sides opposite; turn rate at 0.5 |
-| 4 | arcs | `v` 0.8, `w` 0.5 for 4 s, pause, the mirror arc | scaling keeps the arc |
-| 5 | steps | `v` 0.1, 0.2, 0.4, 0.7, 1.0, 1 s each | the deadband, duty to speed |
+| 3 | square | forward 1 s at `v` 0.5, pause 0.5 s, spin left `kTurnMs` at `w` 0.5, pause, four times | open loop: does it close? |
+| 4 | straight | forward 2 s at `v` 0.5, pause, reverse 2 s | both sides the same way; speed at 0.5 |
+| 5 | spins | left 2 s at `w` 0.5, pause, right 2 s | the sides opposite; turn rate at 0.5 |
+| 6 | arcs | `v` 0.8, `w` 0.5 for 4 s, pause, the mirror arc | scaling keeps the arc |
+| 7 | steps | `v` 0.1, 0.2, 0.4, 0.7, 1.0, 1 s each | the deadband, duty to speed |
 
-The square runs after every reset. In the Serial Monitor at 115200 (or `arduino-cli monitor -p <port> -c baudrate=115200`), `1` to `5` release both sides and start that scenario from its wait. `x` stops the car at once, with no ramp (so does any key other than a scenario's digit and the line ending).
+A scenario is limited by the obstacle guard like any autonomous mode: it needs a wall or object between 300 mm and 2 m ahead, and with no echo it creeps at `v` 0.25. For a measurement that must not depend on the room, drive by hand in free mode.
 
 ### What This Step Shows
 
@@ -139,24 +172,21 @@ The square runs after every reset. In the Serial Monitor at 115200 (or `arduino-
 
 ### Expected Output
 
-The lamp blinks at 5 Hz whenever the wheels are commanded still (the wait, the pauses, the end) and at 1 Hz while they are told to move. Telemetry: `t_ms`, the scenario `sc` (0 when none runs), its row `sg` (0 is the wait), `v`, `w`, and the signed duties `l` and `r`. With `kMinDuty` 60, 0.5 maps to 60 + 0.5 x 195 = 157.5, rounded to 158; the ramp gets there in 20 ticks, 0.4 s. The predicted lines were `t_ms:3400` with `l:158,r:158` in row 1, and `t_ms:4900` with `l:-158` in row 3. The first upload, on the box with the wheels off, logged:
+The lamp blinks at 5 Hz whenever the wheels are commanded still (idle, the wait, the pauses, blocked) and at 1 Hz while they are told to move. With `kMinDuty` 60, 0.5 maps to 60 + 0.5 x 195 = 157.5, rounded to 158; the ramp gets there in 20 ticks, 0.4 s. At the manual level 0.4 an arrow gives 60 + 0.4 x 195 = 138. Predicted lines (the real ones and the compile size line go here after the first run of this version):
 
 ```
-Sketch uses 7104 bytes (22%) of program storage space. Maximum is 32256 bytes.
-Global variables use 626 bytes (30%) of dynamic memory, leaving 1422 bytes for local variables. Maximum is 2048 bytes.
-t_ms:3399,sc:1,sg:1,v:0.50,w:0.00,l:158,r:158
-t_ms:4899,sc:1,sg:3,v:0.00,w:0.50,l:-158,r:158
+t_ms:9000,md:4,arm:0,st:0,v:0.40,w:0.00,mm:1210,ir:70,l:138,r:138
+t_ms:12000,md:3,arm:1,st:0,v:0.00,w:0.00,mm:1210,ir:13,l:0,r:0
+t_ms:15040,md:3,arm:0,st:0,v:0.50,w:0.00,mm:1210,ir:13,l:158,r:158
 ```
 
-Typing `3` started the spins (`sc:3,sg:0` for 3 s, then `sg:1` ramping to `l:-158,r:158`), and typing `x` gave `sc:0,sg:0,l:0,r:0` on the next tick. These lines are the firmware's commands, not wheel speeds: the car has no encoders.
-
-For the logged run: on the box with USB in, switch on and let the square end (lamp at 5 Hz). Move the car to the floor with the cable laid out behind it, then start `vnelab-log`. Opening the port resets the Uno, so the wait and the square start fresh. Measured car numbers, filled in after Try It: floor `kMinDuty` ___, speed ___ m/s at `v` 0.5, turn rate ___ rad/s at `w` 0.5.
+The first is the up arrow held in free mode (`ir:70` is 0x46), the others the square after key 3 (`ir:13` is 0x0D): arming for 3 s, then row 0. These lines are the firmware's commands, not wheel speeds: the car has no encoders. Measured car numbers, filled in after Try It: floor `kMinDuty` ___, speed ___ m/s at `v` 0.5, turn rate ___ rad/s at `w` 0.5.
 
 ### Try It
 
-1. **Deadband.** On the box, set `kMinDuty` to 0 and run `sc` 5: the steps are then duties 26, 51, 102, 179 and 255. Predict the step at which each side starts to turn, and write down its duty. Set `kMinDuty` a little above the larger of the two and run again: now every step turns, the first at the new `kMinDuty`. Repeat on the floor and keep the floor value.
-2. **Scale, not clip.** With the floor `kMinDuty` from Try It 1, run `sc` 4 on the floor and measure the circle's diameter (lengthen the row if 4 s is less than a full circle). Then make `mixDiffDrive()` clip the fast wheel to 1 instead of dividing both, and run again. The radius goes as (right + left) / (right - left). If wheel speed follows the command, which holds when `kMinDuty` matches the real deadband, that is 1.23 / 0.77 = 1.6 scaled and 1.3 / 0.7 = 1.86 clipped: predict the clipped circle about 16 percent larger. If speed followed the duty instead (105 and 255 scaled, 119 and 255 clipped), the ratios are 360 / 150 = 2.4 and 374 / 136 = 2.75, about 15 percent. Wheel slip changes both radii, so compare the two runs, not the formula.
-3. **Speeds and the square.** Run `sc` 2 on the floor and measure how far the forward row goes: over its 2 s, less a little for the ramp, that is the speed at `v` 0.5. Run `sc` 3 and mark the heading before and after the left spin: the angle over 2 s is the turn rate at `w` 0.5. Set `kTurnMs` to 90 degrees (pi / 2 rad) over that rate. Run the square three times without touching the car, and measure how far it ends from where it started. Explain the gap.
+1. **Deadband.** On the box, set `kMinDuty` to 0 and run scenario 5 (key 7): the steps are then duties 26, 51, 102, 179 and 255. Predict the step at which each side starts to turn, and write down its duty. Set `kMinDuty` a little above the larger of the two and run again: now every step turns, the first at the new `kMinDuty`. Repeat on the floor and keep the floor value.
+2. **Scale, not clip.** With the floor `kMinDuty` from Try It 1, run scenario 4 (key 6) on the floor and measure the circle's diameter (lengthen the row if 4 s is less than a full circle). Then make `mixDiffDrive()` clip the fast wheel to 1 instead of dividing both, and run again. The radius goes as (right + left) / (right - left). If wheel speed follows the command, which holds when `kMinDuty` matches the real deadband, that is 1.23 / 0.77 = 1.6 scaled and 1.3 / 0.7 = 1.86 clipped: predict the clipped circle about 16 percent larger. If speed followed the duty instead (105 and 255 scaled, 119 and 255 clipped), the ratios are 360 / 150 = 2.4 and 374 / 136 = 2.75, about 15 percent. Wheel slip changes both radii, so compare the two runs, not the formula.
+3. **Speeds and the square.** Run scenario 2 (key 4) on the floor and measure how far the forward row goes: over its 2 s, less a little for the ramp, that is the speed at `v` 0.5. Run scenario 3 (key 5) and mark the heading before and after the left spin: the angle over 2 s is the turn rate at `w` 0.5. Set `kTurnMs` to 90 degrees (pi / 2 rad) over that rate. Run the square (key 3) three times without touching the car, and measure how far it ends from where it started. Explain the gap.
 
 ### Key Concepts
 
@@ -178,7 +208,8 @@ For the logged run: on the box with USB in, switch on and let the square end (la
 
 ### Code Structure
 
-- [`10_smart_car.ino`](10_smart_car.ino): the sample sketch from this step on. It holds the five scripts (`struct Segment { float v; float w; uint16_t ms; };`, one `const` table each whose first row is the wait, indexed by `struct Scenario`), `kMinDuty`, `kMaxDuty` (255), `kTurnMs` and `kStartScenario`. Each tick runs `readKeys()`, then `ScriptPlayer::update()` gives the row's twist and `DiffDrive::update()` turns it into two ramped duties for `drive()`. The right side is `HBridgeMotor(kEnb, kIn4, kIn3)` unless the wheel check says otherwise.
+- [`10_smart_car.ino`](10_smart_car.ino): the sample sketch. Each tick reads keys (`readKeys()`, which feeds `CarModeMachine`), takes the mode's twist, limits it with `ObstacleGuard` unless the mode is free, and `DiffDrive::update()` turns it into two ramped duties for `drive()`. `enterMode()` holds the entry actions of every transition: release both sides, clear the deadman, the guard and the script. It holds `kMinDuty`, `kMaxDuty` (255), the guard's 200 / 300 mm and the ping timing. The right side is `HBridgeMotor(kEnb, kIn4, kIn3)` unless the wheel check says otherwise.
+- [`scripts.h`](scripts.h): the five scenario tables and `kTurnMs`. [`remote_keys.h`](remote_keys.h): the remote's command bytes and the serial keys, as data about this car.
 - [`diff_drive.h`](../libraries/vnelab/src/core/diff_drive.h) and [`diff_drive.cpp`](../libraries/vnelab/src/core/diff_drive.cpp) in `core/`: two functions, `Twist`, `WheelDuty` and the `DiffDrive` class, no Arduino. A twist or command that is not a number counts as 0, so a bad command stops the wheel.
 - [`script_player.h`](../libraries/vnelab/src/core/script_player.h) in `core/`: `Segment` and `ScriptPlayer`, which holds each row for its time on a fixed grid and ends still after the last row. The scenario tables stay in the sketch.
 
@@ -207,11 +238,13 @@ For the logged run: on the box with USB in, switch on and let the square end (la
 | One side turns backward | Mirrored mount. Swap that side's IN pins in the sketch. |
 | The Uno resets when the motors start | The pack is low and Vin dips under what the regulator needs. Charge it. |
 | A wheel hums but does not turn at small `v` | `kMinDuty` is below the deadband. Raise it (step 2, Try It 1). |
-| Typing a digit does nothing | The monitor is not at 115200, or another program (`vnelab-log`) holds the port. |
+| Typing a key does nothing | The monitor is not at 115200, or another program (`vnelab-log`) holds the port. |
+| A remote button does nothing | The `ir` column shows the last code received. A different number means a different remote: read its codes with the `ir_receiver` example and edit `remote_keys.h`. If `ir` never changes, check the receiver's three wires and that the module faces the remote. |
+| A scenario or guarded driving crawls at 0.25 | No echo: nothing within 2 m, or a soft or slanted surface. The guard treats no echo as unknown, not clear. Drive by hand in free mode, or aim at a wall. |
 | The car curves on a straight row | The two sides never match in open loop. Measure the curve; step 4 closes a loop around it. |
 
 ## Where This Goes
 
-Step 3 puts the ultrasonic guard between the scenario and the mixer, so a forward `v` stops short of a wall. [`02_raspberry_pi/04_pi_drives_car`](../../02_raspberry_pi/04_pi_drives_car/README.md) later sends the same two numbers from the Pi.
+The obstacle guard already sits between every mode and the mixer, so a forward `v` stops short of a wall. [`02_raspberry_pi/04_pi_drives_car`](../../02_raspberry_pi/04_pi_drives_car/README.md) later sends the same two numbers from the Pi.
 
 Next: step 3 on its own branch, then [`11_two_joint_arm`](../11_two_joint_arm/README.md).

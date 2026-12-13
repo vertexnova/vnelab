@@ -65,7 +65,7 @@ The ELEGOO Smart Robot Car V3.0 Plus carries its own shield, and the shield fixe
 | D5, D6 | ENA (left side), ENB (right side), PWM on Timer0 | L298N_CONTROL |
 | D7, D8 | IN1, IN2: left side direction | L298N_CONTROL |
 | D9, D11 | IN3, IN4: right side direction | L298N_CONTROL |
-| D12 | IR receiver | Infrared Sensor |
+| D12 | IR receiver, read on a pin-change interrupt (no timer) | Infrared Sensor |
 | D13 | On-board `L` LED: the car's status lamp | - |
 | A4, A5 | Ultrasonic echo, trigger | Ultrasonic Sensor |
 | A0 to A3 | Free, on the shield's `IO` header | - |

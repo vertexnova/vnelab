@@ -23,6 +23,11 @@ The Arduino library of the `01_arduino` track: small, heap-free C++ that more th
 | `echoUsToMm` | core | echo time to millimetres at 343 m/s | 09 |
 | `mixDiffDrive`, `dutyFromCommand`, `DiffDrive` | core | a twist (v, w) to two wheel commands, over the deadband and ramped, one tick at a time | 10 |
 | `ScriptPlayer` | core | a table of (v, w, ms) rows played on a fixed time grid | 10 |
+| `CarModeMachine` | core | the car's top-level state machine: idle, free, guarded, script (line and avoid next) with arming and a stop that always wins | 10 |
+| `Deadman` | core | hold a twist only while it is refreshed: hold-to-drive, and the shape of a host timeout | 10 |
+| `ObstacleGuard` | core | limit forward speed by the range ahead, with hysteresis and a creep when there is no echo | 10 |
+| `NecDecoder` | core | the NEC remote protocol from falling-edge times, integers only | 10 |
+| `IrReceiver` | arduino | an IR receiver on a pin-change interrupt feeding `NecDecoder`, one code mailbox | 10 |
 | `pins` | arduino | the track pin map, and every H-bridge pin low | all |
 | `car_pins` | arduino | the smart car's shield pin map, and every motor pin low | 10 |
 | `Button` | arduino | a button to GND with the pull-up, through `Debouncer` | 01 |
@@ -33,7 +38,7 @@ The Arduino library of the `01_arduino` track: small, heap-free C++ that more th
 | `HBridgeMotor` | arduino | one L298N channel: forward, reverse, brake, release, and `drive()` from one signed duty | 08, 10 |
 | `RangeSensor` | arduino | HC-SR04 ping, through `MedianWindow` | 09 |
 
-Numbers are `samples/01_arduino` tasks. Each module has one example in [`examples/`](examples/). Planned: the car modules of `10_smart_car`, one per step (`ObstacleGuard`, `linePosition` and `Pid`), `ServoJoint` (task 11) and `LineProtocol` (`02_raspberry_pi/04`).
+Numbers are `samples/01_arduino` tasks. Each module has one example in [`examples/`](examples/). Planned: the car modules of `10_smart_car`, one per step (`linePosition` and `Pid`), `ServoJoint` (task 11) and `LineProtocol` (`02_raspberry_pi/04`).
 
 ## Layout
 

@@ -48,10 +48,14 @@ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../samples/01_arduino/libraries/
 #==============================================================================
 
 add_executable(vnelab_cpp_tests
+    core/car_modes_test.cpp
+    core/deadman_test.cpp
     core/debouncer_test.cpp
     core/diff_drive_test.cpp
     core/median_window_test.cpp
     core/min_mean_window_test.cpp
+    core/nec_decoder_test.cpp
+    core/obstacle_guard_test.cpp
     core/ramp_test.cpp
     core/rate_loop_test.cpp
     core/script_player_test.cpp
@@ -60,6 +64,7 @@ add_executable(vnelab_cpp_tests
     arduino/car_pin_map_test.cpp
     arduino/estop_test.cpp
     arduino/hbridge_motor_test.cpp
+    arduino/ir_receiver_test.cpp
     arduino/pin_map_test.cpp
     arduino/range_sensor_test.cpp
     arduino/status_lamp_test.cpp

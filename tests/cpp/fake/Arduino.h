@@ -58,6 +58,21 @@ inline void sei() {}
 inline void noInterrupts() {}
 inline void interrupts() {}
 
+// The pin-change interrupt registers and the macros that find them, as in the Uno's pins_arduino.h: pins 0 to 7 are
+// group 2, 8 to 13 group 0 and A0 to A5 group 1. A test reads the registers to see what begin() enabled; the fake
+// never runs a pin-change interrupt on its own.
+extern volatile uint8_t PCICR;
+extern volatile uint8_t PCIFR;
+extern volatile uint8_t PCMSK0;
+extern volatile uint8_t PCMSK1;
+extern volatile uint8_t PCMSK2;
+#define digitalPinToPCICR(p) (((p) <= 19) ? (&PCICR) : (static_cast<volatile uint8_t*>(nullptr)))
+#define digitalPinToPCICRbit(p) (((p) <= 7) ? 2 : (((p) <= 13) ? 0 : 1))
+#define digitalPinToPCMSK(p) \
+    (((p) <= 7) ? (&PCMSK2)  \
+                : (((p) <= 13) ? (&PCMSK0) : (((p) <= 19) ? (&PCMSK1) : static_cast<volatile uint8_t*>(nullptr))))
+#define digitalPinToPCMSKbit(p) (((p) <= 7) ? (p) : (((p) <= 13) ? ((p)-8) : ((p)-14)))
+
 void pinMode(uint8_t pin, uint8_t mode);
 void digitalWrite(uint8_t pin, uint8_t value);
 int digitalRead(uint8_t pin);
