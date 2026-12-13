@@ -33,12 +33,27 @@ void burst(IrReceiver& receiver, unsigned long at_us) {
     receiver.onPinChange();
 }
 
-// A whole NEC frame: the lead, then 32 bits, then the stop burst.
-void sendFrame(IrReceiver& receiver, unsigned long start_us, uint8_t command) {
+// One level change at `at_us`.
+void edge(IrReceiver& receiver, unsigned long at_us, int level) {
+    fake::setMicros(at_us);
+    fake::setInput(kPin, level);
+    receiver.onPinChange();
+}
+
+// A whole NEC frame: the lead, then 32 bits, then the stop burst. With `is_flickering` the 9 ms lead burst goes HIGH
+// for 208 us at 1136 us, as the bench probe recorded on a weak signal.
+void sendFrame(IrReceiver& receiver, unsigned long start_us, uint8_t command, bool is_flickering = false) {
     const uint32_t frame = 0x0000FF00U | (static_cast<uint32_t>(command) << 16)
                            | (static_cast<uint32_t>(static_cast<uint8_t>(~command)) << 24);
     unsigned long t = start_us;
-    burst(receiver, t);
+    if (is_flickering) {
+        edge(receiver, t, LOW);
+        edge(receiver, t + 1136, HIGH);
+        edge(receiver, t + 1344, LOW);
+        edge(receiver, t + 9000, HIGH);
+    } else {
+        burst(receiver, t);
+    }
     t += 13500;
     burst(receiver, t);
     for (int i = 0; i < 32; ++i) {
@@ -126,6 +141,18 @@ TEST_F(IrReceiverTest, ANewPressReplacesAnUntakenOne) {
 
     ASSERT_TRUE(receiver.take(code));
     EXPECT_EQ(code.command, 0x19);
+}
+
+TEST_F(IrReceiverTest, AFlickerInsideTheLeadDoesNotLoseThePress) {
+    IrReceiver receiver(kPin);
+    receiver.begin();
+    NecCode code{0, 0, false};
+
+    sendFrame(receiver, 1000, 0x46, true);
+
+    ASSERT_TRUE(receiver.take(code));
+    EXPECT_EQ(code.command, 0x46);
+    EXPECT_FALSE(code.is_repeat);
 }
 
 TEST_F(IrReceiverTest, ARisingEdgeAloneIsIgnored) {

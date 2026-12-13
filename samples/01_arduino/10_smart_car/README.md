@@ -121,7 +121,7 @@ arduino-cli upload -p <port> --fqbn arduino:avr:uno samples/01_arduino/libraries
 
 1. **The shield fixes the pin map**: the car's pins come from the shield's ports, so they get their own map, `car_pins`. The bench map `pins` stays for the breadboard; on the car its `motorPinsBegin()` would drive D10, which is a line-sensor output there.
 2. **Two channels, four motors**: each L298N channel drives the two motors on one side in parallel. The voltage is the same for both, so their currents add.
-3. **Forward is set in code**: the right motors are mounted mirrored, so their forward is IN3 low and IN4 high. The sketch builds the right side as `HBridgeMotor(kEnb, kIn4, kIn3)`, so the swap is one line of code, not a rewire.
+3. **Forward and the sides are set in code**: which channel drives which side, and which IN pin is forward, depend on how the motor leads were plugged in. On our car channel B drives the left wheels and channel A the right, the other way round from ELEGOO's docs, and forward is IN3 high on the left and IN2 high on the right. The sketch builds them as `HBridgeMotor g_left(kEnb, kIn3, kIn4)` and `g_right(kEna, kIn2, kIn1)`, so a different car is fixed in two lines of code, not a rewire.
 4. **RESET is the start, the switch is the stop**: there is no free interrupt pin for an estop and no room on the car for a button. Switching on or pressing RESET is the deliberate start. The motors stay released for 3 s, with the lamp on the stop pattern, so there is time to step back.
 5. **Physical AI step**: every robot is brought up this way: write down its map and power path, move each actuator alone in a safe pose, and measure the numbers. The SO-101 gets the same in `04_follower/03_diagnostics`.
 
@@ -222,7 +222,7 @@ The first is the up arrow held in free mode (`ir:70` is 0x46), the others the sq
 
 ### Code Structure
 
-- [`10_smart_car.ino`](10_smart_car.ino): the sample sketch. Each tick reads keys (`readKeys()`, which feeds `CarModeMachine`), takes the mode's twist, limits it with `ObstacleGuard` unless the mode is free, and `DiffDrive::update()` turns it into two ramped duties for `drive()`. `enterMode()` holds the entry actions of every transition: release both sides, clear the deadman, the guard and the script. It holds `kMinDuty`, `kMaxDuty` (255), the guard's 200 / 300 mm and the ping timing. The right side is `HBridgeMotor(kEnb, kIn4, kIn3)` unless the wheel check says otherwise.
+- [`10_smart_car.ino`](10_smart_car.ino): the sample sketch. Each tick reads keys (`readKeys()`, which feeds `CarModeMachine`), takes the mode's twist, limits it with `ObstacleGuard` unless the mode is free, and `DiffDrive::update()` turns it into two ramped duties for `drive()`. `enterMode()` holds the entry actions of every transition: release both sides, clear the deadman, the guard and the script. It holds `kMinDuty`, `kMaxDuty` (255), the guard's 200 / 300 mm and the ping timing. The sides are `g_left(kEnb, kIn3, kIn4)` and `g_right(kEna, kIn2, kIn1)`, as measured on our car (step 1, item 3).
 - [`scripts.h`](scripts.h): the five scenario tables and `kTurnMs`. [`remote_keys.h`](remote_keys.h): the remote's command bytes and the serial keys, as data about this car.
 - [`diff_drive.h`](../libraries/vnelab/src/core/diff_drive.h) and [`diff_drive.cpp`](../libraries/vnelab/src/core/diff_drive.cpp) in `core/`: two functions, `Twist`, `WheelDuty` and the `DiffDrive` class, no Arduino. A twist or command that is not a number counts as 0, so a bad command stops the wheel.
 - [`script_player.h`](../libraries/vnelab/src/core/script_player.h) in `core/`: `Segment` and `ScriptPlayer`, which holds each row for its time on a fixed grid and ends still after the last row. The scenario tables stay in the sketch.
@@ -359,10 +359,13 @@ The cruise duty is 60 + 0.3 x 195 = 118.5, rounded to 119. The second line is th
 | Upload fails with `not in sync` or a timeout | The Bluetooth module is still on D0, D1. Unplug it. |
 | The lamp blinks but no wheel turns | The battery switch is off or the pack is flat: USB runs the Uno but not the motors. |
 | One side turns backward | Mirrored mount. Swap that side's IN pins in the sketch. |
+| Up drives backward and down forward | Both sides are wired the other way. Swap the IN pins of both `HBridgeMotor` lines. |
+| Up and down are right, but left and right turn the wrong way | The channels drive the other sides. Swap the pins of the `g_left` and `g_right` lines as a whole. |
 | The Uno resets when the motors start | The pack is low and Vin dips under what the regulator needs. Charge it. |
 | A wheel hums but does not turn at small `v` | `kMinDuty` is below the deadband. Raise it (step 2, Try It 1). |
 | Typing a key does nothing | The monitor is not at 115200, or another program (`vnelab-log`) holds the port. |
 | A remote button does nothing | The `ir` column shows the last code received. A different number means a different remote: read its codes with the `ir_receiver` example and edit `remote_keys.h`. If `ir` never changes, check the receiver's three wires and that the module faces the remote. |
+| The remote works only close to the car | A weak signal reaches the receiver with pulses missing, and such a press cannot be decoded: on our bench about 1 press in 4 at a distance. Aim at the receiver from within about 50 cm; a fresh coin cell in the remote helps. Hold an arrow to drive: the first code must arrive whole, then its repeats keep the car moving. |
 | Avoid mode never turns, or looks the wrong way | Check `kPanAheadUs` by eye: the sensor must look along the car when the servo is ahead. If right and left are swapped, swap `kPanRightUs` and `kPanLeftUs`. |
 | Line mode stops after a second, or never turns | The sensors never see the line. Check `ln` in the telemetry over the tape: it should show 2 for the middle sensor alone and 7 over a wide mark. Adjust the trimmers, and the height of the module over the floor. |
 | Line mode weaves, or leaves a curve | `kp` too high weaves and too low leaves the curve; `kd` too high shakes (the position moves in steps of 0.5). Tune `kp` first, at a low `kLineConfig` cruise speed. |

@@ -14,6 +14,7 @@
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <cstddef>
 #include <vector>
 
 namespace vne {
@@ -202,6 +203,54 @@ TEST(NecDecoderTest, DecodesAcrossTheWrapOfTheMicrosecondClock) {
 
     EXPECT_EQ(feed(decoder, edges, code), 1);
     EXPECT_EQ(code.command, 0x5A);
+}
+
+// The bench probe's press at 6.0 s: a clean frame whose 9 ms lead went HIGH for 208 us at 1136 us.
+TEST(NecDecoderTest, AFlickerInsideTheLeadIsIgnoredWhenRisingEdgesAreFed) {
+    const std::vector<unsigned long> falls = frameEdges(0, frameOf(0x00, 0x46));
+    NecCode code{0, 0, false};
+    NecDecoder decoder;
+    int codes = 0;
+
+    EXPECT_FALSE(decoder.onFallingEdge(falls[0], code));
+    decoder.onRisingEdge(1136);
+    EXPECT_FALSE(decoder.onFallingEdge(1344, code));
+    decoder.onRisingEdge(9000);
+    for (std::size_t i = 1; i < falls.size(); ++i) {
+        codes += decoder.onFallingEdge(falls[i], code) ? 1 : 0;
+        decoder.onRisingEdge(falls[i] + 560);
+    }
+
+    EXPECT_EQ(codes, 1);
+    EXPECT_EQ(code.command, 0x46);
+    EXPECT_FALSE(code.is_repeat);
+}
+
+TEST(NecDecoderTest, WithoutRisingEdgesTheSameFlickerLosesTheFrame) {
+    std::vector<unsigned long> falls = frameEdges(0, frameOf(0x00, 0x46));
+    falls.insert(falls.begin() + 1, 1344);
+    NecDecoder decoder;
+    NecCode code{0, 0, false};
+
+    EXPECT_EQ(feed(decoder, falls, code), 0);
+}
+
+// Every burst ends 300 us before the next falling edge: the shortest gap that still counts.
+TEST(NecDecoderTest, AGapOfThreeHundredMicrosecondsStillCounts) {
+    const std::vector<unsigned long> falls = frameEdges(0, frameOf(0x00, 0x19));
+    NecDecoder decoder;
+    NecCode code{0, 0, false};
+    int codes = 0;
+
+    for (std::size_t i = 0; i < falls.size(); ++i) {
+        codes += decoder.onFallingEdge(falls[i], code) ? 1 : 0;
+        if (i + 1 < falls.size()) {
+            decoder.onRisingEdge(falls[i + 1] - 300);
+        }
+    }
+
+    EXPECT_EQ(codes, 1);
+    EXPECT_EQ(code.command, 0x19);
 }
 
 TEST(NecDecoderTest, DecodesTwoFramesInARow) {

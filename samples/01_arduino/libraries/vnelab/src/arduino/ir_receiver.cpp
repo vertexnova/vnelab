@@ -49,7 +49,8 @@ void IrReceiver::onPinChange() noexcept {
     }
     last_level_ = level;
     if (level != LOW) {
-        return;  // The decoder times falling edges only.
+        decoder_.onRisingEdge(micros());  // So a flicker inside a burst is not taken for a new edge.
+        return;
     }
 
     NecCode code{0, 0, false};

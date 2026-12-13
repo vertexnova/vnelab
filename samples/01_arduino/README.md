@@ -70,6 +70,8 @@ The ELEGOO Smart Robot Car V3.0 Plus carries its own shield, and the shield fixe
 | A4, A5 | Ultrasonic echo, trigger | Ultrasonic Sensor |
 | A0 to A3 | Free, on the shield's `IO` header | - |
 
+The left and right in the table are ELEGOO's. Which side each channel drives, and which IN pin is forward, depend on how the motor leads were plugged in: on our car channel A drives the right wheels. `10_smart_car` builds its sides from the measured wiring (step 1, What This Step Shows, item 3).
+
 The pack feeds the L298N and the Uno's `Vin` through the shield's L298N_POWER port. Each L298N channel drives the two motors on one side in parallel.
 
 ## Rules for every sketch

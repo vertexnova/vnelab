@@ -28,7 +28,7 @@
  * @endcode
  *
  * @warning onPinChange() runs inside an interrupt. Do not call it from loop(), and keep the pin's group to this one
- * receiver or compare levels as it does: it reads the pin and ignores any change that is not a falling edge.
+ * receiver or compare levels as it does: it reads the pin and ignores a change that leaves the level as it was.
  */
 
 #include <stdint.h>

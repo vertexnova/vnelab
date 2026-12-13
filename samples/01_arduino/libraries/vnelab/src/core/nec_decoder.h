@@ -21,6 +21,10 @@
  * Holding a key sends a short repeat frame, a 9 ms burst and a 2.25 ms gap (11.25 ms between its two edges), about
  * every 108 ms, instead of the whole code again.
  *
+ * A weak signal makes the receiver's output flicker: a burst goes HIGH for a moment and LOW again, which looks like a
+ * new edge in the middle of the 9 ms lead. Fed the rising edges as well, the decoder ignores a falling edge that comes
+ * less than 300 us after a rising one: no gap in NEC is that short (the shortest is 562.5 us), so the burst went on.
+ *
  * Plain C++11, no Arduino, integers only: the decoder runs in an interrupt. Born in samples/01_arduino/10_smart_car.
  */
 
@@ -57,6 +61,12 @@ class NecDecoder {
      */
     bool onFallingEdge(unsigned long now_us, NecCode& out) noexcept;
 
+    /**
+     * @brief Feed the time of one rising edge, the end of a burst. Optional: without it every falling edge counts.
+     * @param now_us The edge time. The next falling edge is ignored if it comes less than 300 us later.
+     */
+    void onRisingEdge(unsigned long now_us) noexcept;
+
    private:
     enum class State : uint8_t { eIdle = 0, eLead = 1, eBits = 2 };
 
@@ -70,6 +80,8 @@ class NecDecoder {
     bool has_frame_;          // A valid frame has come since power-up, so a repeat means something.
     uint8_t last_address_;    // The last valid frame's address.
     uint8_t last_command_;    // The last valid frame's command.
+    uint32_t last_rise_us_;   // The last rising edge, if has_rise_.
+    bool has_rise_;           // A rising edge came after the last falling edge.
 };
 
 }  // namespace lab

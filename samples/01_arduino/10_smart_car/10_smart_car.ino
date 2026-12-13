@@ -88,11 +88,12 @@ static_assert(kRampStepPwm > 0, "the duty must be able to change");
 static_assert(kEchoTimeoutUs < 1000000UL / kRateHz, "a ping must fit in a tick");
 static_assert(kPingEveryTicks * (1000000UL / kRateHz) >= 60000UL, "pings need about 60 ms between them");
 
-// The left side: forward is IN1 high, IN2 low.
-vne::lab::HBridgeMotor g_left(car_pins::kEna, car_pins::kIn1, car_pins::kIn2);
-// The right motors are mounted mirrored, so their forward is IN3 low, IN4 high: IN4 goes in as the class's IN1.
-// If the wheel check needed kIn4 and kIn3 swapped in the car_pin_map example, swap them here too.
-vne::lab::HBridgeMotor g_right(car_pins::kEnb, car_pins::kIn4, car_pins::kIn3);
+// Measured on this car with the remote: channel B (ENB, IN3, IN4) drives the left wheels and channel A (ENA, IN1,
+// IN2) the right, the other way round from ELEGOO's docs, and forward is IN3 high on the left and IN2 high on the
+// right. The pin given as the class's IN1 is the one high for forward. If up drives backward, swap the IN pins of
+// both lines; if up is right but left and right turn the wrong way, swap the two lines' pins as a whole.
+vne::lab::HBridgeMotor g_left(car_pins::kEnb, car_pins::kIn3, car_pins::kIn4);
+vne::lab::HBridgeMotor g_right(car_pins::kEna, car_pins::kIn2, car_pins::kIn1);
 vne::lab::StatusLamp g_lamp(car_pins::kLamp);
 vne::lab::RateLoop g_rate(kRateHz);
 vne::lab::RangeSensor g_range(car_pins::kTrigger, car_pins::kEcho, kEchoTimeoutUs);

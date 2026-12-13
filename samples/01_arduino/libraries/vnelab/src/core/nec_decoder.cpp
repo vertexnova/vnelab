@@ -26,6 +26,7 @@ constexpr uint32_t kZeroMinUs = 800;  // 1125 nominal.
 constexpr uint32_t kZeroMaxUs = 1500;
 constexpr uint32_t kOneMinUs = 1800;  // 2250 nominal.
 constexpr uint32_t kOneMaxUs = 2700;
+constexpr uint32_t kMinGapUs = 300;           // Shorter than any NEC gap (562.5 us): a flicker inside a burst.
 constexpr uint32_t kRepeatWindowUs = 130000;  // A repeat comes about 108 ms after the frame or repeat before it.
 constexpr uint8_t kBitCount = 32;
 
@@ -43,7 +44,9 @@ NecDecoder::NecDecoder() noexcept
     , bit_count_(0)
     , has_frame_(false)
     , last_address_(0)
-    , last_command_(0) {}
+    , last_command_(0)
+    , last_rise_us_(0)
+    , has_rise_(false) {}
 
 void NecDecoder::restartAt(uint32_t edge_us) noexcept {
     state_ = State::eLead;
@@ -55,12 +58,19 @@ void NecDecoder::restartAt(uint32_t edge_us) noexcept {
 bool NecDecoder::onFallingEdge(unsigned long now_us, NecCode& out) noexcept {
     const uint32_t now = static_cast<uint32_t>(now_us);
 
+    // Unsigned subtraction is right across the wrap at 2^32.
+    if (has_rise_) {
+        has_rise_ = false;
+        if (now - last_rise_us_ < kMinGapUs) {
+            return false;  // The burst flickered and goes on: its first falling edge still times it.
+        }
+    }
+
     if (state_ == State::eIdle) {
         restartAt(now);
         return false;
     }
 
-    // Unsigned subtraction is right across the wrap at 2^32.
     const uint32_t interval_us = now - last_edge_us_;
 
     if (state_ == State::eLead) {
@@ -122,6 +132,11 @@ bool NecDecoder::onFallingEdge(unsigned long now_us, NecCode& out) noexcept {
     out.command = last_command_;
     out.is_repeat = false;
     return true;
+}
+
+void NecDecoder::onRisingEdge(unsigned long now_us) noexcept {
+    last_rise_us_ = static_cast<uint32_t>(now_us);
+    has_rise_ = true;
 }
 
 }  // namespace lab
