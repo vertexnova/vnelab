@@ -69,6 +69,7 @@ constexpr unsigned long kEchoTimeoutUs = 12000;  // About 2 m out and back, and 
 constexpr long kGuardStopMm = 200;               // Forward is blocked below this range.
 constexpr long kGuardClearMm = 300;              // And allowed again above this one.
 constexpr float kGuardCreepV = 0.25f;            // The most forward speed when no echo comes back.
+constexpr uint8_t kGuardReleaseTicks = 25;       // 0.5 s of no echo releases a block to the creep (open room).
 // The pan servo's pulses, as in 07_servo: writeMicroseconds(), never write(). Ahead is the middle; the sides are
 // about 60 degrees. Calibrate ahead by eye so the sensor looks along the car.
 constexpr int kPanAheadUs = 1500;
@@ -101,7 +102,7 @@ vne::lab::IrReceiver g_ir(car_pins::kIrReceiver);
 vne::lab::CarModeMachine g_modes(kArmMs);
 vne::lab::Deadman g_deadman(kDeadmanMs);
 vne::lab::ScriptPlayer g_player;
-vne::lab::ObstacleGuard g_guard(kGuardStopMm, kGuardClearMm, kGuardCreepV);
+vne::lab::ObstacleGuard g_guard(kGuardStopMm, kGuardClearMm, kGuardCreepV, kGuardReleaseTicks);
 vne::lab::DiffDrive g_drive(kMinDuty, kMaxDuty, kRampStepPwm);
 vne::lab::AvoidBehavior g_avoid(kAvoidConfig);
 vne::lab::LineFollower g_follower(kLineConfig);

@@ -14,19 +14,30 @@
 namespace vne {
 namespace lab {
 
-ObstacleGuard::ObstacleGuard(long stop_mm, long clear_mm, float creep_v) noexcept
+ObstacleGuard::ObstacleGuard(long stop_mm, long clear_mm, float creep_v, uint8_t release_calls) noexcept
     : stop_mm_(stop_mm)
     , clear_mm_(clear_mm < stop_mm ? stop_mm : clear_mm)
     , creep_v_(creep_v)
+    , release_calls_(release_calls)
+    , no_echo_calls_(0)
     , is_blocked_(false) {}
 
 Twist ObstacleGuard::limit(const Twist& command, long range_mm) noexcept {
     const bool has_echo = range_mm > 0;
     if (has_echo) {
+        no_echo_calls_ = 0;
         if (range_mm < stop_mm_) {
             is_blocked_ = true;
         } else if (range_mm > clear_mm_) {
             is_blocked_ = false;
+        }
+    } else if (is_blocked_) {
+        if (no_echo_calls_ < release_calls_) {
+            ++no_echo_calls_;
+        }
+        if (no_echo_calls_ >= release_calls_) {
+            is_blocked_ = false;  // No echo for long enough: released to the creep below.
+            no_echo_calls_ = 0;
         }
     }
 
@@ -48,6 +59,7 @@ bool ObstacleGuard::isBlocked() const noexcept {
 
 void ObstacleGuard::reset() noexcept {
     is_blocked_ = false;
+    no_echo_calls_ = 0;
 }
 
 }  // namespace lab

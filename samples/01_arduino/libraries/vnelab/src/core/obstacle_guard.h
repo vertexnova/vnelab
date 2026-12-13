@@ -19,11 +19,15 @@
  *
  * The block has hysteresis: it sets below `stop_mm` and clears only above `clear_mm`, so a reading that wobbles around
  * one distance does not make the car stutter. A reading of 0 means no echo: out of range, or an object that absorbs or
- * deflects the sound. That is not proof of a clear path, so forward speed is capped at a creep, and an object already
- * blocking stays blocking.
+ * deflects the sound. That is not proof of a clear path, so forward speed is capped at a creep, and a block survives a
+ * short loss of echo. A block that sees no echo for `release_calls` calls in a row is released to the creep: in an open
+ * room the sensor reads no echo once a hand is taken away, and without the release forward would stay blocked until
+ * something came back into range. The next echo below `stop_mm` blocks again.
  *
  * Plain C++11, no Arduino. Born in samples/01_arduino/10_smart_car.
  */
+
+#include <stdint.h>
 
 #include "core/diff_drive.h"
 
@@ -42,8 +46,10 @@ class ObstacleGuard {
      * @param stop_mm Forward is blocked below this range.
      * @param clear_mm Forward is allowed again above this range, at least `stop_mm`.
      * @param creep_v The most forward speed with no echo, 0 to 1.
+     * @param release_calls Calls of limit() in a row with no echo that release a block to the creep: 25 at 50 Hz is
+     *        0.5 s.
      */
-    ObstacleGuard(long stop_mm, long clear_mm, float creep_v) noexcept;
+    ObstacleGuard(long stop_mm, long clear_mm, float creep_v, uint8_t release_calls) noexcept;
 
     /**
      * @brief Limit `command` by the range ahead.
@@ -62,6 +68,8 @@ class ObstacleGuard {
     long stop_mm_;
     long clear_mm_;
     float creep_v_;
+    uint8_t release_calls_;
+    uint8_t no_echo_calls_;  // Calls in a row with no echo while blocked.
     bool is_blocked_;
 };
 
