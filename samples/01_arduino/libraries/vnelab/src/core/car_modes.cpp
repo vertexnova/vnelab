@@ -33,7 +33,7 @@ CarModeMachine::CarModeMachine(unsigned long arm_ms) noexcept
     , script_(0)
     , level_tenths_(kLevelStartTenths)
     , is_arming_(false)
-    , is_manual_guarded_(false) {}
+    , is_manual_guarded_(true) {}  // Manual driving starts with the guard on.
 
 bool CarModeMachine::handle(CarCommand command, uint8_t script, unsigned long now_ms) noexcept {
     switch (command) {

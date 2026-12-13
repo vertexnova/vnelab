@@ -18,8 +18,9 @@
  * runs its own small machine beside it (a script's rows, the avoid behaviour's look and turn steps).
  *
  *   IDLE     nothing moves. The state after reset and after every stop.
- *   FREE     manual driving by remote or keys, with no sensor limiting it. The operator watches the car.
- *   GUARDED  manual driving with the obstacle guard on.
+ *   GUARDED  manual driving by remote or keys with the obstacle guard on. An arrow enters it after reset.
+ *   FREE     the same with no sensor limiting it, chosen with the toggle. The operator watches the car.
+ *            The toggle's choice lasts until reset: a stop does not undo it.
  *   LINE, AVOID, SCRIPT  autonomous modes. Each arms for a time with the motors released before it runs.
  *
  * An event is a CarCommand. handle() takes the commands that come from keys and update() the one that comes from time

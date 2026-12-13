@@ -48,25 +48,26 @@ TEST(CarModeMachineTest, StopAlwaysReportsAChangeEvenWhenIdle) {
     EXPECT_TRUE(machine.handle(CarCommand::eStop, 0, 0));  // a stop always releases
 }
 
-TEST(CarModeMachineTest, AnArrowEntersFreeModeAndReportsOnlyTheChange) {
+TEST(CarModeMachineTest, AnArrowEntersGuardedModeAndReportsOnlyTheChange) {
     CarModeMachine machine(kArmMs);
 
     EXPECT_TRUE(machine.handle(CarCommand::eForward, 0, 0));
-    EXPECT_EQ(machine.mode(), CarMode::eFree);
-    EXPECT_FALSE(machine.isGuardOn());
+    EXPECT_EQ(machine.mode(), CarMode::eGuarded);
+    EXPECT_TRUE(machine.isGuardOn());
     EXPECT_FALSE(machine.handle(CarCommand::eLeft, 0, 10));  // already manual: no entry actions
-    EXPECT_EQ(machine.mode(), CarMode::eFree);
+    EXPECT_EQ(machine.mode(), CarMode::eGuarded);
 }
 
-TEST(CarModeMachineTest, TheToggleSwitchesBetweenFreeAndGuardedWhileDriving) {
+TEST(CarModeMachineTest, TheToggleSwitchesBetweenGuardedAndFreeWhileDriving) {
     CarModeMachine machine(kArmMs);
     machine.handle(CarCommand::eForward, 0, 0);
 
     EXPECT_TRUE(machine.handle(CarCommand::eToggleGuard, 0, 10));
+    EXPECT_EQ(machine.mode(), CarMode::eFree);
+    EXPECT_FALSE(machine.isGuardOn());
+    EXPECT_TRUE(machine.handle(CarCommand::eToggleGuard, 0, 20));
     EXPECT_EQ(machine.mode(), CarMode::eGuarded);
     EXPECT_TRUE(machine.isGuardOn());
-    EXPECT_TRUE(machine.handle(CarCommand::eToggleGuard, 0, 20));
-    EXPECT_EQ(machine.mode(), CarMode::eFree);
 }
 
 TEST(CarModeMachineTest, TheToggleOutsideManualDrivingChoosesTheNextArrowsMode) {
@@ -75,7 +76,18 @@ TEST(CarModeMachineTest, TheToggleOutsideManualDrivingChoosesTheNextArrowsMode) 
     EXPECT_FALSE(machine.handle(CarCommand::eToggleGuard, 0, 0));
     EXPECT_EQ(machine.mode(), CarMode::eIdle);
     EXPECT_TRUE(machine.handle(CarCommand::eRight, 0, 10));
-    EXPECT_EQ(machine.mode(), CarMode::eGuarded);
+    EXPECT_EQ(machine.mode(), CarMode::eFree);
+}
+
+TEST(CarModeMachineTest, AStopKeepsTheToggleChoice) {
+    CarModeMachine machine(kArmMs);
+    machine.handle(CarCommand::eForward, 0, 0);
+    machine.handle(CarCommand::eToggleGuard, 0, 10);
+
+    machine.handle(CarCommand::eStop, 0, 20);
+    machine.handle(CarCommand::eForward, 0, 30);
+
+    EXPECT_EQ(machine.mode(), CarMode::eFree);
 }
 
 TEST(CarModeMachineTest, AnAutonomousModeArmsFirst) {
@@ -113,7 +125,7 @@ TEST(CarModeMachineTest, AnArrowTakesOverDuringArming) {
     machine.handle(CarCommand::eLine, 0, 0);
 
     EXPECT_TRUE(machine.handle(CarCommand::eBack, 0, 500));
-    EXPECT_EQ(machine.mode(), CarMode::eFree);
+    EXPECT_EQ(machine.mode(), CarMode::eGuarded);
     EXPECT_FALSE(machine.isArming());
     EXPECT_FALSE(machine.update(5000));  // the old arming never ends into the old mode
 }
@@ -124,7 +136,7 @@ TEST(CarModeMachineTest, AnArrowTakesOverFromARunningMode) {
     machine.update(3000);
 
     EXPECT_TRUE(machine.handle(CarCommand::eLeft, 0, 4000));
-    EXPECT_EQ(machine.mode(), CarMode::eFree);
+    EXPECT_EQ(machine.mode(), CarMode::eGuarded);
 }
 
 TEST(CarModeMachineTest, ChoosingAModeAgainRestartsItsArming) {
@@ -167,7 +179,7 @@ TEST(CarModeMachineTest, NoneChangesNothing) {
     machine.handle(CarCommand::eForward, 0, 0);
 
     EXPECT_FALSE(machine.handle(CarCommand::eNone, 0, 10));
-    EXPECT_EQ(machine.mode(), CarMode::eFree);
+    EXPECT_EQ(machine.mode(), CarMode::eGuarded);
 }
 
 }  // namespace lab

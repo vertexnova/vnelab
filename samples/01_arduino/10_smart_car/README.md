@@ -71,7 +71,7 @@ After every reset the car is idle: the motors are released and nothing moves unt
 |---|---|---|
 | Drive while held: forward, back, left, right | up, down, left, right | `w`, `s`, `a`, `d` |
 | Stop: idle, motors released | OK or 0 | `x`, `0` or space |
-| Manual driving: free or guarded | 9 | `9` |
+| Manual driving: guarded (the default) or free | 9 | `9` |
 | Manual speed level, 0.3 to 1.0 | `*` slower, `#` faster | `-`, `+` |
 | Line follow | 1 | `1` |
 | Obstacle avoid | 2 | `2` |
@@ -82,18 +82,18 @@ Any other serial key stops the car, and a code from another remote is ignored. T
 | `md` | Mode | What moves the car | Limited by the guard | Ends |
 |---|---|---|---|---|
 | 0 | idle | nothing | - | - |
-| 4 | free | a held arrow | no | 0.3 s after the last repeat, or a stop |
-| 5 | guarded | a held arrow | yes | the same |
+| 5 | guarded | a held arrow | yes | 0.3 s after the last repeat, or a stop |
+| 4 | free | a held arrow | no | the same |
 | 1 | line | `LineFollower`, after 3 s | yes | a stop, or 1 s off the line |
 | 2 | avoid | `AvoidBehavior`, after 3 s | yes | a stop |
 | 3 | script | a scenario, after 3 s | yes | its last row, or a stop |
 
-An arrow takes over from any mode. Pressing `9` switches free and guarded, and outside manual driving it only chooses the mode of the next arrow. Free is the default: no sensor limits the car, and you watch it. In guarded and script modes forward stops short of anything closer than 200 mm and is allowed again above 300 mm, turning and reversing always work, and with no echo (nothing in 2 m, or something that absorbs the sound) forward is capped at `v` 0.25. The car has no sensor behind it, so reversing is never checked.
+An arrow takes over from any mode. Manual driving starts guarded after every reset. Pressing `9` switches guarded and free, and outside manual driving it only chooses the mode of the next arrow; the choice lasts until reset, so a stop does not undo it. In free mode no sensor limits the car, and you watch it. In guarded and script modes forward stops short of anything closer than 200 mm and is allowed again above 300 mm, turning and reversing always work, and with no echo (nothing in 2 m, or something that absorbs the sound) forward is capped at `v` 0.25. The car has no sensor behind it, so reversing is never checked.
 
 ```
  reset -> IDLE <--- OK / 0 / x, from every state
             |  arrow                  9
-            +-----------> FREE <------------> GUARDED       (an arrow takes over from every state)
+            +-----------> GUARDED <---------> FREE          (an arrow takes over from every state)
             |  1
             +-----------> LINE:   [arming 3 s] -> [on the line <-> searching] --off the line 1 s--> IDLE
             |  2
@@ -189,12 +189,12 @@ A scenario is limited by the obstacle guard like any autonomous mode: it needs a
 The lamp blinks at 5 Hz whenever the wheels are commanded still (idle, the wait, the pauses, blocked) and at 1 Hz while they are told to move. With `kMinDuty` 60, 0.5 maps to 60 + 0.5 x 195 = 157.5, rounded to 158; the ramp gets there in 20 ticks, 0.4 s. At the manual level 0.4 an arrow gives 60 + 0.4 x 195 = 138. Predicted lines (the real ones and the compile size line go here after the first run of this version):
 
 ```
-t_ms:9000,md:4,arm:0,st:0,v:0.40,w:0.00,mm:1210,ir:70,l:138,r:138
+t_ms:9000,md:5,arm:0,st:0,v:0.40,w:0.00,mm:1210,ir:70,l:138,r:138
 t_ms:12000,md:3,arm:1,st:0,v:0.00,w:0.00,mm:1210,ir:13,l:0,r:0
 t_ms:15040,md:3,arm:0,st:0,v:0.50,w:0.00,mm:1210,ir:13,l:158,r:158
 ```
 
-The first is the up arrow held in free mode (`ir:70` is 0x46), the others the square after key 3 (`ir:13` is 0x0D): arming for 3 s, then row 0. These lines are the firmware's commands, not wheel speeds: the car has no encoders. Measured car numbers, filled in after Try It: floor `kMinDuty` ___, speed ___ m/s at `v` 0.5, turn rate ___ rad/s at `w` 0.5.
+The first is the up arrow held in guarded mode, the default, with nothing closer than 300 mm (`ir:70` is 0x46), the others the square after key 3 (`ir:13` is 0x0D): arming for 3 s, then row 0. These lines are the firmware's commands, not wheel speeds: the car has no encoders. Measured car numbers, filled in after Try It: floor `kMinDuty` ___, speed ___ m/s at `v` 0.5, turn rate ___ rad/s at `w` 0.5.
 
 ### Try It
 
@@ -258,7 +258,7 @@ The car stops for what is in front of it, in every mode but the one where you wa
 
 ### Expected Output
 
-The first run is on the box, wheels off, and nothing here has run on the car yet. Predicted lines, for a hand held 150 mm in front of the sensor with `9` pressed for guarded mode and the up arrow held (`ir:70`; the arrow's level is 0.4):
+The first run is on the box, wheels off. There the guard has stopped the wheels at a hand and avoid mode has run its steps; the lines below are still predictions. For a hand held 150 mm in front of the sensor in guarded mode (the default) with the up arrow held (`ir:70`; the arrow's level is 0.4):
 
 ```
 t_ms:21160,md:5,arm:0,st:0,v:0.40,w:0.00,mm:480,ln:0,ir:70,l:138,r:138
@@ -266,11 +266,11 @@ t_ms:21180,md:5,arm:0,st:1,v:0.00,w:0.00,mm:150,ln:0,ir:70,l:130,r:130
 t_ms:21520,md:5,arm:0,st:1,v:0.00,w:0.00,mm:150,ln:0,ir:70,l:0,r:0
 ```
 
-The twist drops to 0 on the tick the range falls under 200 mm, but the duty ramps down by 8 a tick, so the wheels take 17 more ticks (0.34 s) to stop; that is the braking part of the stopping distance. In avoid mode (key 2) with a wall ahead: 3 s of arming, 0.7 s settling, cruising at `v` 0.4 (duty 138), then below 350 mm `st` goes 1 (halt), 2 (look right, the servo turns), 3 (look left), 4, then 6 with `w` of 0.5 toward the larger side, then 7 and cruising again.
+The twist drops to 0 on the tick the range falls under 200 mm, but the duty ramps down by 8 a tick, so the wheels take 17 more ticks (0.34 s) to stop; that is the braking part of the stopping distance. In avoid mode (key 2) with a wall ahead: 3 s of arming, 0.7 s settling, cruising at `v` 0.4 (duty 138), then below 350 mm `st` goes 1 (halt), 2 (look right, the servo turns when `kHasPanServo` is true), 3 (look left), 4, then 6 with `w` of 0.5 toward the larger side, then 7 and cruising again.
 
 ### Try It
 
-1. **Stopping distance.** Wheels on, on the floor, 1 m from a wall with a box at its foot. Press `9`, then drive the car at the wall by holding the up arrow at levels 0.4, 0.7 and 1.0 (`#`, `*`), and measure from the wall to the front of the car. Predict 0.34 `s` + the stop range, and compare. Then change `kGuardStopMm` so that the highest level stops 5 cm short of the wall.
+1. **Stopping distance.** Wheels on, on the floor, 1 m from a wall with a box at its foot. In guarded mode (the default), drive the car at the wall by holding the up arrow at levels 0.4, 0.7 and 1.0 (`#`, `*`), and measure from the wall to the front of the car. Predict 0.34 `s` + the stop range, and compare. Then change `kGuardStopMm` so that the highest level stops 5 cm short of the wall.
 2. **The band.** Hold a hand at 250 mm in front of the sensor while driving forward: it should not block (it was clear). Move it to 150 mm, then back to 250 mm: it stays blocked until 300 mm. Watch `st` and `mm`.
 3. **No echo.** Aim the car at a slanted piece of cardboard, then at a cushion, and read `mm`. Which one gives 0? What does forward do then?
 4. **Blind reverse.** In guarded mode reverse toward a wall. Does the car stop? Explain, and say what you would add to make it safe.

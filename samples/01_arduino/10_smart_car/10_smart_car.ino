@@ -15,10 +15,11 @@
 // mode; the mode produces a twist, a forward speed v and a turn rate w, each -1 to 1; the obstacle guard limits it
 // (in every mode but FREE); DiffDrive turns it into two ramped duties; and the two H-bridge channels drive them.
 //
-//   mode (md)  0 idle, 1 line, 2 avoid, 3 script (4 free and 5 guarded are the two ways to drive by hand)
+//   mode (md)  0 idle, 1 line, 2 avoid, 3 script (5 guarded and 4 free are the two ways to drive by hand)
 //   IDLE      after reset and after every stop: the motors are released, nothing moves.
-//   FREE      hold an arrow and the car drives; let go and it stops within 0.3 s. No sensor limits it: you watch it.
-//   GUARDED   the same, but forward stops short of anything ahead; turning and reversing still work.
+//   GUARDED   hold an arrow and the car drives; let go and it stops within 0.3 s. Forward stops short of anything
+//             ahead; turning and reversing still work. The arrows start in this mode.
+//   FREE      the same with no sensor limiting it, chosen with key 9 (9 again goes back): you watch it.
 //   LINE      after a 3 s wait the car follows a dark line on a light floor with its three sensors (LineFollower),
 //             and goes back to idle if it has been off the line for 1 s.
 //   AVOID     after a 3 s wait the car drives ahead; blocked, it stops, looks right and left with the pan servo and
@@ -27,7 +28,7 @@
 //
 // Remote and keys: see remote_keys.h. OK, 0 or x stop the car from every mode and win over any held arrow.
 //
-//   t_ms:90210,md:4,arm:0,st:0,v:0.40,w:0.00,mm:1210,ln:2,ir:70,l:138,r:138
+//   t_ms:90210,md:5,arm:0,st:0,v:0.40,w:0.00,mm:1210,ln:2,ir:70,l:138,r:138
 //
 // t_ms  the board's millis()
 // md    the mode above; arm is 1 while an autonomous mode waits to start

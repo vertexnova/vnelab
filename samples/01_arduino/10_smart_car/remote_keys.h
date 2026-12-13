@@ -17,7 +17,7 @@
 //   command                     remote button           Serial key
 //   stop: idle, motors released OK, 0                   x, 0, space
 //   drive while held            up, down, left, right   w, s, a, d
-//   manual: free <-> guarded    9                       9
+//   manual: guarded <-> free    9                       9
 //   manual speed level          * slower, # faster      - slower, + faster
 //   line follow                 1                       1
 //   obstacle avoid              2                       2
