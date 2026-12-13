@@ -19,6 +19,7 @@
 //   drive while held            up, down, left, right   w, s, a, d
 //   manual: free <-> guarded    9                       9
 //   manual speed level          * slower, # faster      - slower, + faster
+//   line follow                 1                       1
 //   obstacle avoid              2                       2
 //   test scenarios 1 to 5       3 to 7                  3 to 7
 //
@@ -53,6 +54,8 @@ inline Key fromIr(uint8_t command) {
             return {CarCommand::eStop, 0};
         case 0x5A:  // 9
             return {CarCommand::eToggleGuard, 0};
+        case 0x16:  // 1
+            return {CarCommand::eLine, 0};
         case 0x19:  // 2
             return {CarCommand::eAvoid, 0};
         case 0x42:  // *
@@ -90,6 +93,8 @@ inline Key fromSerial(int key) {
             return {CarCommand::eStop, 0};
         case '9':
             return {CarCommand::eToggleGuard, 0};
+        case '1':
+            return {CarCommand::eLine, 0};
         case '2':
             return {CarCommand::eAvoid, 0};
         case '-':

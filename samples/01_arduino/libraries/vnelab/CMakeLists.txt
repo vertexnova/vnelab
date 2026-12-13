@@ -30,8 +30,10 @@ add_library(vnelab_core STATIC
     src/core/diff_drive.cpp
     src/core/median_window.cpp
     src/core/min_mean_window.cpp
+    src/core/line_follower.cpp
     src/core/nec_decoder.cpp
     src/core/obstacle_guard.cpp
+    src/core/pid.cpp
     src/core/ramp.cpp
     src/core/rate_loop.cpp
     src/core/script_player.cpp
@@ -53,6 +55,7 @@ if(TARGET vnelab_fake_arduino)
         src/arduino/estop.cpp
         src/arduino/hbridge_motor.cpp
         src/arduino/ir_receiver.cpp
+        src/arduino/line_sensors.cpp
         src/arduino/pin_map.cpp
         src/arduino/range_sensor.cpp
         src/arduino/status_lamp.cpp

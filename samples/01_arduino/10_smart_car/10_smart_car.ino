@@ -15,24 +15,28 @@
 // mode; the mode produces a twist, a forward speed v and a turn rate w, each -1 to 1; the obstacle guard limits it
 // (in every mode but FREE); DiffDrive turns it into two ramped duties; and the two H-bridge channels drive them.
 //
-//   mode (md)  0 idle, 2 avoid, 3 script (4 free and 5 guarded are the two ways to drive by hand)
+//   mode (md)  0 idle, 1 line, 2 avoid, 3 script (4 free and 5 guarded are the two ways to drive by hand)
 //   IDLE      after reset and after every stop: the motors are released, nothing moves.
 //   FREE      hold an arrow and the car drives; let go and it stops within 0.3 s. No sensor limits it: you watch it.
 //   GUARDED   the same, but forward stops short of anything ahead; turning and reversing still work.
+//   LINE      after a 3 s wait the car follows a dark line on a light floor with its three sensors (LineFollower),
+//             and goes back to idle if it has been off the line for 1 s.
 //   AVOID     after a 3 s wait the car drives ahead; blocked, it stops, looks right and left with the pan servo and
 //             turns toward the side with more room (AvoidBehavior).
 //   SCRIPT    a scenario (square, straight, spins, arcs, speed steps) after a 3 s wait, then it ends still.
 //
 // Remote and keys: see remote_keys.h. OK, 0 or x stop the car from every mode and win over any held arrow.
 //
-//   t_ms:90210,md:4,arm:0,st:0,v:0.40,w:0.00,mm:1210,ir:70,l:138,r:138
+//   t_ms:90210,md:4,arm:0,st:0,v:0.40,w:0.00,mm:1210,ln:2,ir:70,l:138,r:138
 //
 // t_ms  the board's millis()
 // md    the mode above; arm is 1 while an autonomous mode waits to start
-// st    in AVOID the behaviour's step (0 cruise, 1 halt, 2 look right, 3 look left, 4 decide, 5 back up, 6 turn,
+// st    in LINE 1 while no sensor sees the line, else 0; in AVOID the behaviour's step (0 cruise, 1 halt, 2 look right,
+// 3 look left, 4 decide, 5 back up, 6 turn,
 //       7 settle), in SCRIPT the script's row, else 1 while the guard blocks forward and 0 when it does not
 // v, w  the twist after the guard
 // mm    the range ahead in millimetres from a median of the last pings, 0 for no reading
+// ln    the line sensors as a number: left 4, middle 2, right 1 (a sensor over the line adds its bit)
 // ir    the last remote command byte received, -1 for none
 // l, r  the signed duty on each side: + forward, - reverse, 0 released
 //
@@ -54,6 +58,7 @@ using vne::lab::Look;
 using Pattern = vne::lab::StatusLamp::Pattern;
 
 constexpr unsigned long kRateHz = 50;
+constexpr float kTickS = 1.0f / static_cast<float>(kRateHz);  // The Pid's time step.
 constexpr unsigned long kArmMs = 3000;     // Time to step back after choosing an autonomous mode, motors released.
 constexpr unsigned long kDeadmanMs = 300;  // A held key repeats about every 108 ms: two repeats may be lost.
 constexpr int kMinDuty = 60;               // The deadband: the smallest duty that turns a wheel. Measure it.
@@ -73,6 +78,10 @@ static_assert(kPanRightUs >= 700 && kPanLeftUs <= 2300, "SG90 pulses 700 to 2300
 // Avoid: cruise v, trigger range, halt, settle (after each servo move and each turn), turn w and time, back v and time.
 // The trigger is above the guard's stop range so a blocked car looks before the guard has to catch it.
 const vne::lab::AvoidConfig kAvoidConfig = {0.4f, 350, 400, 700, 0.5f, 600, 0.4f, 600};
+// Line: cruise v, share of it given up at the edge of the line, Pid kp, ki, kd on the position (-1 to 1), the largest
+// turn rate, and how long off the line counts as lost. With three sensors the position has only five values, so the
+// derivative stays small: a step of 0.5 in one 20 ms tick is 25 per second. Tune kp first, then kd.
+const vne::lab::LineConfig kLineConfig = {0.3f, 0.5f, 0.8f, 0.0f, 0.02f, 0.8f, 1000};
 static_assert(kGuardStopMm < 350, "avoid must start to look before the guard blocks");
 static_assert(kMinDuty >= 0 && kMinDuty <= kMaxDuty && kMaxDuty <= 255, "analogWrite takes 0 to 255");
 static_assert(kRampStepPwm > 0, "the duty must be able to change");
@@ -94,6 +103,9 @@ vne::lab::ScriptPlayer g_player;
 vne::lab::ObstacleGuard g_guard(kGuardStopMm, kGuardClearMm, kGuardCreepV);
 vne::lab::DiffDrive g_drive(kMinDuty, kMaxDuty, kRampStepPwm);
 vne::lab::AvoidBehavior g_avoid(kAvoidConfig);
+vne::lab::LineFollower g_follower(kLineConfig);
+// The ELEGOO line module pulls an output LOW over a dark line.
+vne::lab::LineSensors g_line(car_pins::kLineLeft, car_pins::kLineMiddle, car_pins::kLineRight, false);
 Servo g_pan;
 
 uint8_t g_ticks_since_ping = 0;
@@ -115,6 +127,9 @@ void enterMode(unsigned long now_ms) {
     const bool is_running_script = g_modes.mode() == CarMode::eScript && !g_modes.isArming();
     if (g_modes.mode() == CarMode::eAvoid && !g_modes.isArming()) {
         g_avoid.start(now_ms);
+    }
+    if (g_modes.mode() == CarMode::eLine && !g_modes.isArming()) {
+        g_follower.reset(now_ms);
     }
     if (is_running_script && g_modes.script() >= 1 && g_modes.script() <= scripts::kScenarioCount) {
         const scripts::Scenario& scenario = scripts::kScenarios[g_modes.script() - 1];
@@ -181,6 +196,7 @@ void setup() {
     g_right.begin();
     g_lamp.begin();
     g_range.begin();
+    g_line.begin();
     g_pan.attach(car_pins::kPanServo);
     g_pan.writeMicroseconds(kPanAheadUs);
     Serial.begin(115200);
@@ -205,6 +221,8 @@ void loop() {
         g_range.ping();
     }
     const long range_mm = vne::lab::echoUsToMm(g_range.medianUs());
+    const vne::lab::LineBits line_bits = g_line.read();
+    const long line_code = (line_bits.left ? 4 : 0) + (line_bits.middle ? 2 : 0) + (line_bits.right ? 1 : 0);
 
     // The mode decides the twist. Idle, and an autonomous mode that is still arming, hold still.
     vne::lab::Twist twist = {0.0f, 0.0f};
@@ -212,6 +230,14 @@ void loop() {
         case CarMode::eFree:
         case CarMode::eGuarded:
             twist = g_deadman.update(now_ms);
+            break;
+        case CarMode::eLine:
+            if (!g_modes.isArming()) {
+                twist = g_follower.update(line_bits.left, line_bits.middle, line_bits.right, kTickS, now_ms);
+                if (g_follower.isLost() && g_modes.finish()) {
+                    enterMode(now_ms);  // Off the line for too long: back to idle, released.
+                }
+            }
             break;
         case CarMode::eAvoid:
             if (!g_modes.isArming()) {
@@ -255,11 +281,14 @@ void loop() {
         state = g_player.row();
     } else if (is_avoiding) {
         state = static_cast<long>(g_avoid.state());
+    } else if (g_modes.mode() == CarMode::eLine && !g_modes.isArming()) {
+        state = g_follower.isSearching() ? 1 : 0;
     }
     vne::lab::TelemetryLine line(Serial);
     line.add(F("t_ms"), static_cast<long>(now_ms)).add(F("md"), static_cast<long>(g_modes.mode()));
     line.add(F("arm"), static_cast<long>(g_modes.isArming() ? 1 : 0)).add(F("st"), state);
-    line.add(F("v"), twist.v, 2).add(F("w"), twist.w, 2).add(F("mm"), range_mm).add(F("ir"), g_last_ir_command);
+    line.add(F("v"), twist.v, 2).add(F("w"), twist.w, 2).add(F("mm"), range_mm).add(F("ln"), line_code);
+    line.add(F("ir"), g_last_ir_command);
     line.add(F("l"), static_cast<long>(duty.left)).add(F("r"), static_cast<long>(duty.right));
     line.end();
 }

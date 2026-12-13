@@ -71,6 +71,7 @@ After every reset the car is idle: the motors are released and nothing moves unt
 | Stop: idle, motors released | OK or 0 | `x`, `0` or space |
 | Manual driving: free or guarded | 9 | `9` |
 | Manual speed level, 0.3 to 1.0 | `*` slower, `#` faster | `-`, `+` |
+| Line follow | 1 | `1` |
 | Obstacle avoid | 2 | `2` |
 | Test scenarios 1 to 5 (square, straight, spins, arcs, steps) | 3 to 7 | `3` to `7` |
 
@@ -81,6 +82,7 @@ Any other serial key stops the car, and a code from another remote is ignored. T
 | 0 | idle | nothing | - | - |
 | 4 | free | a held arrow | no | 0.3 s after the last repeat, or a stop |
 | 5 | guarded | a held arrow | yes | the same |
+| 1 | line | `LineFollower`, after 3 s | yes | a stop, or 1 s off the line |
 | 2 | avoid | `AvoidBehavior`, after 3 s | yes | a stop |
 | 3 | script | a scenario, after 3 s | yes | its last row, or a stop |
 
@@ -90,6 +92,8 @@ An arrow takes over from any mode. Pressing `9` switches free and guarded, and o
  reset -> IDLE <--- OK / 0 / x, from every state
             |  arrow                  9
             +-----------> FREE <------------> GUARDED       (an arrow takes over from every state)
+            |  1
+            +-----------> LINE:   [arming 3 s] -> [on the line <-> searching] --off the line 1 s--> IDLE
             |  2
             +-----------> AVOID:  [arming 3 s] -> [settle -> cruise -> halt -> look R -> look L -> decide -> turn] (loops)
             |  3 .. 7
@@ -98,7 +102,9 @@ An arrow takes over from any mode. Pressing `9` switches free and guarded, and o
 
 **Avoid mode** is a state machine of its own, `AvoidBehavior`, inside the AVOID mode. It cruises at `v` 0.4. A range under 350 mm stops the car, then the pan servo looks right, then left, waiting 0.7 s each time because the sensor's median of the last five pings needs that long to refill, and the car turns toward the side with more room. If both sides are under 350 mm it backs up first. After a turn it stands still for 0.7 s with the servo ahead, so it never drives on a stale reading. A side with no echo counts as far. The trigger (350 mm) is above the guard's stop range (200 mm), so the car looks before the guard has to catch it; the guard stays on underneath as the last line.
 
-Telemetry: `t_ms`, `md` (the mode above), `arm` (1 while a mode waits to start), `st` (the avoid step 0 to 7, the script's row, or 1 while the guard blocks forward), the twist `v` and `w` after the guard, `mm` (the range in millimetres, 0 for no reading), `ir` (the last remote command byte, -1 for none) and the signed duties `l` and `r`. For a logged run, start `vnelab-log`, then press a key.
+Telemetry: `t_ms`, `md` (the mode above), `arm` (1 while a mode waits to start), `st` (in line mode 1 while no sensor sees the line; in avoid mode the step 0 to 7; in script mode the row; otherwise 1 while the guard blocks forward), the twist `v` and `w` after the guard, `mm` (the range in millimetres, 0 for no reading), `ln` (the line sensors as a number: left 4, middle 2, right 1), `ir` (the last remote command byte, -1 for none) and the signed duties `l` and `r`. For a logged run, start `vnelab-log`, then press a key.
+
+**Line follow mode** reads the three sensors of the ELEGOO line module, which pull their output LOW over a dark line, and turns them into a position from -1 (line far to the left) to +1 with five values: left alone -1, left and middle -0.5, middle 0, middle and right +0.5, right alone +1. A `Pid` on that position gives the turn rate, with the sign flipped so that a line on the left turns the car left, and the speed falls from 0.3 to 0.15 at the edge of the line. With no sensor on the line the car keeps turning toward the side it was last seen on, and after 1 s it stops and goes back to idle, so a car that has left the track does not wander off. Set the module up first with the [`line_sensors`](../libraries/vnelab/examples/line_sensors/line_sensors.ino) example: turn each trimmer until `l`, `m` and `r` read 1 over black tape (19 mm electrical tape on a light floor works) and 0 over the floor, with the module 1 to 2 cm above it.
 
 ## Step 1 - Bring-up
 
@@ -247,6 +253,8 @@ The first is the up arrow held in free mode (`ir:70` is 0x46), the others the sq
 | Typing a key does nothing | The monitor is not at 115200, or another program (`vnelab-log`) holds the port. |
 | A remote button does nothing | The `ir` column shows the last code received. A different number means a different remote: read its codes with the `ir_receiver` example and edit `remote_keys.h`. If `ir` never changes, check the receiver's three wires and that the module faces the remote. |
 | Avoid mode never turns, or looks the wrong way | Check `kPanAheadUs` by eye: the sensor must look along the car when the servo is ahead. If right and left are swapped, swap `kPanRightUs` and `kPanLeftUs`. |
+| Line mode stops after a second, or never turns | The sensors never see the line. Check `ln` in the telemetry over the tape: it should show 2 for the middle sensor alone and 7 over a wide mark. Adjust the trimmers, and the height of the module over the floor. |
+| Line mode weaves, or leaves a curve | `kp` too high weaves and too low leaves the curve; `kd` too high shakes (the position moves in steps of 0.5). Tune `kp` first, at a low `kLineConfig` cruise speed. |
 | A scenario or guarded driving crawls at 0.25 | No echo: nothing within 2 m, or a soft or slanted surface. The guard treats no echo as unknown, not clear. Drive by hand in free mode, or aim at a wall. |
 | The car curves on a straight row | The two sides never match in open loop. Measure the curve; step 4 closes a loop around it. |
 

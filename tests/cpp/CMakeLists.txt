@@ -55,8 +55,10 @@ add_executable(vnelab_cpp_tests
     core/diff_drive_test.cpp
     core/median_window_test.cpp
     core/min_mean_window_test.cpp
+    core/line_follower_test.cpp
     core/nec_decoder_test.cpp
     core/obstacle_guard_test.cpp
+    core/pid_test.cpp
     core/ramp_test.cpp
     core/rate_loop_test.cpp
     core/script_player_test.cpp
@@ -66,6 +68,7 @@ add_executable(vnelab_cpp_tests
     arduino/estop_test.cpp
     arduino/hbridge_motor_test.cpp
     arduino/ir_receiver_test.cpp
+    arduino/line_sensors_test.cpp
     arduino/pin_map_test.cpp
     arduino/range_sensor_test.cpp
     arduino/status_lamp_test.cpp
