@@ -1,6 +1,6 @@
 # 01 Arduino
 
-Electronics and embedded control on the Uno, with the smart car kit's motors, H-bridge, servo, and ultrasonic on a breadboard. The track ends with two small robots: the assembled smart car, then a two-joint arm. Every later robot rests on these skills.
+Electronics and embedded control on the Uno, with the smart car kit's motors, H-bridge, servo, and ultrasonic on a breadboard. The track ends with a small robot: the assembled smart car. Every later robot rests on these skills; joint limits, forward and inverse kinematics and smooth moves come with the SO-101 in `04_follower`, on servos that report their position.
 
 - Hardware: Uno, breadboard, kit parts, multimeter, bench supply. Host: Mac or DGX Spark.
 - Back to Engineering nodes: Electronics Fundamentals, Circuits, Blink an LED, Soldering (https://www.backtoengineering.com/)
@@ -21,8 +21,7 @@ One folder per task, in order. Run and understand a sample before the next folde
 | [`07_servo`](07_servo/README.md) Servo | hobby servo pulses, position loop inside the servo, supply dip | SO-101 joints are smart servos; this is the simple version |
 | [`08_dc_motor_hbridge`](08_dc_motor_hbridge/README.md) DC motor and H-bridge | direction, speed, brake vs coast, stall current, flyback, shared ground | torque is current; the motor is where actions meet physics |
 | [`09_ultrasonic`](09_ultrasonic/README.md) Ultrasonic range | time of flight, speed of sound, median filter | real sensors are noisy; filtering trades noise for latency |
-| [`10_smart_car`](10_smart_car/README.md) Smart car, in four steps | bring-up, (v, w) drive, obstacle stop, line follow; the car's own pin map | the first whole robot: sense, decide, act, with a stop the driver cannot override |
-| [`11_two_joint_arm`](11_two_joint_arm/README.md) Two-joint arm | two servos as shoulder and elbow, joint limits, forward and inverse kinematics, smooth moves | the SO-101 is this arm with more joints; IK turns a target point into joint angles |
+| [`10_smart_car`](10_smart_car/README.md) Smart car, in four steps | bring-up, (v, w) drive, obstacle stop, line follow; the car's own pin map | the first whole robot: a remote, a guard no source of motion can skip, and two autonomous modes |
 
 ## Setup
 
@@ -65,10 +64,12 @@ The ELEGOO Smart Robot Car V3.0 Plus carries its own shield, and the shield fixe
 | D5, D6 | ENA (left side), ENB (right side), PWM on Timer0 | L298N_CONTROL |
 | D7, D8 | IN1, IN2: left side direction | L298N_CONTROL |
 | D9, D11 | IN3, IN4: right side direction | L298N_CONTROL |
-| D12 | IR receiver | Infrared Sensor |
+| D12 | IR receiver, read on a pin-change interrupt (no timer) | Infrared Sensor |
 | D13 | On-board `L` LED: the car's status lamp | - |
 | A4, A5 | Ultrasonic echo, trigger | Ultrasonic Sensor |
 | A0 to A3 | Free, on the shield's `IO` header | - |
+
+The left and right in the table are ELEGOO's. Which side each channel drives, and which IN pin is forward, depend on how the motor leads were plugged in: on our car channel A drives the right wheels. `10_smart_car` builds its sides from the measured wiring (step 1, What This Step Shows, item 3).
 
 The pack feeds the L298N and the Uno's `Vin` through the shield's L298N_POWER port. Each L298N channel drives the two motors on one side in parallel.
 

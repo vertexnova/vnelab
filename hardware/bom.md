@@ -6,7 +6,7 @@ Fill in the kit list at `samples/01_arduino/00_blink`. A task asks you to buy a 
 
 - [x] Multimeter
 - [x] Soldering iron
-- [x] 3D printer
+- [ ] 3D printer: none. Printed parts come with a kit or from a print service
 - [x] Bench power supply
 
 ## Boards and computers
@@ -39,9 +39,9 @@ Model: ELEGOO Smart Robot Car Kit V3.0 Plus, assembled (`01_arduino/10_smart_car
 |---|---|---|
 | Uno R3 + ELEGOO Smart Car Shield V3.0 | 1 | The shield fixes the car pin map: [Car pins](../samples/01_arduino/README.md#car-pins) |
 | DC gear motors (yellow TT) | 4 | Two per side, in parallel on one L298N channel |
-| H-bridge on the car | 1 | The kit's L298N module: 4 motor ports on 2 channels (ENA left side, ENB right side). Which port belongs to which channel: checked in step 1 |
+| H-bridge on the car | 1 | The kit's L298N module: 4 motor ports on 2 channels. ELEGOO's docs put ENA on the left side; on our car ENA drives the right side and ENB the left (measured with the remote, see `10_smart_car`) |
 | H-bridge on the breadboard | 1 | L298N red board (`01_arduino/08_dc_motor_hbridge`). Remove the ENA and ENB jumper caps |
-| SG90 servo | 1 | Pans the ultrasonic on the car (D3). `01_arduino/07_servo`; `01_arduino/11_two_joint_arm` needs two |
+| SG90 servo | 1 | Pans the ultrasonic on the car (D3), and `01_arduino/07_servo`. The first one jammed and was replaced |
 | Ultrasonic | 1 | HC-SR04, 4 pins, 5 V (`01_arduino/09_ultrasonic`). On the car: trigger A5, echo A4 |
 | Line tracking module | 1 | 3 IR reflectance channels: D2, D4, D10 (step 4) |
 | IR receiver and remote | 1 | D12. Not used in vnelab |

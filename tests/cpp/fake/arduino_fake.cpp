@@ -15,6 +15,11 @@
 #include <stdio.h>
 
 volatile uint8_t SREG = 0;
+volatile uint8_t PCICR = 0;
+volatile uint8_t PCIFR = 0;
+volatile uint8_t PCMSK0 = 0;
+volatile uint8_t PCMSK1 = 0;
+volatile uint8_t PCMSK2 = 0;
 
 namespace {
 
@@ -190,6 +195,11 @@ void reset() {
     }
     g_writes.clear();
     SREG = 0;
+    PCICR = 0;
+    PCIFR = 0;
+    PCMSK0 = 0;
+    PCMSK1 = 0;
+    PCMSK2 = 0;
 }
 
 void setMicros(unsigned long now_us) {

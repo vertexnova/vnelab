@@ -2,7 +2,7 @@
 
 From a blinking LED to a robot that learns. One task at a time, in order. Each task is a folder under `samples/`.
 
-Current task: [`samples/01_arduino/10_smart_car`](samples/01_arduino/10_smart_car/README.md), step 2 of 4 (drive; step 1's code lands with it)
+Current task: [`samples/01_arduino/10_smart_car`](samples/01_arduino/10_smart_car/README.md), steps 3 and 4 of 4 (the remote, the guard and avoid have run on the car; line follow is still to run). Next: the Raspberry Pi track, then the SO-101.
 
 ## How we work
 
@@ -35,7 +35,8 @@ The long-term picture (layers, loops, firmware growth, invariants) is in [docs/a
 - [x] [`01_arduino/08_dc_motor_hbridge`](samples/01_arduino/08_dc_motor_hbridge/README.md) DC motor and H-bridge: direction, speed, brake vs coast, stall current, flyback, shared ground
 - [ ] [`01_arduino/09_ultrasonic`](samples/01_arduino/09_ultrasonic/README.md) Ultrasonic range: time of flight, speed of sound, median filter
 - [ ] [`01_arduino/10_smart_car`](samples/01_arduino/10_smart_car/README.md) Smart car (ELEGOO V3.0 Plus), in four steps: bring-up (shield pin map, power path, each wheel with the wheels off), drive ((v, w) to wheel duties), obstacle stop (stopping distance, guard), line follow (first feedback controller)
-- [ ] [`01_arduino/11_two_joint_arm`](samples/01_arduino/11_two_joint_arm/README.md) Two-joint arm: two servos as shoulder and elbow, joint limits, forward kinematics, inverse kinematics to a point, smooth moves
+  - [x] Fit a new SG90 pan servo (the first jammed) and set `kHasPanServo` to true
+  - [ ] TODO: calibrate `kPanAheadUs` by eye (still the 1500 default), and run avoid mode with real looks
 
 ## 02 Raspberry Pi
 
@@ -129,7 +130,7 @@ The long-term picture (layers, loops, firmware growth, invariants) is in [docs/a
 
 ## Parts
 
-On the bench: Uno, breadboard, smart car kit, Raspberry Pi with camera, SO-101 kit, multimeter, soldering iron, 3D printer, bench supply.
+On the bench: Uno, breadboard, smart car kit, Raspberry Pi with camera, SO-101 kit, multimeter, soldering iron, bench supply. There is no 3D printer: printed parts come with a kit or from a print service.
 
 Inventory the kit in [`hardware/bom.md`](hardware/bom.md) at `01_arduino/00`. Buy only what a task needs and the kit lacks. Likely: MPU6050 IMU (`02_raspberry_pi/02`), VL53L0X ToF (`03_perception/05`), INA219 current sensor. Print a checkerboard and ArUco markers for `03_perception`.
 

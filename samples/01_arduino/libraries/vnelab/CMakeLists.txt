@@ -23,12 +23,20 @@ set(VNELAB_CXX_WARNINGS -Wall -Wextra -Werror)
 
 # Built with no Arduino include path at all: an #include <Arduino.h> in core/ fails to compile here.
 add_library(vnelab_core STATIC
+    src/core/avoid_behavior.cpp
+    src/core/car_modes.cpp
+    src/core/deadman.cpp
     src/core/debouncer.cpp
     src/core/diff_drive.cpp
     src/core/median_window.cpp
     src/core/min_mean_window.cpp
+    src/core/line_follower.cpp
+    src/core/nec_decoder.cpp
+    src/core/obstacle_guard.cpp
+    src/core/pid.cpp
     src/core/ramp.cpp
     src/core/rate_loop.cpp
+    src/core/script_player.cpp
     src/core/time_of_flight.cpp
 )
 target_include_directories(vnelab_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -46,6 +54,8 @@ if(TARGET vnelab_fake_arduino)
         src/arduino/car_pin_map.cpp
         src/arduino/estop.cpp
         src/arduino/hbridge_motor.cpp
+        src/arduino/ir_receiver.cpp
+        src/arduino/line_sensors.cpp
         src/arduino/pin_map.cpp
         src/arduino/range_sensor.cpp
         src/arduino/status_lamp.cpp

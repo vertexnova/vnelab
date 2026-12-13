@@ -27,9 +27,11 @@ namespace vne {
 namespace lab {
 namespace car_pins {
 
-constexpr uint8_t kLineLeft = 2;     ///< Line sensor, left. An input: the module drives it.
-constexpr uint8_t kPanServo = 3;     ///< SG90 under the ultrasonic. The Servo library times it with Timer1.
-constexpr uint8_t kLineMiddle = 4;   ///< Line sensor, middle. An input.
+constexpr uint8_t kLineLeft = 2;    ///< Line sensor, left. An input: the module drives it.
+constexpr uint8_t kPanServo = 3;    ///< SG90 under the ultrasonic. The Servo library times it with Timer1.
+constexpr uint8_t kLineMiddle = 4;  ///< Line sensor, middle. An input.
+// The left and right below are ELEGOO's. Which side a channel drives depends on how the motor leads were plugged in:
+// on our car channel A drives the right wheels, and 10_smart_car builds its sides from the measured wiring.
 constexpr uint8_t kEna = 5;          ///< L298N ENA: left side enable, PWM on Timer0.
 constexpr uint8_t kEnb = 6;          ///< L298N ENB: right side enable, PWM on Timer0.
 constexpr uint8_t kIn1 = 7;          ///< L298N IN1: left side direction.
@@ -37,7 +39,7 @@ constexpr uint8_t kIn2 = 8;          ///< L298N IN2: left side direction.
 constexpr uint8_t kIn3 = 9;          ///< L298N IN3: right side direction. Digital only: the Servo library owns its PWM.
 constexpr uint8_t kLineRight = 10;   ///< Line sensor, right. An input: the pin the bench map would drive.
 constexpr uint8_t kIn4 = 11;         ///< L298N IN4: right side direction.
-constexpr uint8_t kIrReceiver = 12;  ///< IR receiver. Not used in vnelab.
+constexpr uint8_t kIrReceiver = 12;  ///< IR receiver, read by IrReceiver on a pin-change interrupt (PCINT0 group).
 constexpr uint8_t kLamp = 13;        ///< The on-board L LED: the car's status lamp.
 constexpr uint8_t kEcho = A4;        ///< Ultrasonic echo. An input.
 constexpr uint8_t kTrigger = A5;     ///< Ultrasonic trigger. RangeSensor::begin() makes it an output.
