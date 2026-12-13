@@ -103,6 +103,6 @@ t_ms:12340,us:2917,md:2915,mm:499,rd:0,gn:1
 
 ## Where This Goes
 
-[`10_smart_car`](../10_smart_car/README.md) uses the same band as its obstacle stop (step 3): inside the band the car stops driving forward, but it can still turn and back away. There the echo timeout drops to about 12 ms (about 2 m of range), so one ping fits inside a 20 ms control tick.
+[`10_smart_car`](../10_smart_car/README.md) uses the same band as its obstacle stop ([step 3](../10_smart_car/step3_obstacle_stop.md)): inside the band the car stops driving forward, but it can still turn and back away. There the echo timeout drops to about 12 ms (about 2 m of range), so one ping fits inside a 20 ms control tick.
 
 Next: [`10_smart_car`](../10_smart_car/README.md).

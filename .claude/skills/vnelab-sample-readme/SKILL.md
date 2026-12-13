@@ -15,7 +15,7 @@ A sample README describes a sample. It is not an assignment: no "you write", no 
 
 ## Structure, in this order
 
-About 100 to 120 lines. Safety checks are never trimmed to meet that.
+About 100 to 120 lines. Safety checks are never trimmed to meet that. A large task built in steps keeps one folder: an overview `README.md` (safety, build, how to run it, a step table) and one `stepN_<name>.md` per step with sections 2 and 6 to 9; reference `samples/01_arduino/10_smart_car`.
 
 1. `# NN - Title`, then one or two sentences: what it is and what it proves.
 2. **What This Sample Shows**: up to 5 numbered items; the last is **Physical AI step**.

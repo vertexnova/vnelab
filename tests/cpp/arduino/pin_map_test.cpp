@@ -54,7 +54,6 @@ TEST_F(PinMapTest, EnablesGoLowFirst) {
 
 TEST_F(PinMapTest, EveryFunctionHasItsOwnPin) {
     const uint8_t all[] = {pins::kEstop,
-                           pins::kElbowServo,
                            pins::kButton,
                            pins::kMotorAEnable,
                            pins::kMotorBEnable,

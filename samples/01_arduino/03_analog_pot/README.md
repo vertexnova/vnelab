@@ -59,7 +59,7 @@ uv run --extra plot vnelab-plot samples/01_arduino/03_analog_pot/data/run.csv --
 
 ## Expected Output
 
-Compile: `Sketch uses 4466 bytes (13%)`, `Global variables use 213 bytes (10%)`, no warnings. With the knob parked, a line looks like `raw:819,avg:819.7,volts:4.01,deg:216.4,shown:216.3`. `vnelab-plot` on the committed run (recorded before the sketch moved onto the vnelab library; the line is the same):
+Compile: `Sketch uses 4466 bytes (13%)`, `Global variables use 213 bytes (10%)`, no warnings. With the knob parked, a line looks like `raw:819,avg:819.7,volts:4.01,deg:216.4,shown:216.3`. `vnelab-plot` on the committed run (recorded with the pre-library sketch; same line):
 
 ```
 run.csv: 1501 lines over 30.0 s, 50.0 lines/s
