@@ -21,7 +21,8 @@ The Arduino library of the `01_arduino` track: small, heap-free C++ that more th
 | `MinMeanWindow` | core | lowest and mean sample since the last take | 07 |
 | `MedianWindow` | core | median of the valid readings among the last 5 | 09 |
 | `echoUsToMm` | core | echo time to millimetres at 343 m/s | 09 |
-| `mixDiffDrive`, `dutyFromCommand` | core | a twist (v, w) to two wheel commands, and a command to a signed duty over the deadband | 10 |
+| `mixDiffDrive`, `dutyFromCommand`, `DiffDrive` | core | a twist (v, w) to two wheel commands, over the deadband and ramped, one tick at a time | 10 |
+| `ScriptPlayer` | core | a table of (v, w, ms) rows played on a fixed time grid | 10 |
 | `pins` | arduino | the track pin map, and every H-bridge pin low | all |
 | `car_pins` | arduino | the smart car's shield pin map, and every motor pin low | 10 |
 | `Button` | arduino | a button to GND with the pull-up, through `Debouncer` | 01 |

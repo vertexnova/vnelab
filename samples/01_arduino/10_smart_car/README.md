@@ -164,7 +164,7 @@ For the logged run: on the box with USB in, switch on and let the square end (la
 
 - **Floats on an 8-bit chip**: the Uno has no floating-point unit, so avr-gcc does float math in software, a few to a few tens of microseconds per operation. A handful per 20 ms tick is nothing. `core/diff_drive` stays plain C++11 and is tested on the host.
 - **Signed duty**: one `int` carries direction and size. `HBridgeMotor::drive()` maps it onto the bridge table and clamps at 255: `analogWrite()` keeps only the low 8 bits, so 300 would come out as 44.
-- **Ramp the signed duty**: `rampToward()` per wheel, so a reversal passes through 0, where `drive()` releases.
+- **Ramp the signed duty**: `DiffDrive` ramps each side with `rampToward()` and holds exactly 0 for one tick when the sign flips, where `drive()` releases the side, so the direction pins never flip under a duty.
 - **A script is a table**: rows of (v, w, ms) in a `const` array, one per scenario. It is an open-loop policy indexed by time: the first policy this car runs.
 - **Const tables live in RAM**: avr-gcc copies a `const` global array into RAM at startup, because flash needs other instructions to read. The five scripts take 34 rows x 10 bytes = 340 of the 2048 bytes. `PROGMEM` would keep them in flash, at the cost of copying each row out with `memcpy_P()`.
 - **Keys without waiting**: `Serial.available()` and `Serial.read()` return at once, so reading keys fits in the 20 ms tick. A stop key releases both sides on that tick, with no ramp.
@@ -178,8 +178,9 @@ For the logged run: on the box with USB in, switch on and let the square end (la
 
 ### Code Structure
 
-- [`10_smart_car.ino`](10_smart_car.ino): the sample sketch from this step on. It holds the five scripts (`struct Segment { float v; float w; uint16_t ms; };`, one `const` table each whose first row is the wait, indexed by `struct Scenario`), `kMinDuty`, `kMaxDuty` (255), `kTurnMs` and `kStartScenario`. Each tick runs `readKeys()`, `advanceRow()`, then the row's (v, w) through `mixDiffDrive()`, `dutyFromCommand()` per wheel, `rampToward()` and `drive()`. The right side is `HBridgeMotor(kEnb, kIn4, kIn3)` unless the wheel check says otherwise.
-- [`diff_drive.h`](../libraries/vnelab/src/core/diff_drive.h) and [`diff_drive.cpp`](../libraries/vnelab/src/core/diff_drive.cpp) in `core/`: plain functions and one type, no Arduino. A twist or command that is not a number counts as 0, so a bad command stops the wheel.
+- [`10_smart_car.ino`](10_smart_car.ino): the sample sketch from this step on. It holds the five scripts (`struct Segment { float v; float w; uint16_t ms; };`, one `const` table each whose first row is the wait, indexed by `struct Scenario`), `kMinDuty`, `kMaxDuty` (255), `kTurnMs` and `kStartScenario`. Each tick runs `readKeys()`, then `ScriptPlayer::update()` gives the row's twist and `DiffDrive::update()` turns it into two ramped duties for `drive()`. The right side is `HBridgeMotor(kEnb, kIn4, kIn3)` unless the wheel check says otherwise.
+- [`diff_drive.h`](../libraries/vnelab/src/core/diff_drive.h) and [`diff_drive.cpp`](../libraries/vnelab/src/core/diff_drive.cpp) in `core/`: two functions, `Twist`, `WheelDuty` and the `DiffDrive` class, no Arduino. A twist or command that is not a number counts as 0, so a bad command stops the wheel.
+- [`script_player.h`](../libraries/vnelab/src/core/script_player.h) in `core/`: `Segment` and `ScriptPlayer`, which holds each row for its time on a fixed grid and ends still after the last row. The scenario tables stay in the sketch.
 
   ```cpp
   struct WheelCommand { float left; float right; };  // each -1 to 1, positive forward

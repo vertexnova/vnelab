@@ -25,6 +25,7 @@
 #include "core/min_mean_window.h"
 #include "core/ramp.h"
 #include "core/rate_loop.h"
+#include "core/script_player.h"
 #include "core/time_of_flight.h"
 
 // The board: pins, interrupts, Serial.

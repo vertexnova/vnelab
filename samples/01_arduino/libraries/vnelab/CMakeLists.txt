@@ -29,6 +29,7 @@ add_library(vnelab_core STATIC
     src/core/min_mean_window.cpp
     src/core/ramp.cpp
     src/core/rate_loop.cpp
+    src/core/script_player.cpp
     src/core/time_of_flight.cpp
 )
 target_include_directories(vnelab_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)

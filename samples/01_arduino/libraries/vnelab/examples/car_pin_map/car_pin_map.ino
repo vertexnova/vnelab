@@ -146,7 +146,7 @@ void loop() {
         g_left.brake();
         g_right.brake();
     } else {
-        // Ramp the signed duty: a reversal passes through 0, where drive() releases the side for a tick.
+        // Ramp the signed duty. A reversal crosses 0 inside one step (6 to -2), a duty too small to turn a wheel.
         g_left_pwm = vne::lab::rampToward(g_left_pwm, leftDirection(g_phase) * kTestPwm, kRampStepPwm);
         g_right_pwm = vne::lab::rampToward(g_right_pwm, rightDirection(g_phase) * kTestPwm, kRampStepPwm);
         g_left.drive(g_left_pwm);

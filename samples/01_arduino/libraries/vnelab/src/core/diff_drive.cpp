@@ -11,6 +11,8 @@
 
 #include "core/diff_drive.h"
 
+#include "core/ramp.h"
+
 namespace vne {
 namespace lab {
 
@@ -41,6 +43,13 @@ int liftedDuty(float size, int min_duty, int max_duty) noexcept {
     return static_cast<int>(duty + 0.5f);
 }
 
+// One ramp step that stops at 0 when the direction changes: from +6 toward -158 the next duty is 0, not -2. So the
+// side is released for one tick and its direction pins never flip under a duty.
+int rampThroughZero(int current, int target, int max_step) noexcept {
+    const bool is_reversal = (current > 0 && target < 0) || (current < 0 && target > 0);
+    return rampToward(current, is_reversal ? 0 : target, max_step);
+}
+
 }  // namespace
 
 WheelCommand mixDiffDrive(float v, float w) noexcept {
@@ -66,6 +75,30 @@ int dutyFromCommand(float u, int min_duty, int max_duty) noexcept {
         return -liftedDuty(-u, min_duty, max_duty);
     }
     return 0;
+}
+
+DiffDrive::DiffDrive(int min_duty, int max_duty, int ramp_step) noexcept
+    : min_duty_(min_duty)
+    , max_duty_(max_duty)
+    , ramp_step_(ramp_step)
+    , duty_{0, 0} {}
+
+WheelDuty DiffDrive::update(const Twist& target) noexcept {
+    const WheelCommand wheels = mixDiffDrive(target.v, target.w);
+    const int left_target = dutyFromCommand(wheels.left, min_duty_, max_duty_);
+    const int right_target = dutyFromCommand(wheels.right, min_duty_, max_duty_);
+    duty_.left = rampThroughZero(duty_.left, left_target, ramp_step_);
+    duty_.right = rampThroughZero(duty_.right, right_target, ramp_step_);
+    return duty_;
+}
+
+void DiffDrive::release() noexcept {
+    duty_.left = 0;
+    duty_.right = 0;
+}
+
+WheelDuty DiffDrive::duty() const noexcept {
+    return duty_;
 }
 
 }  // namespace lab

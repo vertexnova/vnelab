@@ -129,5 +129,61 @@ TEST(DiffDriveTest, NotANumberGivesZeroDuty) {
     EXPECT_EQ(dutyFromCommand(kNotANumber, kMinDuty, kMaxDuty), 0);
 }
 
+TEST(DiffDriveTest, TheClassRampsTowardTheTargetDuty) {
+    DiffDrive drive(kMinDuty, kMaxDuty, 8);
+
+    const WheelDuty first = drive.update({0.5f, 0.0f});
+    EXPECT_EQ(first.left, 8);
+    EXPECT_EQ(first.right, 8);
+
+    WheelDuty duty = first;
+    int ticks = 1;
+    while (duty.left != 158 && ticks < 100) {
+        duty = drive.update({0.5f, 0.0f});
+        ++ticks;
+    }
+    EXPECT_EQ(ticks, 20);  // 158 in steps of 8: 0.4 s at 50 Hz.
+    EXPECT_EQ(duty.right, 158);
+}
+
+TEST(DiffDriveTest, AReversalStopsAtZeroForOneTick) {
+    // 158 - 19 x 8 = 6, and a plain ramp would go on to -2. The direction change holds 0 for a tick first.
+    DiffDrive drive(kMinDuty, kMaxDuty, 8);
+    for (int i = 0; i < 30; ++i) {
+        drive.update({0.5f, 0.0f});
+    }
+
+    bool passed_zero = false;
+    for (int i = 0; i < 60; ++i) {
+        const WheelDuty duty = drive.update({-0.5f, 0.0f});
+        passed_zero = passed_zero || duty.left == 0;
+    }
+
+    EXPECT_TRUE(passed_zero);
+    EXPECT_EQ(drive.duty().left, -158);
+}
+
+TEST(DiffDriveTest, ReleaseDropsBothDutiesAtOnce) {
+    DiffDrive drive(kMinDuty, kMaxDuty, 8);
+    for (int i = 0; i < 30; ++i) {
+        drive.update({0.0f, 0.5f});
+    }
+
+    drive.release();
+
+    EXPECT_EQ(drive.duty().left, 0);
+    EXPECT_EQ(drive.duty().right, 0);
+    EXPECT_EQ(drive.update({0.0f, 0.5f}).right, 8);  // and the next motion ramps from rest
+}
+
+TEST(DiffDriveTest, TheClassTreatsNotANumberAsStill) {
+    DiffDrive drive(kMinDuty, kMaxDuty, 8);
+
+    const WheelDuty duty = drive.update({kNotANumber, kNotANumber});
+
+    EXPECT_EQ(duty.left, 0);
+    EXPECT_EQ(duty.right, 0);
+}
+
 }  // namespace lab
 }  // namespace vne

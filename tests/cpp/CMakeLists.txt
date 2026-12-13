@@ -54,6 +54,7 @@ add_executable(vnelab_cpp_tests
     core/min_mean_window_test.cpp
     core/ramp_test.cpp
     core/rate_loop_test.cpp
+    core/script_player_test.cpp
     core/time_of_flight_test.cpp
     arduino/button_test.cpp
     arduino/car_pin_map_test.cpp
