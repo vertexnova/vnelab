@@ -41,7 +41,7 @@
 namespace pins = vne::lab::pins;  // The track pin map in ../README.md.
 
 // The map gives A0 to the pot and A1 to the analog probe. Neither is wired in 09, so they drive the LEDs here.
-// The LEDs can stay for 11, where the same band stops the car.
+// 10_smart_car uses the same band as its obstacle stop.
 constexpr uint8_t kGreenPin = pins::kPot;
 constexpr uint8_t kRedPin = pins::kProbe;
 

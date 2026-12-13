@@ -52,7 +52,7 @@ uv run --extra plot vnelab-plot samples/01_arduino/04_pwm/data/run.csv --save ru
 
 ## Expected Output
 
-Compile: `Sketch uses 5158 bytes (15%)`, `Global variables use 212 bytes (10%)`, no warnings. The LED brightens over about 17 s and dims over the next 17. Lines such as `pwm:120,duty:0.470,freq_hz:493.1,high_us:954,low_us:1074`. `vnelab-plot` on the committed run (recorded before the sketch moved onto the vnelab library; the line is the same):
+Compile: `Sketch uses 5158 bytes (15%)`, `Global variables use 212 bytes (10%)`, no warnings. The LED brightens over about 17 s and dims over the next 17. Lines such as `pwm:120,duty:0.470,freq_hz:493.1,high_us:954,low_us:1074`. `vnelab-plot` on the committed run (recorded with the pre-library sketch; same line):
 
 ```
 run.csv: 145 lines over 36.0 s, 4.0 lines/s

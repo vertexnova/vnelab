@@ -2,14 +2,14 @@
 
 From a blinking LED to a robot that learns. One task at a time, in order. Each task is a folder under `samples/`.
 
-Current task: [`samples/01_arduino/10_smart_car`](samples/01_arduino/10_smart_car/README.md), steps 3 and 4 of 4 (the remote, the guard and avoid have run on the car; line follow is still to run). Next: the Raspberry Pi track, then the SO-101.
+Current task: [`samples/02_raspberry_pi/00_os_ssh_uv`](samples/02_raspberry_pi/00_os_ssh_uv/README.md), the first task of the Raspberry Pi track. The Arduino track is done. Next: the rest of the Pi track, then the SO-101.
 
 ## How we work
 
 - You do the hardware setup and write the code. Notes are optional: add a `notes.md` to any task folder if you want one.
 - Claude writes the task README before you start, answers questions during it, reviews the code after, then ticks the box here and moves "Current task" to the next folder.
-- A task is done when you have run it, seen the expected output, and understood the Key Concepts. Then the next folder.
-- A large task is built in steps, one branch and pull request per step. Its sketch and README grow by one step each time (`01_arduino/10_smart_car`).
+- A task is done when you have run it, seen the expected output, and understood the Key Concepts. Then the next folder. A track can be closed with some measurements still open: they are listed under the track as follow-ups, and are not part of what made it done.
+- A large task is built in steps, one branch and pull request per step. Its sketch grows by one step each time; its folder has an overview `README.md` and one `stepN_<name>.md` per step (`01_arduino/10_smart_car`).
 - Code that works and gets reused moves from `samples/` into `src/vertexnova/lab/` (Python) or `samples/01_arduino/libraries/vnelab/` (Arduino C++), with a test.
 
 ## Choices
@@ -24,19 +24,25 @@ The long-term picture (layers, loops, firmware growth, invariants) is in [docs/a
 
 ## 01 Arduino
 
-- [ ] [`01_arduino/00_blink`](samples/01_arduino/00_blink/README.md) Blink and the toolchain: compile, upload, Ohm's law, LED current on the meter
+- [x] [`01_arduino/00_blink`](samples/01_arduino/00_blink/README.md) Blink and the toolchain: compile, upload, Ohm's law, LED current on the meter
 - [x] [`01_arduino/01_button`](samples/01_arduino/01_button/README.md) Button: digital input, pull-up, debounce, edge detection
 - [x] [`01_arduino/02_serial_plot`](samples/01_arduino/02_serial_plot/README.md) Serial print and plotter: telemetry, baud rate, Serial Plotter
 - [x] [`01_arduino/03_analog_pot`](samples/01_arduino/03_analog_pot/README.md) Analog pot: ADC, voltage divider, quantization, counts to degrees
-- [ ] [`01_arduino/04_pwm`](samples/01_arduino/04_pwm/README.md) PWM: duty cycle, frequency, average volts on the meter
-- [ ] [`01_arduino/05_fixed_rate_loop`](samples/01_arduino/05_fixed_rate_loop/README.md) Fixed-rate loop: millis() scheduling without delay(), loop jitter
-- [ ] [`01_arduino/06_estop_lcd`](samples/01_arduino/06_estop_lcd/README.md) Estop and LCD: interrupt, latch, I2C bus, LCD
+- [x] [`01_arduino/04_pwm`](samples/01_arduino/04_pwm/README.md) PWM: duty cycle, frequency, average volts on the meter
+- [x] [`01_arduino/05_fixed_rate_loop`](samples/01_arduino/05_fixed_rate_loop/README.md) Fixed-rate loop: millis() scheduling without delay(), loop jitter
+- [x] [`01_arduino/06_estop_lcd`](samples/01_arduino/06_estop_lcd/README.md) Estop and LCD: interrupt, latch, I2C bus, LCD
 - [x] [`01_arduino/07_servo`](samples/01_arduino/07_servo/README.md) Servo: hobby servo pulses, position loop inside the servo, supply dip
 - [x] [`01_arduino/08_dc_motor_hbridge`](samples/01_arduino/08_dc_motor_hbridge/README.md) DC motor and H-bridge: direction, speed, brake vs coast, stall current, flyback, shared ground
-- [ ] [`01_arduino/09_ultrasonic`](samples/01_arduino/09_ultrasonic/README.md) Ultrasonic range: time of flight, speed of sound, median filter
-- [ ] [`01_arduino/10_smart_car`](samples/01_arduino/10_smart_car/README.md) Smart car (ELEGOO V3.0 Plus), in four steps: bring-up (shield pin map, power path, each wheel with the wheels off), drive ((v, w) to wheel duties), obstacle stop (stopping distance, guard), line follow (first feedback controller)
-  - [x] Fit a new SG90 pan servo (the first jammed) and set `kHasPanServo` to true
-  - [ ] TODO: calibrate `kPanAheadUs` by eye (still the 1500 default), and run avoid mode with real looks
+- [x] [`01_arduino/09_ultrasonic`](samples/01_arduino/09_ultrasonic/README.md) Ultrasonic range: time of flight, speed of sound, median filter
+- [x] [`01_arduino/10_smart_car`](samples/01_arduino/10_smart_car/README.md) Smart car (ELEGOO V3.0 Plus), in four steps: bring-up (shield pin map, power path, each wheel with the wheels off), drive ((v, w) to wheel duties), obstacle stop (stopping distance, guard), line follow (first feedback controller)
+
+Follow-ups: the track is closed with these runs still open, and the READMEs mark them as predicted or blank. Smart car step 4 (line follow) has run only in the host tests, not yet on the car.
+
+- `09_ultrasonic`: record a run with tape-measured holds, then commit `data/run.csv` and the plot.
+- `10_smart_car` step 2: measure the floor `kMinDuty`, the speed at `v` 0.5 and the turn rate at `w` 0.5.
+- `10_smart_car` step 3: calibrate `kPanAheadUs` by eye (still the 1500 default) and run avoid mode with real looks.
+- `10_smart_car` step 4: run line follow on the car.
+- `10_smart_car`: paste the real telemetry lines and compile sizes over the predicted ones.
 
 ## 02 Raspberry Pi
 
@@ -137,7 +143,7 @@ Inventory the kit in [`hardware/bom.md`](hardware/bom.md) at `01_arduino/00`. Bu
 ## Reading
 
 - Control: Brian Douglas, Control Systems Lectures (YouTube). Tracks 01, 04.
-- Robotics: Lynch and Park, Modern Robotics (free PDF and Coursera). Tracks 01 (task 11), 04, 07.
+- Robotics: Lynch and Park, Modern Robotics (free PDF and Coursera). Tracks 04, 07.
 - RL: OpenAI Spinning Up; Sutton and Barto, Reinforcement Learning. Track 08.
 - Robot learning papers: ACT (ALOHA), Diffusion Policy, OpenVLA, pi0, GR00T N1. Tracks 06, 09.
 - Docs: LeRobot, MuJoCo, Isaac Lab, mjlab.

@@ -26,7 +26,7 @@ The Arduino library of the `01_arduino` track: small, heap-free C++ that more th
 | `AvoidBehavior` | core | drive ahead; when blocked stop, look right and left, turn toward the side with more room | 10 |
 | `Pid` | core | proportional, integral and derivative control with an integral clamp, no derivative kick and an output clamp | 10 |
 | `linePosition`, `LineFollower` | core | three line sensors to a position, a Pid on it, slowing in curves, stopping when lost | 10 |
-| `CarModeMachine` | core | the car's top-level state machine: idle, free, guarded, script (line and avoid next) with arming and a stop that always wins | 10 |
+| `CarModeMachine` | core | the car's top-level state machine: idle, guarded, free, line, avoid and script, with arming and a stop that always wins | 10 |
 | `Deadman` | core | hold a twist only while it is refreshed: hold-to-drive, and the shape of a host timeout | 10 |
 | `ObstacleGuard` | core | limit forward speed by the range ahead, with hysteresis and a creep when there is no echo | 10 |
 | `NecDecoder` | core | the NEC remote protocol from falling-edge times, integers only | 10 |
@@ -42,7 +42,7 @@ The Arduino library of the `01_arduino` track: small, heap-free C++ that more th
 | `HBridgeMotor` | arduino | one L298N channel: forward, reverse, brake, release, and `drive()` from one signed duty | 08, 10 |
 | `RangeSensor` | arduino | HC-SR04 ping, through `MedianWindow` | 09 |
 
-Numbers are `samples/01_arduino` tasks. Each module has one example in [`examples/`](examples/). Planned: `ServoJoint` (task 11) and `LineProtocol` (`02_raspberry_pi/04`).
+Numbers are `samples/01_arduino` tasks. Each module has one example in [`examples/`](examples/). Planned: `LineProtocol` (`02_raspberry_pi/04`).
 
 ## Layout
 

@@ -45,7 +45,7 @@ uv run --extra plot vnelab-plot samples/01_arduino/05_fixed_rate_loop/data/run.c
 
 ## Expected Output
 
-Compile: `Sketch uses 3452 bytes (10%)`, `Global variables use 222 bytes (10%)`, no warnings. The lamp blinks slowly for 5 s, once a second for 15 s, then slowly again. The committed run (recorded before the sketch moved onto the vnelab library; the line is the same), split by mode, first 2 lines of each skipped; jitter is the 90th percentile of |dt_us - 20000|:
+Compile: `Sketch uses 3452 bytes (10%)`, `Global variables use 222 bytes (10%)`, no warnings. The lamp blinks slowly for 5 s, once a second for 15 s, then slowly again. The committed run (recorded with the pre-library sketch; same line), split by mode, first 2 lines of each skipped; jitter is the 90th percentile of |dt_us - 20000|:
 
 | Mode | Scheduler | Lines | Mean gap (us) | Rate (Hz) | Jitter (us) | Worst error (us) |
 |---|---|---|---|---|---|---|

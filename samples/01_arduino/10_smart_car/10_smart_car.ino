@@ -32,9 +32,9 @@
 //
 // t_ms  the board's millis()
 // md    the mode above; arm is 1 while an autonomous mode waits to start
-// st    in LINE 1 while no sensor sees the line, else 0; in AVOID the behaviour's step (0 cruise, 1 halt, 2 look right,
-// 3 look left, 4 decide, 5 back up, 6 turn,
-//       7 settle), in SCRIPT the script's row, else 1 while the guard holds forward and 0 when it does not
+// st    in LINE 1 while no sensor sees the line, else 0; in AVOID the behaviour's step (0 cruise, 1 halt,
+//       2 look right, 3 look left, 4 decide, 5 back up, 6 turn, 7 settle); in SCRIPT the script's row; else 1 while
+//       the guard holds forward and 0 when it does not
 // v, w  the twist after the guard
 // mm    the range ahead in millimetres from a median of the last pings, 0 for no reading
 // ln    the line sensors as a number: left 4, middle 2, right 1 (a sensor over the line adds its bit)
@@ -71,9 +71,9 @@ constexpr long kGuardStopMm = 200;               // Forward is blocked below thi
 constexpr long kGuardClearMm = 300;              // And allowed again above this one.
 constexpr float kGuardCreepV = 0.25f;            // The most forward speed when no echo comes back.
 constexpr uint8_t kGuardReleaseTicks = 25;       // 0.5 s of no echo releases a block to the creep (open room).
-// Our first SG90 jammed and buzzed in place; the new one swings freely. Set kHasPanServo to false for a servo that
-// is jammed or missing: it then gets no pulses at all, so it cannot stall, heat or put noise on the IR receiver's
-// supply, and avoid mode reads ahead at both looks (blocked, it backs up and turns right).
+// Set kHasPanServo to false for a servo that is jammed or missing: it then gets no pulses at all, so it cannot
+// stall, heat or put noise on the IR receiver's supply, and avoid mode reads ahead at both looks (blocked, it backs
+// up and turns right).
 // TODO(servo): calibrate kPanAheadUs by eye with the remote (it is still the 1500 default); keep the sides 600 us
 // either side of it.
 constexpr bool kHasPanServo = true;

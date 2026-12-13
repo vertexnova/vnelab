@@ -4,7 +4,7 @@ The curriculum, in order. Ten tracks, one folder per task, numbered from `00` wi
 
 | Track | What you build |
 |---|---|
-| [`01_arduino`](01_arduino/README.md) | Electronics and embedded control on the Uno, ending in a two-joint arm and the smart car |
+| [`01_arduino`](01_arduino/README.md) | Electronics and embedded control on the Uno, ending in the smart car |
 | [`02_raspberry_pi`](02_raspberry_pi/README.md) | The robot computer, the camera, and a behavior-cloned car |
 | [`03_perception`](03_perception/README.md) | Cameras as measuring instruments |
 | [`04_follower`](04_follower/README.md) | The SO-101 follower arm, programmed directly |
@@ -38,6 +38,8 @@ Each README follows the VertexNova sample format, as in `vneevents/examples/` an
 - **Code Structure** (the sketch, the library modules it uses, their tests), **Troubleshooting** (3 rows), **Where This Goes** (one line, then Next).
 
 Aim for 100 to 120 lines, so a README can be revised in one sitting. Safety checks are never trimmed.
+
+A large task built in steps (`01_arduino/10_smart_car`) keeps one folder: `README.md` is the overview (safety, build, how to run it, a step table), and each step has its own `stepN_<name>.md` in the same format.
 
 A README that says "Not started" is a placeholder. The full one is written when that task begins. Notes are optional: add a `notes.md` to a task folder if you want one.
 

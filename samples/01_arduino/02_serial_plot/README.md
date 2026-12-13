@@ -51,7 +51,7 @@ Opening the port resets the Uno, so the logger waits two seconds, flushes, and d
 
 ## Expected Output
 
-Compile: `Sketch uses 5018 bytes (15%)`, `Global variables use 216 bytes (10%)`, no warnings. On the monitor, 50 lines a second such as `sine:0.98,button:0,a1_v:3.38,vcc_v:5.00`. `vnelab-plot` on the committed run (recorded before the sketch moved onto the vnelab library; the line is byte-for-byte the same):
+Compile: `Sketch uses 5018 bytes (15%)`, `Global variables use 216 bytes (10%)`, no warnings. On the monitor, 50 lines a second such as `sine:0.98,button:0,a1_v:3.38,vcc_v:5.00`. `vnelab-plot` on the committed run (recorded with the pre-library sketch; same line):
 
 ```
 run.csv: 1420 lines over 28.4 s, 50.0 lines/s

@@ -43,13 +43,13 @@ The fast inner loop keeps the hardware stable and safe, and runs on the microcon
 
 | Stage | Compute | Link | Body |
 |---|---|---|---|
-| `01_arduino` | Mac or Spark | USB serial | Uno + breadboard, then the assembled car (shield, L298N + 4 motors, ultrasonic, line sensors), then a two-joint arm |
+| `01_arduino` | Mac or Spark | USB serial | Uno + breadboard, then the assembled car (shield, L298N + 4 motors, ultrasonic, line sensors) |
 | `02_raspberry_pi` | Pi on the car, Mac over Wi-Fi, Spark trains | USB serial, Wi-Fi | car + camera |
 | `04` to `06`, SO-101 | Mac or Pi runs, Spark trains | USB to the servo bus board, USB cameras | 6 smart servos |
 | `07` to `09` | Spark | - | MuJoCo / Isaac Lab twin + the real arm |
 | `10_capstone` | Pi or Jetson-class + MCU | serial + servo bus | car base + SO-101 |
 
-Power: the Uno's logic runs on USB 5 V throughout. Actuators leave USB as they appear. In `01_arduino/07_servo` the two servos run from the kit supply with the grounds tied to the Uno. From `01_arduino/08_dc_motor_hbridge` on, the motors run on the pack or the bench supply, and the grounds are tied. Before task 07 everything runs on USB 5 V.
+Power: on the breadboard the Uno's logic runs on USB 5 V; on the car it runs from the pack through Vin when USB is out. Actuators leave USB as they appear. In `01_arduino/07_servo` the servo runs from its own 5 V supply with the grounds tied to the Uno. From `01_arduino/08_dc_motor_hbridge` on, the motors run on the pack or the bench supply, and the grounds are tied. Before task 07 everything runs on USB 5 V.
 
 ## Firmware: one library, grown module by module
 
@@ -64,7 +64,6 @@ Samples stay as lessons and are never rewritten to match the library. When a sec
 | `Estop` (latched, interrupt) | 06 | 08 |
 | `HBridgeMotor`, `RangeSensor` | 08, 09 | 10 |
 | `DiffDrive`, `ScriptPlayer`, `Deadman`, `ObstacleGuard`, `CarModeMachine`, `AvoidBehavior`, `Pid`, `LineFollower`, `NecDecoder` (core); `IrReceiver`, `LineSensors` (arduino) | 10 | the Pi's command source in `02_raspberry_pi/04` |
-| `ServoJoint` | 07 | 11 |
 | `LineProtocol` (commands, replies, timeout) | `02_raspberry_pi/04` | when a second sketch speaks it |
 
 Numbers without a track are `01_arduino` tasks.

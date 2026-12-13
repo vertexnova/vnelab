@@ -13,6 +13,10 @@ build/
 # Example output
 samples/**/out/
 
+# Third-party Arduino libraries the IDE installs into the samples/01_arduino sketchbook
+samples/01_arduino/libraries/*
+!samples/01_arduino/libraries/vnelab/
+
 # IDE and local tools
 .vscode/*
 .vscode/settings.json

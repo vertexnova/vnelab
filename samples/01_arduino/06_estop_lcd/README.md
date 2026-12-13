@@ -71,7 +71,7 @@ Compile: `Sketch uses 7230 bytes (22%)`, `Global variables use 548 bytes (26%)`,
 | Stopped, estop still open | `STOP` | `RELEASE ESTOP` | 5 Hz |
 | Stopped, estop closed | `STOP` | `HOLD RESET 1s` | 5 Hz |
 
-Lines from the committed session (recorded before the sketch moved onto the library `Estop`; the line is the same). The trip at 5713 ms, a clear when the hold reaches 1000 ms at 16194 ms, and a 619 ms reset that lets go with `state` still 1:
+Lines from the committed session (recorded before `Estop` moved into the library; same line). The trip at 5713 ms, a clear when the hold reaches 1000 ms at 16194 ms, and a 619 ms reset that lets go with `state` still 1:
 
 ```
 t_ms:5694,state:0,estop:0,reset:0,stops:0,lcd_us:51504,lcd_addr:39

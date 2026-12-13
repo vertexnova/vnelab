@@ -69,7 +69,7 @@ uv run --extra plot vnelab-plot samples/01_arduino/07_servo/data/run.csv --chann
 
 ## Expected Output
 
-Compile: `Sketch uses 6288 bytes (19%)`, `Global variables use 332 bytes (16%)`, no warnings. The knob moves the servo at a steady slew; a stop makes the horn limp and freezes the command; a re-arm resumes from the held pulse. `vnelab-plot` on the committed run (recorded before the sketch moved onto the vnelab library; the line is the same, except that the board clock `t` is now `t_ms`, renamed in the file too), selected channels:
+Compile: `Sketch uses 6288 bytes (19%)`, `Global variables use 332 bytes (16%)`, no warnings. The knob moves the servo at a steady slew; a stop makes the horn limp and freezes the command; a re-arm resumes from the held pulse. `vnelab-plot` on the committed run (recorded with the pre-library sketch; same line, with the clock `t` renamed `t_ms`), selected channels:
 
 ```
 run.csv: 3004 lines over 60.0 s, 50.0 lines/s
