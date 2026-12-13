@@ -71,11 +71,12 @@ constexpr long kGuardStopMm = 200;               // Forward is blocked below thi
 constexpr long kGuardClearMm = 300;              // And allowed again above this one.
 constexpr float kGuardCreepV = 0.25f;            // The most forward speed when no echo comes back.
 constexpr uint8_t kGuardReleaseTicks = 25;       // 0.5 s of no echo releases a block to the creep (open room).
-// TODO(servo): our SG90 jammed and buzzed in place, so it is off and the sensor is fixed straight ahead by hand. After
-// fitting a new one, set kHasPanServo to true and calibrate kPanAheadUs by eye; keep the sides 600 us either side.
-// Off, the servo gets no pulses at all, so a jammed one cannot stall, heat or put noise on the IR receiver's supply.
-// Avoid mode then reads ahead at both looks: blocked, it backs up and turns right.
-constexpr bool kHasPanServo = false;
+// Our first SG90 jammed and buzzed in place; the new one swings freely. Set kHasPanServo to false for a servo that
+// is jammed or missing: it then gets no pulses at all, so it cannot stall, heat or put noise on the IR receiver's
+// supply, and avoid mode reads ahead at both looks (blocked, it backs up and turns right).
+// TODO(servo): calibrate kPanAheadUs by eye with the remote (it is still the 1500 default); keep the sides 600 us
+// either side of it.
+constexpr bool kHasPanServo = true;
 // The pan servo's pulses, as in 07_servo: writeMicroseconds(), never write(). Ahead is the middle; the sides are
 // about 60 degrees. Calibrate ahead by eye so the sensor looks along the car.
 constexpr int kPanAheadUs = 1500;

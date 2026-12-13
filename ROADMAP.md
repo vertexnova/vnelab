@@ -35,7 +35,8 @@ The long-term picture (layers, loops, firmware growth, invariants) is in [docs/a
 - [x] [`01_arduino/08_dc_motor_hbridge`](samples/01_arduino/08_dc_motor_hbridge/README.md) DC motor and H-bridge: direction, speed, brake vs coast, stall current, flyback, shared ground
 - [ ] [`01_arduino/09_ultrasonic`](samples/01_arduino/09_ultrasonic/README.md) Ultrasonic range: time of flight, speed of sound, median filter
 - [ ] [`01_arduino/10_smart_car`](samples/01_arduino/10_smart_car/README.md) Smart car (ELEGOO V3.0 Plus), in four steps: bring-up (shield pin map, power path, each wheel with the wheels off), drive ((v, w) to wheel duties), obstacle stop (stopping distance, guard), line follow (first feedback controller)
-  - [ ] TODO: fit a new SG90 pan servo (ours jammed), set `kHasPanServo` to true, calibrate `kPanAheadUs` by eye, and run avoid mode with real looks
+  - [x] Fit a new SG90 pan servo (the first jammed) and set `kHasPanServo` to true
+  - [ ] TODO: calibrate `kPanAheadUs` by eye (still the 1500 default), and run avoid mode with real looks
 - [ ] [`01_arduino/11_two_joint_arm`](samples/01_arduino/11_two_joint_arm/README.md) Two-joint arm: two servos as shoulder and elbow, joint limits, forward kinematics, inverse kinematics to a point, smooth moves
 
 ## 02 Raspberry Pi
