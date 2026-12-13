@@ -81,7 +81,7 @@ const vne::lab::AvoidConfig kAvoidConfig = {0.4f, 350, 400, 700, 0.5f, 600, 0.4f
 // Line: cruise v, share of it given up at the edge of the line, Pid kp, ki, kd on the position (-1 to 1), the largest
 // turn rate, and how long off the line counts as lost. With three sensors the position has only five values, so the
 // derivative stays small: a step of 0.5 in one 20 ms tick is 25 per second. Tune kp first, then kd.
-const vne::lab::LineConfig kLineConfig = {0.3f, 0.5f, 0.8f, 0.0f, 0.02f, 0.8f, 1000};
+const vne::lab::LineConfig kLineConfig = {0.3f, 0.5f, 0.3f, 0.0f, 0.01f, 0.6f, 1000};
 static_assert(kGuardStopMm < 350, "avoid must start to look before the guard blocks");
 static_assert(kMinDuty >= 0 && kMinDuty <= kMaxDuty && kMaxDuty <= 255, "analogWrite takes 0 to 255");
 static_assert(kRampStepPwm > 0, "the duty must be able to change");

@@ -63,6 +63,7 @@ Samples stay as lessons and are never rewritten to match the library. When a sec
 | `RateLoop` (fixed rate, jitter stats) | 05 | 06 |
 | `Estop` (latched, interrupt) | 06 | 08 |
 | `HBridgeMotor`, `RangeSensor` | 08, 09 | 10 |
+| `DiffDrive`, `ScriptPlayer`, `Deadman`, `ObstacleGuard`, `CarModeMachine`, `AvoidBehavior`, `Pid`, `LineFollower`, `NecDecoder` (core); `IrReceiver`, `LineSensors` (arduino) | 10 | the Pi's command source in `02_raspberry_pi/04` |
 | `ServoJoint` | 07 | 11 |
 | `LineProtocol` (commands, replies, timeout) | `02_raspberry_pi/04` | when a second sketch speaks it |
 
@@ -73,6 +74,23 @@ Constraints, for a C++20 engineer:
 - The Uno builds with avr-gcc as `gnu++11`. No `if constexpr`, no structured bindings, no nested namespace syntax: write `namespace vne { namespace lab {`.
 - 2 KB of RAM and 32 KB of flash. No STL, no heap. Use fixed-size arrays, `constexpr`, and `F("...")` for constant strings.
 - Style follows the vne repos: snake_case file names, PascalCase classes, camelCase methods, `kConstant`, `member_`. Format with [`.clang-format`](../.clang-format).
+
+## The car's control pipeline
+
+`01_arduino/10_smart_car` is the first robot with more than one source of motion, so it fixes the shape every later robot follows. One 20 ms tick runs a pipeline in a fixed order, and the only value that crosses from deciding to acting is a twist, `(v, w)`, each from -1 to 1.
+
+```
+ sense               command + mode          decide (the active mode)       guard            shape + act
+ IR remote ------\   key -> CarCommand       free / guarded: Deadman --\    ObstacleGuard    DiffDrive: mix ->
+ serial keys ----/   CarModeMachine   ---->  line:   LineFollower     ---->  forward only --> deadband -> ramp
+ range, line bits    (arming, stop wins)     avoid:  AvoidBehavior     --/    (not in free)    -> HBridgeMotor x 2
+                                             script: ScriptPlayer
+```
+
+- **One boundary.** Every mode produces a `Twist` and never sees a duty or a pin; `DiffDrive` never knows the mode. The twist is the action space of every later policy, so a script, a line follower, a human and a learned policy are interchangeable above it. The Pi's host command (`02_raspberry_pi/04`) is one more source, held by the same `Deadman` rule as a timeout.
+- **Safety sits below the modes, in a fixed order.** The guard (every mode except free, where a person watches the car), then the mixer, which treats a value that is not a number as 0, then a release on every stop and every mode change. A stop always wins and is not undone by a key still held. The battery switch is the hard stop.
+- **A hierarchical state machine.** `CarModeMachine` is the top level, the only place a mode starts or stops. Each mode runs a small machine of its own beside it (`AvoidBehavior`'s settle, cruise, halt, look, decide, back up and turn; `ScriptPlayer`'s rows; `LineFollower`'s on line and searching). The pattern is an `enum class` with explicit numbers, one function for events from keys and one for events from time, and one function of entry actions that every transition runs, so no transition can skip the release. A `switch` on an enum, not a class per state, costs no RAM on the Uno and keeps every transition in one place to test.
+- **Where code lives.** Rules with state or arithmetic are in `core/`, plain C++11, tested on the host, with the key and remote tables kept in the sketch as data. `arduino/` only touches pins, interrupts and Serial. The sketch composes them and owns the interrupt vector.
 
 ## Status lamp
 

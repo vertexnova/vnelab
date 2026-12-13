@@ -6,10 +6,12 @@ The assembled ELEGOO Smart Robot Car V3.0 Plus, grown from a car that only spins
 
 | Step | Branch | What it adds | Library module | Physical AI | State |
 |---|---|---|---|---|---|
-| 1 Bring-up | `VNE_LAB_EXAMPLE_SMART_CAR_KIT` | shield pin map, power path, each side alone with the wheels off | `car_pins` | how every robot starts | docs merged; the code lands with step 2 |
-| 2 Drive | `VNE_LAB_EXAMPLE_SMART_CAR_DRIVE` | (v, w) to wheel duties, deadband, five scripted scenarios, measured speed and turn rate | `mixDiffDrive`, `HBridgeMotor::drive` | (v, w) is the action space of every later policy | this step |
-| 3 Obstacle stop | `VNE_LAB_EXAMPLE_SMART_CAR_STOP` | stopping distance, a guard with hysteresis, the loop's time budget | `ObstacleGuard` | the layer no policy can override | not started |
-| 4 Line follow | `VNE_LAB_EXAMPLE_SMART_CAR_LINE` | line position from 3 sensors, P and PD control, tuning | `linePosition`, `Pid` | the first hand-written policy | not started |
+| 1 Bring-up | `VNE_LAB_EXAMPLE_SMART_CAR_KIT` | shield pin map, power path, each side alone with the wheels off | `car_pins` | how every robot starts | merged |
+| 2 Drive | `VNE_LAB_EXAMPLE_SMART_CAR_DRIVE` | (v, w) to wheel duties, deadband, five scripted scenarios | `mixDiffDrive`, `DiffDrive`, `ScriptPlayer`, `HBridgeMotor::drive` | (v, w) is the action space of every later policy | merged; speeds and deadband still to measure |
+| 3 Obstacle stop | `VNE_LAB_EXAMPLE_SMART_CAR_STOP` | the IR remote, free and guarded driving, the mode state machine, stopping distance, avoid mode | `CarModeMachine`, `Deadman`, `NecDecoder`, `IrReceiver`, `ObstacleGuard`, `AvoidBehavior` | the layer no policy can override | this branch: code and host tests done, not yet run on the car |
+| 4 Line follow | the same branch | line position from 3 sensors, P and PD control, tuning | `linePosition`, `LineFollower`, `Pid`, `LineSensors` | the first hand-written policy | this branch: code and host tests done, not yet run on the car |
+
+Steps 3 and 4 share one branch because the remote needed both to be useful, so the car can be driven by hand, by the guard and by its two autonomous modes from the same sketch. What has run on the car is marked in each Expected Output.
 
 The kit's own lesson sketches (in the ELEGOO download) use the same pins. This sample keeps their pin numbers and nothing else: no `delay()` while a motor runs, no `String`, a fixed-rate loop.
 
@@ -241,6 +243,115 @@ The first is the up arrow held in free mode (`ir:70` is 0x46), the others the sq
 - The `drive()` cases in [`hbridge_motor_test.cpp`](../../../tests/cpp/arduino/hbridge_motor_test.cpp) check that a positive duty goes forward, a negative one reverses with the positive duty, `drive(0)` releases, and 300 or -300 gives 255.
 - [`examples/diff_drive/diff_drive.ino`](../libraries/vnelab/examples/diff_drive/diff_drive.ino): no motors. After a reset it prints one line per twist: (v, w), the wheel commands and the duties.
 
+## Step 3 - Obstacle Stop
+
+The car stops for what is in front of it, in every mode but the one where you watch it yourself. A guard limits forward speed by the range ahead, a deadman ends a held arrow 0.3 s after the last repeat, and an avoid mode uses the pan servo to find a way round. Keys and modes are in [Driving the car](#driving-the-car).
+
+### What This Step Shows
+
+1. **Stopping distance is time x speed plus braking**: a range reading is old by the time the car acts on it. The median of five pings lags two pings (120 ms), a tick adds up to 20 ms, and the ramp takes 0.4 s to bring the duty from 158 to 0, during which the car still rolls. At a speed `s` m/s that is about `s` x 0.14 s + `s` x 0.2 s = 0.34 `s`, so 10 cm at 0.3 m/s; the guard's 200 mm must be more than that. These are predictions to measure, because the car's speed is not measured yet.
+2. **Hysteresis**: forward blocks below 200 mm and clears only above 300 mm, so a reading that wobbles around one distance cannot make the car stutter.
+3. **No echo is not clear**: the sensor reads nothing for a distant wall, for a surface that deflects the sound (a slanted one, a soft one) and for an object closer than 2 cm. The guard cannot tell these from open space, so with no echo forward is capped at a creep, and a block already set stays set.
+4. **The guard checks one direction**: it limits forward `v` only, so a blocked car can still turn and back away, and reverse is never checked: the car has no sensor behind it.
+5. **A state machine inside a state machine**: the top level, `CarModeMachine`, chooses the mode; `AvoidBehavior` steps through settle, cruise, halt, look right, look left, decide, back up and turn. Every transition runs one function, `enterMode()`, that releases both sides first, so a mode never inherits the last one's motion, and a stop is never undone by a held arrow.
+6. **Physical AI step**: the guard is the layer that no policy can override. A script, the avoid mode, the line follower and later a learned policy all pass through it, and only a human in free mode can skip it, on purpose. The same split, a policy above a safety filter that clips its action, is how a learned policy is run on a real robot.
+
+### Expected Output
+
+The first run is on the box, wheels off, and nothing here has run on the car yet. Predicted lines, for a hand held 150 mm in front of the sensor with `9` pressed for guarded mode and the up arrow held (`ir:70`; the arrow's level is 0.4):
+
+```
+t_ms:21160,md:5,arm:0,st:0,v:0.40,w:0.00,mm:480,ln:0,ir:70,l:138,r:138
+t_ms:21180,md:5,arm:0,st:1,v:0.00,w:0.00,mm:150,ln:0,ir:70,l:130,r:130
+t_ms:21520,md:5,arm:0,st:1,v:0.00,w:0.00,mm:150,ln:0,ir:70,l:0,r:0
+```
+
+The twist drops to 0 on the tick the range falls under 200 mm, but the duty ramps down by 8 a tick, so the wheels take 17 more ticks (0.34 s) to stop; that is the braking part of the stopping distance. In avoid mode (key 2) with a wall ahead: 3 s of arming, 0.7 s settling, cruising at `v` 0.4 (duty 138), then below 350 mm `st` goes 1 (halt), 2 (look right, the servo turns), 3 (look left), 4, then 6 with `w` of 0.5 toward the larger side, then 7 and cruising again.
+
+### Try It
+
+1. **Stopping distance.** Wheels on, on the floor, 1 m from a wall with a box at its foot. Press `9`, then drive the car at the wall by holding the up arrow at levels 0.4, 0.7 and 1.0 (`#`, `*`), and measure from the wall to the front of the car. Predict 0.34 `s` + the stop range, and compare. Then change `kGuardStopMm` so that the highest level stops 5 cm short of the wall.
+2. **The band.** Hold a hand at 250 mm in front of the sensor while driving forward: it should not block (it was clear). Move it to 150 mm, then back to 250 mm: it stays blocked until 300 mm. Watch `st` and `mm`.
+3. **No echo.** Aim the car at a slanted piece of cardboard, then at a cushion, and read `mm`. Which one gives 0? What does forward do then?
+4. **Blind reverse.** In guarded mode reverse toward a wall. Does the car stop? Explain, and say what you would add to make it safe.
+5. **Avoid.** Put two boxes ahead, one near on the left and one far on the right. Predict the turn direction from the look-right and look-left ranges in `mm`, then run key 2. Measure how many degrees the turn rotates the car and set `turn_ms` in `kAvoidConfig` so a turn is about 90 degrees.
+
+### Key Concepts
+
+#### Arduino
+
+- **A pin-change interrupt, not a timer**: the IR receiver on D12 is read by a pin-change interrupt, one `ISR(PCINT0_vect)` in the sketch that calls `IrReceiver::onPinChange()`. It reads the pin and time-stamps each falling edge with `micros()`; `NecDecoder`, plain C++ with integers only, turns the times into codes. No timer is used, so the Servo library (Timer1) and the PWM pins are left alone.
+- **A mailbox between the interrupt and the loop**: the interrupt writes one code into `volatile` fields; the loop copies it out with interrupts off, as `Estop` does, so it never reads half a code. A repeat does not replace a press still waiting.
+- **NEC timing**: a falling edge to the next is 13.5 ms for the lead, 1.125 ms for a 0 and 2.25 ms for a 1, and 11.25 ms for a repeat. The decoder accepts 8 percent either way and starts again from any edge that fits nothing, so a glitch costs one code.
+- **Hold-to-drive**: a held key sends a repeat about every 108 ms. The `Deadman` holds the twist 300 ms from the last one, so two lost repeats are not a stop and a released key is.
+- **Ping rate**: the HC-SR04 needs about 60 ms between pings, so the sketch pings every third tick. `pulseIn()` waits for the echo, up to 12 ms here, inside the 20 ms tick.
+- **A switch on an enum is a state machine**: no class per state, no virtual calls and no RAM for them. The transitions are in one `handle()` and one `update()`, and the tests walk each row.
+
+#### Circuit 101
+
+- **The IR receiver module**: a photodiode, an amplifier and a 38 kHz band-pass filter, so room light and sunlight do not trigger it. It idles HIGH and goes LOW while it sees the carrier, which is why the decoder times falling edges.
+- **A beam, not a line**: the HC-SR04 sees a cone about 15 degrees either side. A thin chair leg between its edges, or a surface angled away, reflects nothing back.
+- **The servo**: pulses of 900, 1500 and 2100 us put the pan servo about 60 degrees right, ahead and 60 degrees left. A servo that is pushed against its end stop draws its stall current and buzzes, so keep the pulses inside 700 to 2300 us.
+
+### Code Structure
+
+- [`10_smart_car.ino`](10_smart_car.ino): `readKeys()`, `enterMode()` and `loop()` as above.
+- [`car_modes.h`](../libraries/vnelab/src/core/car_modes.h): `CarMode`, `CarCommand` and `CarModeMachine`, tested row by row in [`car_modes_test.cpp`](../../../tests/cpp/core/car_modes_test.cpp).
+- [`obstacle_guard.h`](../libraries/vnelab/src/core/obstacle_guard.h) and [`deadman.h`](../libraries/vnelab/src/core/deadman.h).
+- [`avoid_behavior.h`](../libraries/vnelab/src/core/avoid_behavior.h): `AvoidConfig`, `Look` and `AvoidBehavior`; its test includes a randomized run that checks a forward twist only ever comes from cruise.
+- [`nec_decoder.h`](../libraries/vnelab/src/core/nec_decoder.h) and [`ir_receiver.h`](../libraries/vnelab/src/arduino/ir_receiver.h); the host fake in [`tests/cpp/fake/`](../../../tests/cpp/fake/) gained the pin-change registers so the receiver can be tested.
+- [`ir_receiver.ino`](../libraries/vnelab/examples/ir_receiver/ir_receiver.ino): prints every code a remote sends, to learn its buttons.
+
+## Step 4 - Line Follow
+
+Key 1: after 3 s the car follows a dark line on a light floor, and goes back to idle if it has been off the line for 1 s. It is the car's first hand-written policy: three sensors in, a twist out.
+
+### What This Step Shows
+
+1. **Three bits make five positions**: left alone, left and middle, middle, middle and right, right alone. A bang-bang follower (turn hard whichever sensor sees the line) weaves, because the signal jumps from one to the next; a proportional follower turns by how far off it is.
+2. **P, I and D**: `kp` turns by the position, `kd` by how fast it is changing (a step of 0.5 in 20 ms is 25 a second, so `kd` is small), and `ki` is 0 because a steady offset is a curve, not a drift. The integral is clamped and the first derivative is skipped, so the controller cannot wind up or kick.
+3. **Speed against gain**: the faster the car, the less distance a tick covers and the further off the line it is by the time it reacts, so a gain that follows at 0.3 weaves at 0.6. The speed falls from 0.3 to 0.15 at the edge of the line to give the turn time.
+4. **Lost is a state**: with no sensor on the line the follower keeps turning toward the side it last saw, then stops and says so. A policy that has left its training distribution should stop, not wander.
+5. **Physical AI step**: this is the first policy that closes a loop on a sensor. Behaviour cloning later replaces its body with a network that sees a camera image and gives the same twist; the guard below and the action it produces stay the same.
+
+### Expected Output
+
+Not yet run on the car. With the sensors set up by the `line_sensors` example, and the car centred on the tape, key 1 gives after the 3 s arming time, with `ln:2` (middle sensor only) and the speed at the 0.3 cruise (60 + 0.3 x 195 = 118):
+
+```
+t_ms:40580,md:1,arm:0,st:0,v:0.30,w:0.00,mm:480,ln:2,ir:22,l:119,r:119
+t_ms:40600,md:1,arm:0,st:0,v:0.23,w:-0.40,mm:480,ln:3,ir:22,l:127,r:111
+t_ms:41200,md:1,arm:0,st:0,v:0.23,w:-0.15,mm:480,ln:3,ir:22,l:133,r:75
+```
+
+The cruise duty is 60 + 0.3 x 195 = 118.5, rounded to 119. The second line is the line drifting to the right (`ln:3`, middle and right): the position is 0.5, so the speed falls to 0.225 and the turn is to the right (negative). On the tick of the step the derivative adds 0.01 x 0.5 / 0.02 = 0.25 to the 0.15 from `kp`, so `w` is -0.40 for one tick and then -0.15; the duties ramp 8 a tick toward 133 and 75. Off the line, `st` goes to 1 and after 1 s `md` goes to 0. These numbers come from the host code (`DiffDrive` and `LineFollower` run on a laptop), not from the car.
+
+### Try It
+
+1. **Set up the sensors.** Run `line_sensors`, put the car over tape and floor, and turn each trimmer until `l`, `m` and `r` read 1 over the tape and 0 over the floor. Write down the height of the module above the floor.
+2. **Tune by hand.** On a loop of tape with two curves, start at the sketch's `kp` 0.3 and `kd` 0.01 and raise `kp` until the car follows the curves, then until it weaves, and keep a value a little below the weave. Then add `kd` in steps of 0.005 and see if the weave lessens.
+3. **Speed against gain.** At the `kp` you kept, raise `cruise_v` from 0.3 in steps of 0.1 until it leaves a curve. Which gain brings it back, and how much does the speed gain?
+4. **Lost.** Lift the car off the line and put it down 20 cm to the side. What happens in the first second, and after it? Where does `st` show it?
+
+### Key Concepts
+
+#### Arduino
+
+- **A controller as a class**: `Pid` holds its integral and last error, and takes `dt` as an argument, so the same class works at any tick rate and is tested with exact numbers on the host.
+- **Digital reads in one place**: `LineSensors` reads the three pins and hides the module's polarity, so the follower never sees a voltage level.
+- **Sign conventions**: `w` is positive to the left, a line on the left is a negative position, so the turn is minus the Pid's output. One test pins the sign so a later change cannot flip it.
+
+#### Circuit 101
+
+- **Reflectance sensing**: an infrared LED shines on the floor and a phototransistor sees how much comes back; black tape returns little. A comparator on the module turns that into a bit against the trimmer's threshold, and lights its red LED when the bit is on.
+- **Distance and ambient light**: the reading depends on the height above the floor and on the light in the room, so set the trimmers where the car will run.
+
+### Code Structure
+
+- [`line_follower.h`](../libraries/vnelab/src/core/line_follower.h) and [`pid.h`](../libraries/vnelab/src/core/pid.h), tested in [`line_follower_test.cpp`](../../../tests/cpp/core/line_follower_test.cpp) and [`pid_test.cpp`](../../../tests/cpp/core/pid_test.cpp).
+- [`line_sensors.h`](../libraries/vnelab/src/arduino/line_sensors.h), tested against the fake core in [`line_sensors_test.cpp`](../../../tests/cpp/arduino/line_sensors_test.cpp).
+- [`line_sensors.ino`](../libraries/vnelab/examples/line_sensors/line_sensors.ino): prints the three bits, to set the trimmers.
+
 ## Troubleshooting
 
 | Symptom | Likely cause |
@@ -260,6 +371,6 @@ The first is the up arrow held in free mode (`ir:70` is 0x46), the others the sq
 
 ## Where This Goes
 
-The obstacle guard already sits between every mode and the mixer, so a forward `v` stops short of a wall. [`02_raspberry_pi/04_pi_drives_car`](../../02_raspberry_pi/04_pi_drives_car/README.md) later sends the same two numbers from the Pi.
+The twist is the car's action space, and the guard is the layer under it that no source of motion can skip. A script, the avoid mode, the line follower and a hand on the remote all produce a twist the same way. [`02_raspberry_pi/04_pi_drives_car`](../../02_raspberry_pi/04_pi_drives_car/README.md) later sends the same two numbers from the Pi, through the same `Deadman` rule as a host timeout, and `02_raspberry_pi/08_behavior_cloning` replaces the line follower with a learned policy that keeps the same action and the same guard below it.
 
-Next: step 3 on its own branch, then [`11_two_joint_arm`](../11_two_joint_arm/README.md).
+Next: [`11_two_joint_arm`](../11_two_joint_arm/README.md).

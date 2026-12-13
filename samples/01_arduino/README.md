@@ -21,7 +21,7 @@ One folder per task, in order. Run and understand a sample before the next folde
 | [`07_servo`](07_servo/README.md) Servo | hobby servo pulses, position loop inside the servo, supply dip | SO-101 joints are smart servos; this is the simple version |
 | [`08_dc_motor_hbridge`](08_dc_motor_hbridge/README.md) DC motor and H-bridge | direction, speed, brake vs coast, stall current, flyback, shared ground | torque is current; the motor is where actions meet physics |
 | [`09_ultrasonic`](09_ultrasonic/README.md) Ultrasonic range | time of flight, speed of sound, median filter | real sensors are noisy; filtering trades noise for latency |
-| [`10_smart_car`](10_smart_car/README.md) Smart car, in four steps | bring-up, (v, w) drive, obstacle stop, line follow; the car's own pin map | the first whole robot: sense, decide, act, with a stop the driver cannot override |
+| [`10_smart_car`](10_smart_car/README.md) Smart car, in four steps | bring-up, (v, w) drive, obstacle stop, line follow; the car's own pin map | the first whole robot: a remote, a guard no source of motion can skip, and two autonomous modes |
 | [`11_two_joint_arm`](11_two_joint_arm/README.md) Two-joint arm | two servos as shoulder and elbow, joint limits, forward and inverse kinematics, smooth moves | the SO-101 is this arm with more joints; IK turns a target point into joint angles |
 
 ## Setup
