@@ -307,7 +307,8 @@ void loop() {
     g_lamp.setPattern(is_moving ? Pattern::eHeartbeat : Pattern::eStop);
     g_lamp.update(now_ms);
 
-    long state = (g_guard.isBlocked() || !is_range_fresh) ? 1 : 0;
+    // 1 only where the guard runs: in FREE nothing holds forward, so a stale range is not a hold there.
+    long state = (g_modes.isGuardOn() && (g_guard.isBlocked() || !is_range_fresh)) ? 1 : 0;
     if (g_modes.mode() == CarMode::eScript) {
         state = g_player.row();
     } else if (is_avoiding) {
