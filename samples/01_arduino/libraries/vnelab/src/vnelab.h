@@ -19,6 +19,7 @@
  */
 
 // The rules: plain C++11, no Arduino.
+#include "core/avoid_behavior.h"
 #include "core/car_modes.h"
 #include "core/deadman.h"
 #include "core/debouncer.h"

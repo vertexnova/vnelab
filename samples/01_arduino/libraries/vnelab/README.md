@@ -23,6 +23,7 @@ The Arduino library of the `01_arduino` track: small, heap-free C++ that more th
 | `echoUsToMm` | core | echo time to millimetres at 343 m/s | 09 |
 | `mixDiffDrive`, `dutyFromCommand`, `DiffDrive` | core | a twist (v, w) to two wheel commands, over the deadband and ramped, one tick at a time | 10 |
 | `ScriptPlayer` | core | a table of (v, w, ms) rows played on a fixed time grid | 10 |
+| `AvoidBehavior` | core | drive ahead; when blocked stop, look right and left, turn toward the side with more room | 10 |
 | `CarModeMachine` | core | the car's top-level state machine: idle, free, guarded, script (line and avoid next) with arming and a stop that always wins | 10 |
 | `Deadman` | core | hold a twist only while it is refreshed: hold-to-drive, and the shape of a host timeout | 10 |
 | `ObstacleGuard` | core | limit forward speed by the range ahead, with hysteresis and a creep when there is no echo | 10 |

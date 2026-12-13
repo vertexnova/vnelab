@@ -71,6 +71,7 @@ After every reset the car is idle: the motors are released and nothing moves unt
 | Stop: idle, motors released | OK or 0 | `x`, `0` or space |
 | Manual driving: free or guarded | 9 | `9` |
 | Manual speed level, 0.3 to 1.0 | `*` slower, `#` faster | `-`, `+` |
+| Obstacle avoid | 2 | `2` |
 | Test scenarios 1 to 5 (square, straight, spins, arcs, steps) | 3 to 7 | `3` to `7` |
 
 Any other serial key stops the car, and a code from another remote is ignored. The remote's codes are in [`remote_keys.h`](remote_keys.h) and can be read from your own remote with the [`ir_receiver`](../libraries/vnelab/examples/ir_receiver/ir_receiver.ino) example.
@@ -80,6 +81,7 @@ Any other serial key stops the car, and a code from another remote is ignored. T
 | 0 | idle | nothing | - | - |
 | 4 | free | a held arrow | no | 0.3 s after the last repeat, or a stop |
 | 5 | guarded | a held arrow | yes | the same |
+| 2 | avoid | `AvoidBehavior`, after 3 s | yes | a stop |
 | 3 | script | a scenario, after 3 s | yes | its last row, or a stop |
 
 An arrow takes over from any mode. Pressing `9` switches free and guarded, and outside manual driving it only chooses the mode of the next arrow. Free is the default: no sensor limits the car, and you watch it. In guarded and script modes forward stops short of anything closer than 200 mm and is allowed again above 300 mm, turning and reversing always work, and with no echo (nothing in 2 m, or something that absorbs the sound) forward is capped at `v` 0.25. The car has no sensor behind it, so reversing is never checked.
@@ -88,11 +90,15 @@ An arrow takes over from any mode. Pressing `9` switches free and guarded, and o
  reset -> IDLE <--- OK / 0 / x, from every state
             |  arrow                  9
             +-----------> FREE <------------> GUARDED       (an arrow takes over from every state)
+            |  2
+            +-----------> AVOID:  [arming 3 s] -> [settle -> cruise -> halt -> look R -> look L -> decide -> turn] (loops)
             |  3 .. 7
             +-----------> SCRIPT: [arming 3 s] -> [rows] -> last row -> IDLE
 ```
 
-Telemetry: `t_ms`, `md` (the mode above), `arm` (1 while a mode waits to start), `st` (the script's row, or 1 while the guard blocks forward), the twist `v` and `w` after the guard, `mm` (the range in millimetres, 0 for no reading), `ir` (the last remote command byte, -1 for none) and the signed duties `l` and `r`. For a logged run, start `vnelab-log`, then press a key.
+**Avoid mode** is a state machine of its own, `AvoidBehavior`, inside the AVOID mode. It cruises at `v` 0.4. A range under 350 mm stops the car, then the pan servo looks right, then left, waiting 0.7 s each time because the sensor's median of the last five pings needs that long to refill, and the car turns toward the side with more room. If both sides are under 350 mm it backs up first. After a turn it stands still for 0.7 s with the servo ahead, so it never drives on a stale reading. A side with no echo counts as far. The trigger (350 mm) is above the guard's stop range (200 mm), so the car looks before the guard has to catch it; the guard stays on underneath as the last line.
+
+Telemetry: `t_ms`, `md` (the mode above), `arm` (1 while a mode waits to start), `st` (the avoid step 0 to 7, the script's row, or 1 while the guard blocks forward), the twist `v` and `w` after the guard, `mm` (the range in millimetres, 0 for no reading), `ir` (the last remote command byte, -1 for none) and the signed duties `l` and `r`. For a logged run, start `vnelab-log`, then press a key.
 
 ## Step 1 - Bring-up
 
@@ -240,6 +246,7 @@ The first is the up arrow held in free mode (`ir:70` is 0x46), the others the sq
 | A wheel hums but does not turn at small `v` | `kMinDuty` is below the deadband. Raise it (step 2, Try It 1). |
 | Typing a key does nothing | The monitor is not at 115200, or another program (`vnelab-log`) holds the port. |
 | A remote button does nothing | The `ir` column shows the last code received. A different number means a different remote: read its codes with the `ir_receiver` example and edit `remote_keys.h`. If `ir` never changes, check the receiver's three wires and that the module faces the remote. |
+| Avoid mode never turns, or looks the wrong way | Check `kPanAheadUs` by eye: the sensor must look along the car when the servo is ahead. If right and left are swapped, swap `kPanRightUs` and `kPanLeftUs`. |
 | A scenario or guarded driving crawls at 0.25 | No echo: nothing within 2 m, or a soft or slanted surface. The guard treats no echo as unknown, not clear. Drive by hand in free mode, or aim at a wall. |
 | The car curves on a straight row | The two sides never match in open loop. Measure the curve; step 4 closes a loop around it. |
 

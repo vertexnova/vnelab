@@ -23,6 +23,7 @@ set(VNELAB_CXX_WARNINGS -Wall -Wextra -Werror)
 
 # Built with no Arduino include path at all: an #include <Arduino.h> in core/ fails to compile here.
 add_library(vnelab_core STATIC
+    src/core/avoid_behavior.cpp
     src/core/car_modes.cpp
     src/core/deadman.cpp
     src/core/debouncer.cpp

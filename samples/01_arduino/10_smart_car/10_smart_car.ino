@@ -15,10 +15,12 @@
 // mode; the mode produces a twist, a forward speed v and a turn rate w, each -1 to 1; the obstacle guard limits it
 // (in every mode but FREE); DiffDrive turns it into two ramped duties; and the two H-bridge channels drive them.
 //
-//   mode (md)  0 idle, 3 script (4 free and 5 guarded are the two ways to drive by hand)
+//   mode (md)  0 idle, 2 avoid, 3 script (4 free and 5 guarded are the two ways to drive by hand)
 //   IDLE      after reset and after every stop: the motors are released, nothing moves.
 //   FREE      hold an arrow and the car drives; let go and it stops within 0.3 s. No sensor limits it: you watch it.
 //   GUARDED   the same, but forward stops short of anything ahead; turning and reversing still work.
+//   AVOID     after a 3 s wait the car drives ahead; blocked, it stops, looks right and left with the pan servo and
+//             turns toward the side with more room (AvoidBehavior).
 //   SCRIPT    a scenario (square, straight, spins, arcs, speed steps) after a 3 s wait, then it ends still.
 //
 // Remote and keys: see remote_keys.h. OK, 0 or x stop the car from every mode and win over any held arrow.
@@ -27,7 +29,8 @@
 //
 // t_ms  the board's millis()
 // md    the mode above; arm is 1 while an autonomous mode waits to start
-// st    the script's row, or 1 while the guard blocks forward, else 0
+// st    in AVOID the behaviour's step (0 cruise, 1 halt, 2 look right, 3 look left, 4 decide, 5 back up, 6 turn,
+//       7 settle), in SCRIPT the script's row, else 1 while the guard blocks forward and 0 when it does not
 // v, w  the twist after the guard
 // mm    the range ahead in millimetres from a median of the last pings, 0 for no reading
 // ir    the last remote command byte received, -1 for none
@@ -38,6 +41,7 @@
 // switch the battery on, then press RESET: the car starts idle. The battery switch is the only hard stop besides the
 // stop keys, so keep fingers and cables clear, and leave the wheels off or the car on a box for a first run.
 
+#include <Servo.h>
 #include <vnelab.h>
 
 #include "remote_keys.h"
@@ -46,6 +50,7 @@
 namespace car_pins = vne::lab::car_pins;  // Never vne::lab::pins on the car: that map drives D10, a sensor here.
 using vne::lab::CarCommand;
 using vne::lab::CarMode;
+using vne::lab::Look;
 using Pattern = vne::lab::StatusLamp::Pattern;
 
 constexpr unsigned long kRateHz = 50;
@@ -59,6 +64,16 @@ constexpr unsigned long kEchoTimeoutUs = 12000;  // About 2 m out and back, and 
 constexpr long kGuardStopMm = 200;               // Forward is blocked below this range.
 constexpr long kGuardClearMm = 300;              // And allowed again above this one.
 constexpr float kGuardCreepV = 0.25f;            // The most forward speed when no echo comes back.
+// The pan servo's pulses, as in 07_servo: writeMicroseconds(), never write(). Ahead is the middle; the sides are
+// about 60 degrees. Calibrate ahead by eye so the sensor looks along the car.
+constexpr int kPanAheadUs = 1500;
+constexpr int kPanRightUs = 900;
+constexpr int kPanLeftUs = 2100;
+static_assert(kPanRightUs >= 700 && kPanLeftUs <= 2300, "SG90 pulses 700 to 2300 us stay off the end stops");
+// Avoid: cruise v, trigger range, halt, settle (after each servo move and each turn), turn w and time, back v and time.
+// The trigger is above the guard's stop range so a blocked car looks before the guard has to catch it.
+const vne::lab::AvoidConfig kAvoidConfig = {0.4f, 350, 400, 700, 0.5f, 600, 0.4f, 600};
+static_assert(kGuardStopMm < 350, "avoid must start to look before the guard blocks");
 static_assert(kMinDuty >= 0 && kMinDuty <= kMaxDuty && kMaxDuty <= 255, "analogWrite takes 0 to 255");
 static_assert(kRampStepPwm > 0, "the duty must be able to change");
 static_assert(kEchoTimeoutUs < 1000000UL / kRateHz, "a ping must fit in a tick");
@@ -78,6 +93,8 @@ vne::lab::Deadman g_deadman(kDeadmanMs);
 vne::lab::ScriptPlayer g_player;
 vne::lab::ObstacleGuard g_guard(kGuardStopMm, kGuardClearMm, kGuardCreepV);
 vne::lab::DiffDrive g_drive(kMinDuty, kMaxDuty, kRampStepPwm);
+vne::lab::AvoidBehavior g_avoid(kAvoidConfig);
+Servo g_pan;
 
 uint8_t g_ticks_since_ping = 0;
 long g_last_ir_command = -1;
@@ -96,6 +113,9 @@ void enterMode(unsigned long now_ms) {
     g_player.stop();
     g_guard.reset();
     const bool is_running_script = g_modes.mode() == CarMode::eScript && !g_modes.isArming();
+    if (g_modes.mode() == CarMode::eAvoid && !g_modes.isArming()) {
+        g_avoid.start(now_ms);
+    }
     if (is_running_script && g_modes.script() >= 1 && g_modes.script() <= scripts::kScenarioCount) {
         const scripts::Scenario& scenario = scripts::kScenarios[g_modes.script() - 1];
         g_player.start(scenario.rows, scenario.count, now_ms);
@@ -161,6 +181,8 @@ void setup() {
     g_right.begin();
     g_lamp.begin();
     g_range.begin();
+    g_pan.attach(car_pins::kPanServo);
+    g_pan.writeMicroseconds(kPanAheadUs);
     Serial.begin(115200);
     g_ir.begin();
     g_rate.begin(micros());
@@ -191,6 +213,11 @@ void loop() {
         case CarMode::eGuarded:
             twist = g_deadman.update(now_ms);
             break;
+        case CarMode::eAvoid:
+            if (!g_modes.isArming()) {
+                twist = g_avoid.update(range_mm, now_ms);
+            }
+            break;
         case CarMode::eScript:
             if (!g_modes.isArming()) {
                 twist = g_player.update(now_ms);
@@ -202,6 +229,11 @@ void loop() {
         default:
             break;
     }
+
+    // The pan servo looks where the avoid behaviour says, and straight ahead in every other mode.
+    const bool is_avoiding = g_modes.mode() == CarMode::eAvoid && !g_modes.isArming();
+    const Look look = is_avoiding ? g_avoid.look() : Look::eAhead;
+    g_pan.writeMicroseconds(look == Look::eRight ? kPanRightUs : (look == Look::eLeft ? kPanLeftUs : kPanAheadUs));
 
     // The guard sits below every mode but FREE, so no source of motion can skip it.
     if (g_modes.isGuardOn()) {
@@ -218,7 +250,12 @@ void loop() {
     g_lamp.setPattern(is_moving ? Pattern::eHeartbeat : Pattern::eStop);
     g_lamp.update(now_ms);
 
-    const long state = g_modes.mode() == CarMode::eScript ? g_player.row() : (g_guard.isBlocked() ? 1 : 0);
+    long state = g_guard.isBlocked() ? 1 : 0;
+    if (g_modes.mode() == CarMode::eScript) {
+        state = g_player.row();
+    } else if (is_avoiding) {
+        state = static_cast<long>(g_avoid.state());
+    }
     vne::lab::TelemetryLine line(Serial);
     line.add(F("t_ms"), static_cast<long>(now_ms)).add(F("md"), static_cast<long>(g_modes.mode()));
     line.add(F("arm"), static_cast<long>(g_modes.isArming() ? 1 : 0)).add(F("st"), state);
