@@ -174,6 +174,29 @@ TEST(NecDecoderTest, AGlitchInsideAFrameMakesItStartAgain) {
     EXPECT_EQ(code.command, 0x15);
 }
 
+// Up, then Down whose frame arrives broken: Down's repeats must not count as Up's, or the car would drive forward.
+TEST(NecDecoderTest, ARejectedFrameDoesNotOpenARepeatWindowForTheLastCode) {
+    NecDecoder decoder;
+    NecCode code{0, 0, false};
+    ASSERT_EQ(feed(decoder, frameEdges(0, frameOf(0x00, 0x46)), code), 1);
+    const uint32_t bad = (frameOf(0x00, 0x15) & 0x00FFFFFFU) | (static_cast<uint32_t>(0x15) << 24);
+
+    EXPECT_EQ(feed(decoder, frameEdges(500000, bad), code), 0);
+    EXPECT_EQ(feed(decoder, repeatEdges(608000), code), 0);
+    EXPECT_EQ(feed(decoder, repeatEdges(716000), code), 0);
+}
+
+TEST(NecDecoderTest, AFrameBrokenMidwayDoesNotOpenARepeatWindowForTheLastCode) {
+    NecDecoder decoder;
+    NecCode code{0, 0, false};
+    ASSERT_EQ(feed(decoder, frameEdges(0, frameOf(0x00, 0x46)), code), 1);
+    std::vector<unsigned long> broken = frameEdges(500000, frameOf(0x00, 0x15));
+    broken.resize(12);  // the rest of the frame is lost
+
+    EXPECT_EQ(feed(decoder, broken, code), 0);
+    EXPECT_EQ(feed(decoder, repeatEdges(608000), code), 0);
+}
+
 TEST(NecDecoderTest, AcceptsTimingEightPercentFastOrSlow) {
     for (const double scale : {0.92, 1.08}) {
         NecDecoder decoder;

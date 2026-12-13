@@ -40,6 +40,7 @@ NecDecoder::NecDecoder() noexcept
     : state_(State::eIdle)
     , last_edge_us_(0)
     , last_start_us_(0)
+    , frame_start_us_(0)
     , bits_(0)
     , bit_count_(0)
     , has_frame_(false)
@@ -75,7 +76,8 @@ bool NecDecoder::onFallingEdge(unsigned long now_us, NecCode& out) noexcept {
 
     if (state_ == State::eLead) {
         if (within(interval_us, kLeadMinUs, kLeadMaxUs)) {
-            last_start_us_ = last_edge_us_;
+            // Not yet the repeat window's start: a frame that fails its checks must not open it for the last code.
+            frame_start_us_ = last_edge_us_;
             last_edge_us_ = now;
             bits_ = 0;
             bit_count_ = 0;
@@ -126,6 +128,7 @@ bool NecDecoder::onFallingEdge(unsigned long now_us, NecCode& out) noexcept {
         return false;
     }
     has_frame_ = true;
+    last_start_us_ = frame_start_us_;
     last_address_ = static_cast<uint8_t>(bits_);
     last_command_ = command;
     out.address = last_address_;

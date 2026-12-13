@@ -73,15 +73,16 @@ class NecDecoder {
     void restartAt(uint32_t edge_us) noexcept;
 
     State state_;
-    uint32_t last_edge_us_;   // The edge before this one.
-    uint32_t last_start_us_;  // The lead edge of the last frame or repeat.
-    uint32_t bits_;           // The bits so far, bit 0 first.
-    uint8_t bit_count_;       // Bits received in this frame.
-    bool has_frame_;          // A valid frame has come since power-up, so a repeat means something.
-    uint8_t last_address_;    // The last valid frame's address.
-    uint8_t last_command_;    // The last valid frame's command.
-    uint32_t last_rise_us_;   // The last rising edge, if has_rise_.
-    bool has_rise_;           // A rising edge came after the last falling edge.
+    uint32_t last_edge_us_;    // The edge before this one.
+    uint32_t last_start_us_;   // The lead edge of the last valid frame or repeat: the repeat window runs from it.
+    uint32_t frame_start_us_;  // The lead edge of the frame being read, kept until the frame passes its checks.
+    uint32_t bits_;            // The bits so far, bit 0 first.
+    uint8_t bit_count_;        // Bits received in this frame.
+    bool has_frame_;           // A valid frame has come since power-up, so a repeat means something.
+    uint8_t last_address_;     // The last valid frame's address.
+    uint8_t last_command_;     // The last valid frame's command.
+    uint32_t last_rise_us_;    // The last rising edge, if has_rise_.
+    bool has_rise_;            // A rising edge came after the last falling edge.
 };
 
 }  // namespace lab

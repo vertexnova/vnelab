@@ -170,8 +170,11 @@ TEST(AvoidBehaviorTest, ATurnWithOneSideOpenNeverBacksUp) {
     rig.right_mm = 200;
     rig.left_mm = 800;
 
-    ASSERT_TRUE(rig.runUntil(State::eTurn));
-    EXPECT_NE(rig.avoid.state(), State::eBackUp);
+    for (unsigned long t = 0; t < 10000 && rig.avoid.state() != State::eTurn; t += kTickMs) {
+        ASSERT_NE(rig.avoid.state(), State::eBackUp) << "at " << t << " ms";
+        rig.tick();
+    }
+    EXPECT_EQ(rig.avoid.state(), State::eTurn);
 }
 
 TEST(AvoidBehaviorTest, BacksUpThenTurnsWhenBothSidesAreBlocked) {

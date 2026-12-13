@@ -37,6 +37,8 @@ ISR(PCINT0_vect) {
 }
 
 void setup() {
+    // The bridge pins first, low: on the car a floating bridge input can spin a motor.
+    car_pins::motorPinsBegin();
     Serial.begin(115200);
     g_ir.begin();
 }

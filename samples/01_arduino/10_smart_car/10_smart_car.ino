@@ -34,7 +34,7 @@
 // md    the mode above; arm is 1 while an autonomous mode waits to start
 // st    in LINE 1 while no sensor sees the line, else 0; in AVOID the behaviour's step (0 cruise, 1 halt, 2 look right,
 // 3 look left, 4 decide, 5 back up, 6 turn,
-//       7 settle), in SCRIPT the script's row, else 1 while the guard blocks forward and 0 when it does not
+//       7 settle), in SCRIPT the script's row, else 1 while the guard holds forward and 0 when it does not
 // v, w  the twist after the guard
 // mm    the range ahead in millimetres from a median of the last pings, 0 for no reading
 // ln    the line sensors as a number: left 4, middle 2, right 1 (a sensor over the line adds its bit)
@@ -83,6 +83,10 @@ constexpr int kPanAheadUs = 1500;
 constexpr int kPanRightUs = 900;
 constexpr int kPanLeftUs = 2100;
 static_assert(kPanRightUs >= 700 && kPanLeftUs <= 2300, "SG90 pulses 700 to 2300 us stay off the end stops");
+// After a sideways look the range median still holds readings from the side, and an empty window would read as no
+// echo, which the guard lets creep. So under the guard forward waits for this many pings taken with the servo told
+// ahead: two while it swings back (about 0.1 s for 60 degrees) and then the whole window.
+constexpr uint8_t kFreshAheadPings = vne::lab::MedianWindow::kWindow + 2;
 // Avoid: cruise v, trigger range, halt, settle (after each servo move and each turn), turn w and time, back v and time.
 // The trigger is above the guard's stop range so a blocked car looks before the guard has to catch it.
 const vne::lab::AvoidConfig kAvoidConfig = {0.4f, 350, 400, 700, 0.5f, 600, 0.4f, 600};
@@ -118,6 +122,8 @@ vne::lab::LineSensors g_line(car_pins::kLineLeft, car_pins::kLineMiddle, car_pin
 Servo g_pan;
 
 uint8_t g_ticks_since_ping = 0;
+bool g_is_pan_ahead = true;  // What the servo was last told: the next ping looks where it points.
+uint8_t g_pings_ahead = 0;   // Pings since the servo last looked sideways, up to kFreshAheadPings.
 long g_last_ir_command = -1;
 bool g_is_repeat_allowed = true;  // False after a stop until a fresh press: a held key must not undo a stop.
 
@@ -230,6 +236,9 @@ void loop() {
     if (++g_ticks_since_ping >= kPingEveryTicks) {
         g_ticks_since_ping = 0;
         g_range.ping();
+        if (g_is_pan_ahead && g_pings_ahead < kFreshAheadPings) {
+            ++g_pings_ahead;
+        }
     }
     const long range_mm = vne::lab::echoUsToMm(g_range.medianUs());
     const vne::lab::LineBits line_bits = g_line.read();
@@ -273,10 +282,19 @@ void loop() {
     if (kHasPanServo) {
         g_pan.writeMicroseconds(look == Look::eRight ? kPanRightUs : (look == Look::eLeft ? kPanLeftUs : kPanAheadUs));
     }
+    g_is_pan_ahead = !kHasPanServo || look == Look::eAhead;
+    if (!g_is_pan_ahead) {
+        g_pings_ahead = 0;
+    }
 
-    // The guard sits below every mode but FREE, so no source of motion can skip it.
+    // The guard sits below every mode but FREE, so no source of motion can skip it. Until the range is fresh from
+    // ahead (after reset, or an arrow that takes over from a sideways look), forward is held; turns and reverse pass.
+    const bool is_range_fresh = g_pings_ahead >= kFreshAheadPings;
     if (g_modes.isGuardOn()) {
         twist = g_guard.limit(twist, range_mm);
+        if (!is_range_fresh && twist.v > 0.0f) {
+            twist.v = 0.0f;
+        }
     }
 
     // Twist -> wheel commands -> signed duties over the deadband -> ramp -> bridge.
@@ -289,7 +307,7 @@ void loop() {
     g_lamp.setPattern(is_moving ? Pattern::eHeartbeat : Pattern::eStop);
     g_lamp.update(now_ms);
 
-    long state = g_guard.isBlocked() ? 1 : 0;
+    long state = (g_guard.isBlocked() || !is_range_fresh) ? 1 : 0;
     if (g_modes.mode() == CarMode::eScript) {
         state = g_player.row();
     } else if (is_avoiding) {
