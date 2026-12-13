@@ -25,7 +25,7 @@ chmod +x arduino-ide_*_Linux_64bit.AppImage
 
 Then, on every system: open a sketch (the folder name and the `.ino` name must match), choose **Tools > Board > Arduino AVR Boards > Arduino Uno**, plug the Uno in with a data USB cable, and choose its port under **Tools > Port**. On Linux, also do [Linux port permission](#linux-port-permission).
 
-To find the `vnelab` library with no flag, set **File > Preferences > Sketchbook location** to `samples/01_arduino`.
+To find the `vnelab` library with no flag, set **File > Preferences > Sketchbook location** to `samples/01_arduino`. Then, for task 06, open **Tools > Manage Libraries**, search for `LiquidCrystal I2C`, and install it: the IDE puts it in that sketchbook's `libraries` folder, beside `vnelab` (git ignores every library there but `vnelab`). The IDE already ships `Servo`.
 
 ## CLI
 

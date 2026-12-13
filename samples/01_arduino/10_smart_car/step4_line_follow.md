@@ -60,4 +60,5 @@ The cruise duty is 60 + 0.3 x 195 = 118.5, rounded to 119. The second line is th
 |---|---|
 | Line mode stops after a second, or never turns | The sensors never see the line. Check `ln` in the telemetry over the tape: it should show 2 for the middle sensor alone and 7 over a wide mark. Adjust the trimmers, and the height of the module over the floor. |
 | Line mode weaves, or leaves a curve | `kp` too high weaves and too low leaves the curve; `kd` too high shakes (the position moves in steps of 0.5). Tune `kp` first, at a low `kLineConfig` cruise speed. |
+
 Back to the [overview](README.md). Next track: [`02_raspberry_pi/00_os_ssh_uv`](../../02_raspberry_pi/00_os_ssh_uv/README.md).

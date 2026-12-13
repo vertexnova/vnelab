@@ -23,7 +23,7 @@ The kit's own lesson sketches (in the ELEGOO download) use the same pins. This s
 ## Hardware and Safety
 
 - The assembled car, its charged 2 x 18650 pack, a USB A-B cable, a box to stand the car on, multimeter. The pin table is in the track README under [Car pins](../README.md#car-pins).
-- Uploading replaces ELEGOO's firmware, so the phone app stops working. To get it back, upload `Main program/SmartCar_Core_20210127` from the kit download in the Arduino IDE. It needs the two libraries in `Main program/Copy Me First`: `IRremote` 2.0.1 (the version it was written for, older than the Library Manager's) and `Servo` 1.1.3. Copy them into a sketchbook other than `samples/01_arduino`, so they do not land in this repo or replace the IDE's `Servo` for the vnelab sketches.
+- Uploading replaces ELEGOO's firmware, so the phone app stops working. To get it back, upload `Main program/SmartCar_Core_20210127` from the kit download in the Arduino IDE. It needs the two libraries in `Main program/Copy Me First`: `IRremote` 2.0.1 (the version it was written for, older than the Library Manager's) and `Servo` 1.1.3. Copy them into the `libraries` folder of a separate sketchbook (for example the IDE's default `Documents/Arduino`), not `samples/01_arduino`, where the old `Servo` would replace the IDE's for the vnelab sketches. In **File > Preferences > Sketchbook location**, select that sketchbook, build and upload `SmartCar_Core_20210127`, then set the location back to `samples/01_arduino` so the vnelab sketches build again.
 
 Before the first upload:
 
@@ -113,7 +113,7 @@ One line per 20 ms tick, for example `t_ms:90210,md:5,arm:0,st:0,v:0.40,w:0.00,m
 | `arm` | 1 while an autonomous mode waits to start |
 | `st` | line mode: 1 while no sensor sees the line. Avoid mode: the step, 0 to 7. Script mode: the row. Otherwise 1 while the guard blocks forward |
 | `v`, `w` | the twist after the guard |
-| `mm` | the range ahead in millimetres, 0 for no reading |
+| `mm` | the ultrasonic range in millimetres, the median of the last pings, 0 for no reading. Ahead, except while avoid mode turns the pan servo to look right or left |
 | `ln` | the line sensors as a number: left 4, middle 2, right 1 |
 | `ir` | the last remote command byte, -1 for none |
 | `l`, `r` | the signed duty on each side: + forward, - reverse, 0 released |
